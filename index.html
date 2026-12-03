@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<title>Лут72 — городская RPG охота за сокровищами</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<style>
+:root{
+  --bg:#0b0d12; --bg2:#12151d; --card:#171b26; --card2:#1e2331;
+  --line:#2a3040; --text:#eef1f7; --dim:#8b93a7;
+  --drop:#3ddbd9; --drop2:#28b5b4; --gold:#ffc857; --xp:#a78bfa;
+  --red:#ff6b6b; --green:#4ade80;
+  --r-common:#8b93a7; --r-rare:#3ddbd9; --r-epic:#a78bfa; --r-leg:#ffc857;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(1200px 800px at 50% -200px,#15202b,var(--bg));color:var(--text);font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;min-height:100vh}
+h1,h2,h3{line-height:1.15}
+button{font-family:inherit;cursor:pointer;border:none}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+
+/* ===== LANDING ===== */
+#landing{display:none}
+#landing.on{display:block}
+.nav{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
+.logo{font-weight:800;font-size:22px;letter-spacing:.5px}
+.logo span{color:var(--drop)}
+.nav .cta{background:linear-gradient(135deg,var(--drop),#6ee7b7);color:#062a29;font-weight:700;border-radius:12px;padding:10px 18px;font-size:14px}
+.hero{text-align:center;padding:48px 0 40px}
+.hero .tag{display:inline-block;background:#1c2430;border:1px solid var(--line);color:var(--drop);border-radius:999px;padding:6px 14px;font-size:12px;font-weight:600;margin-bottom:18px}
+.hero h1{font-size:clamp(34px,7vw,58px);font-weight:800}
+.hero h1 .grad{background:linear-gradient(90deg,var(--drop),var(--gold),var(--xp));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--dim);max-width:560px;margin:16px auto 26px;font-size:16px;line-height:1.55}
+.hero .btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn-big{background:linear-gradient(135deg,var(--drop),#6ee7b7);color:#062a29;font-weight:800;border-radius:14px;padding:14px 28px;font-size:16px;box-shadow:0 8px 30px rgba(61,219,217,.25)}
+.btn-ghost{background:transparent;color:var(--text);border:1px solid var(--line);border-radius:14px;padding:14px 24px;font-size:15px}
+.pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:12.5px;color:var(--dim)}
+.sec{padding:34px 0}
+.sec>h2{font-size:clamp(22px,4vw,30px);margin-bottom:6px}
+.sec>p.sub{color:var(--dim);margin-bottom:22px;max-width:620px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.mech{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.mech .ic{font-size:30px;margin-bottom:10px}
+.mech h3{font-size:17px;margin-bottom:8px}
+.mech p{color:var(--dim);font-size:13.5px;line-height:1.55}
+.mech .num{color:var(--drop);font-weight:800;font-size:12px;letter-spacing:1px}
+.rarity{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.badge{font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px}
+.b-common{background:rgba(139,147,167,.15);color:var(--r-common);border:1px solid rgba(139,147,167,.4)}
+.b-uncommon{background:rgba(74,222,128,.12);color:var(--green);border:1px solid rgba(74,222,128,.4)}
+.b-rare{background:rgba(61,219,217,.12);color:var(--r-rare);border:1px solid rgba(61,219,217,.4)}
+.b-epic{background:rgba(167,139,250,.12);color:var(--r-epic);border:1px solid rgba(167,139,250,.4)}
+.b-leg{background:rgba(255,200,87,.12);color:var(--r-leg);border:1px solid rgba(255,200,87,.45)}
+.b-mythic{background:rgba(255,107,107,.14);color:var(--red);border:1px solid rgba(255,107,107,.5);box-shadow:0 0 14px rgba(255,107,107,.25)}
+.districts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.dist{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+.dist .n{font-weight:700;font-size:14px}
+.dist .pts{color:var(--gold);font-weight:800;font-size:20px;margin-top:4px}
+.dist .bar{height:6px;border-radius:6px;background:#222836;margin-top:8px;overflow:hidden}
+.dist .bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--gold),#ff9f43)}
+.dist.lead{border-color:var(--gold);box-shadow:0 0 24px rgba(255,200,87,.15)}
+.dist .crown{font-size:18px}
+.faq{display:flex;flex-direction:column;gap:10px;max-width:720px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.q b{display:block;margin-bottom:6px;font-size:14.5px}
+.q span{color:var(--dim);font-size:13.5px;line-height:1.55}
+footer{padding:40px 0 60px;text-align:center;color:var(--dim);font-size:13px}
+
+.cmp{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow-x:auto}
+.cmp table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:520px}
+.cmp th{background:var(--card2);padding:12px;text-align:left;font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:var(--dim)}
+.cmp td{padding:12px;border-top:1px solid var(--line);color:var(--dim);line-height:1.5;vertical-align:top}
+.cmp td:first-child{color:var(--text);font-weight:600;white-space:nowrap}
+.cmp .mob{color:var(--drop);font-weight:600}
+
+/* ===== APP ===== */
+#app{display:none;max-width:430px;margin:0 auto;min-height:100vh;background:var(--bg2);position:relative;box-shadow:0 0 60px rgba(0,0,0,.5)}
+#app.on{display:block}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(18,21,29,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:12px 14px}
+.topbar .lg{font-weight:800;font-size:17px}
+.topbar .lg span{color:var(--drop)}
+.balance{display:flex;gap:8px;align-items:center}
+.chip{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:700;display:flex;gap:5px;align-items:center}
+.chip.d{color:var(--drop)}.chip.l{color:var(--gold)}
+.tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;z-index:20;background:rgba(18,21,29,.95);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom))}
+.tab{background:none;color:var(--dim);font-size:10.5px;font-weight:600;display:flex;flex-direction:column;gap:3px;align-items:center;flex:1;padding:7px 0;border-radius:10px;min-height:50px;touch-action:manipulation}
+.tab .em{font-size:20px;filter:grayscale(1);opacity:.7}
+.tab.act{color:var(--drop)}
+.tab.act .em{filter:none;opacity:1}
+.page{display:none;padding:14px 14px 90px}
+.page.act{display:block}
+.secttl{font-size:19px;font-weight:800;margin:6px 0 12px}
+.secttl small{color:var(--dim);font-weight:500;font-size:12px;display:block;margin-top:3px}
+
+/* cards */
+.dropcard{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:14px;position:relative}
+.dropcard.rolled{opacity:.55}
+.ph{height:150px;display:flex;align-items:center;justify-content:center;font-size:56px;background:linear-gradient(135deg,#1b2735,#0f1620)}
+.badgefloat{position:absolute;top:10px;left:10px}
+.timer{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.55);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;color:var(--gold)}
+.dropbody{padding:12px 14px 14px}
+.dropbody h3{font-size:16px}
+.dropbody .meta{color:var(--dim);font-size:12px;margin:4px 0 10px;display:flex;gap:8px;flex-wrap:wrap}
+.districttag{background:#1c2430;border-radius:6px;padding:2px 7px;color:var(--drop);font-size:11.5px;font-weight:600}
+.rollrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.players{font-size:12.5px;color:var(--dim)}
+.players b{color:var(--text)}
+.btn{border-radius:12px;padding:12px 18px;font-weight:700;font-size:13.5px;touch-action:manipulation}
+.btn-part{background:linear-gradient(135deg,var(--drop),#6ee7b7);color:#062a29}
+.btn-part:disabled{background:#2a3040;color:var(--dim)}
+.btn-part.joined{background:rgba(61,219,217,.15);color:var(--drop);border:1px solid var(--drop)}
+.btn-skip{background:var(--card2);color:var(--dim);border:1px solid var(--line)}
+.btn-skip:disabled{opacity:.4}
+.clue{background:rgba(255,200,87,.08);border:1px dashed rgba(255,200,87,.4);border-radius:10px;padding:8px 10px;font-size:12.5px;color:var(--gold);margin-top:10px}
+.swap{display:flex;gap:6px;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:12.5px;margin-top:10px}
+
+/* map */
+.map{background:linear-gradient(160deg,#10151f,#0d1119);border:1px solid var(--line);border-radius:18px;padding:16px;position:relative;min-height:340px}
+.map .city{font-size:11px;color:var(--dim);letter-spacing:2px;text-transform:uppercase;margin-bottom:14px;text-align:center}
+.zone{position:absolute;border-radius:14px;padding:10px;font-size:11px;border:1px solid var(--line);background:rgba(23,27,38,.85);cursor:pointer}
+.zone b{display:block;font-size:12.5px}
+.zone .cnt{color:var(--drop);font-weight:800}
+.zone.heat{border-color:rgba(255,200,87,.6);box-shadow:0 0 22px rgba(255,200,87,.18)}
+.pulse-dot{width:8px;height:8px;border-radius:50%;background:var(--drop);display:inline-block;margin-right:5px;animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(61,219,217,.5)}70%{box-shadow:0 0 0 10px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.leadband{background:linear-gradient(135deg,rgba(255,200,87,.12),transparent);border:1px solid rgba(255,200,87,.4);border-radius:14px;padding:12px;margin-top:14px;font-size:13px}
+.leadband b{color:var(--gold)}
+
+/* profile */
+.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.stat .v{font-size:22px;font-weight:800}
+.stat .k{color:var(--dim);font-size:11.5px;margin-top:2px}
+.xpbar{height:10px;background:#222836;border-radius:8px;overflow:hidden;margin:14px 0 6px}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--xp),#c4b5fd);border-radius:8px;transition:width .6s}
+.xplbl{font-size:12px;color:var(--dim);display:flex;justify-content:space-between;margin-bottom:16px}
+.ach{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.ach.locked{opacity:.4}
+.ach .em{font-size:22px}
+.ach b{font-size:13px;display:block}
+.ach span{font-size:11.5px;color:var(--dim)}
+.karma{color:var(--green);font-weight:800}
+.debuff{color:var(--red);font-weight:700}
+
+/* modals */
+.overlay{position:fixed;inset:0;background:rgba(5,7,10,.78);backdrop-filter:blur(4px);z-index:50;display:none;align-items:center;justify-content:center;padding:20px}
+.overlay.on{display:flex}
+.modal{background:var(--card);border:1px solid var(--line);border-radius:20px;max-width:380px;width:100%;padding:22px;max-height:86vh;overflow-y:auto;animation:up .25s ease}
+@keyframes up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+.modal h3{margin-bottom:8px;font-size:18px}
+.modal p{color:var(--dim);font-size:13.5px;line-height:1.55;margin-bottom:14px}
+.opt{display:flex;justify-content:space-between;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;cursor:pointer;font-size:14px}
+.opt.sel{border-color:var(--drop);background:rgba(61,219,217,.08)}
+.opt .cost{color:var(--drop);font-weight:700;font-size:12.5px}
+.btnfull{width:100%;padding:13px;border-radius:12px;font-weight:800;font-size:15px}
+.btnfull.go{background:linear-gradient(135deg,var(--drop),#6ee7b7);color:#062a29}
+.btnfull.gray{background:var(--card2);color:var(--dim);border:1px solid var(--line)}
+.winbox{text-align:center;padding:8px 0}
+.winbox .em{font-size:54px;display:block;margin-bottom:8px;animation:bounce .7s}
+@keyframes bounce{0%{transform:scale(.3)}55%{transform:scale(1.2)}100%{transform:scale(1)}}
+.qr{background:#fff;border-radius:14px;padding:14px;margin:14px auto;width:170px;display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.qr i{aspect-ratio:1;background:#fff;border-radius:2px}
+.qr i.b{background:#000}
+.toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:var(--card2);border:1px solid var(--drop);color:var(--text);border-radius:12px;padding:10px 18px;font-size:13px;font-weight:600;z-index:60;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(-8px)}
+
+/* ===== OSM MAP ===== */
+#osmWrap{position:relative;border:1px solid var(--line);border-radius:18px 18px 0 0;overflow:hidden}
+#osmMap{height:400px;background:#0e1420;z-index:1}
+#osmMap .leaflet-popup-content-wrapper{background:var(--card);color:var(--text);border-radius:12px;border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#osmMap .leaflet-popup-tip{background:var(--card)}
+#osmMap .leaflet-popup-content{margin:12px 14px;font-family:inherit;font-size:13px;line-height:1.5}
+#osmMap a.leaflet-popup-close-button{color:var(--dim)}
+.leaflet-container{font-family:inherit}
+.maplegend{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-top:none;border-radius:0 0 18px 18px;padding:9px 12px;font-size:11.5px;color:var(--dim)}
+.maplegend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.gridFallback{min-height:340px}
+
+.seg.wrap{flex-wrap:wrap}
+.seg.wrap button{flex:1 1 44%}
+.appr{background:rgba(61,219,217,.06);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:14px;font-size:13px;line-height:1.5}
+
+/* ===== GATE · ГЛАВНАЯ СТРАНИЦА ===== */
+.gate{display:none;min-height:100vh;align-items:center;justify-content:center;padding:24px;background:radial-gradient(1100px 560px at 50% -8%,#1d2a4d 0%,var(--bg) 62%)}
+.gate.on{display:flex}
+.gatecard{max-width:660px;width:100%;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:38px 28px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.glogo{font-size:32px;font-weight:900;letter-spacing:2px;color:var(--text)}
+.glogo span{color:var(--drop)}
+.gtag{display:inline-block;margin-top:10px;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:5px 14px;font-size:12px;color:var(--dim)}
+.gtitle{font-size:clamp(26px,5vw,36px);line-height:1.15;margin:16px 0 10px;color:var(--text)}
+.gsub{color:var(--dim);font-size:15px;line-height:1.6;max-width:520px;margin:0 auto}
+.gbtns{display:flex;flex-direction:column;gap:10px;margin:22px auto 4px;max-width:360px}
+.gstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0 16px}
+.gstat{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 4px}
+.gstat b{display:block;font-size:17px;color:var(--text)}
+.gstat span{font-size:10.5px;color:var(--dim)}
+.glink{background:none;border:none;color:var(--dim);text-decoration:underline;cursor:pointer;font-size:13px}
+.glink:hover{color:var(--text)}
+/* ===== РЕГИСТРАЦИЯ ===== */
+.reginput{width:100%;background:var(--card2);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--text);font-size:16px;text-align:center;box-sizing:border-box}
+.reginput:focus{outline:none;border-color:var(--drop)}
+.avaset{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0}
+.avaset button{font-size:26px;width:52px;height:52px;border-radius:14px;background:var(--card2);border:1.5px solid var(--line);cursor:pointer;line-height:1}
+.avaset button.sel{border-color:var(--drop);background:rgba(126,222,254,.1)}
+.regsteps{display:flex;gap:6px;justify-content:center;margin:2px 0 12px}
+.regsteps i{width:26px;height:4px;border-radius:2px;background:var(--line)}
+.regsteps i.act{background:var(--drop)}
+.regnav{display:flex;gap:8px;margin-top:14px}
+.regnav .btnfull{flex:1}
+.regprevnote{font-size:11.5px;color:var(--dim);margin-top:8px}
+/* ===== ЧАТ ===== */
+.msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:12px;background:var(--card2);border-radius:12px;min-height:220px;max-height:44vh}
+.msg{max-width:82%;padding:9px 13px;border-radius:14px;font-size:14px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.msg.me{align-self:flex-end;background:var(--drop);color:#06222e;border-bottom-right-radius:4px}
+.msg.them{align-self:flex-start;background:var(--card2);border:1px solid var(--line);color:var(--text);border-bottom-left-radius:4px}
+.qchip{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12px;color:var(--dim);cursor:pointer}
+.qchip:hover{border-color:var(--drop);color:var(--drop)}
+.chatbtn{background:rgba(126,222,254,.1);border:1px solid var(--drop);color:var(--drop)}
+.chatbtn:hover{background:rgba(126,222,254,.2)}
+
+/* ===== МОБИЛЬНЫЙ РЕЖИМ ===== */
+/* модалки снизу (bottom sheet) — как в нативных приложениях */
+@media(max-width:640px){
+  .overlay{align-items:flex-end;padding:8px 8px calc(10px + env(safe-area-inset-bottom))}
+  .modal{max-width:600px;border-radius:18px 18px 0 0;max-height:92vh;animation:sheet .28s ease}
+  .gatecard{padding:28px 20px;border-radius:20px}
+  .gstats{grid-template-columns:1fr 1fr}
+  .gtitle{font-size:26px}
+  .gsub{font-size:14px}
+}
+@keyframes sheet{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
+/* свайп-жесты ленты */
+.swipecard{touch-action:pan-y;position:relative}
+.swipehint{position:absolute;top:0;bottom:0;width:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;letter-spacing:1px;opacity:0;pointer-events:none;z-index:3;border-radius:18px}
+.swipehint.left{left:0;background:linear-gradient(90deg,rgba(255,107,107,.22),transparent);color:var(--red)}
+.swipehint.right{right:0;background:linear-gradient(270deg,rgba(61,219,217,.22),transparent);color:var(--drop)}
+@media(max-width:960px){
+  .toast{bottom:calc(110px + env(safe-area-inset-bottom));white-space:normal;width:calc(100% - 24px);max-width:380px;text-align:center}
+  .opt{padding:14px}
+  .chip{padding:9px 11px}
+  .qr{width:150px;height:150px}
+}
+
+/* ===== PHOTO UPLOAD ===== */
+.aiphoto{border:1.5px dashed var(--line);border-radius:14px;padding:16px 14px;text-align:center;color:var(--dim);font-size:13px;position:relative;overflow:hidden;margin-bottom:14px;line-height:1.5}
+.aiphoto .ai-photo-btn{margin-top:10px;background:var(--card2);border:1px solid var(--drop);color:var(--drop);border-radius:10px;padding:9px 16px;font-weight:700;font-size:13px}
+.aiphoto .ai-badge{position:absolute;top:10px;right:10px;background:rgba(74,222,128,.15);color:var(--green);border:1px solid rgba(74,222,128,.4);border-radius:999px;padding:3px 9px;font-size:10.5px;font-weight:700}
+.aiphoto .ai-ok{color:var(--green);font-weight:600}
+
+.prevwrap{position:relative;border-radius:10px;overflow:hidden;max-height:200px}
+.prevwrap img.prev,.aiphoto img.prev{width:100%;max-height:200px;object-fit:cover;border-radius:10px;display:block}
+.aiphoto.hasphoto{border-style:solid;border-color:var(--line)}
+
+/* ===== DESKTOP LAYOUT (двухколоночный режим) ===== */
+.topnav{display:none;gap:4px}
+@media(min-width:960px){
+  .topnav{display:flex}
+  .topnav button{background:var(--card2);border:1px solid var(--line);color:var(--dim);border-radius:10px;padding:7px 12px;font-size:12.5px;font-weight:700}
+  .topnav button:hover{color:var(--text)}
+  #app{max-width:1280px}
+  .tabbar{display:none}
+  .app-body{display:grid;grid-template-columns:420px 1fr;gap:0 10px;align-items:start;padding:0 18px 60px}
+  .app-body .page{display:block;padding:14px 10px 30px}
+  #pg-map{grid-column:1;grid-row:1}
+  #pg-war{grid-column:1;grid-row:2}
+  #pg-prof{grid-column:1;grid-row:3}
+  #pg-feed{grid-column:2;grid-row:1/span 3;padding-right:4px}
+  .fab{right:24px;bottom:30px}
+  .toast{bottom:34px}
+  .modal{max-width:420px}
+}
+.fab{position:fixed;bottom:86px;right:calc(50% - 205px + 14px);z-index:15;width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#ff9f43);color:#1a1200;font-size:26px;font-weight:800;box-shadow:0 8px 26px rgba(255,200,87,.4)}
+@media(max-width:460px){.fab{right:14px}}
+input[type=range]{width:100%;accent-color:var(--drop)}
+.seg{display:flex;gap:6px;margin-bottom:14px}
+.seg button{flex:1;background:var(--card2);border:1px solid var(--line);color:var(--dim);border-radius:10px;padding:11px 6px;font-size:12.5px;font-weight:600;touch-action:manipulation}
+.seg button.sel{border-color:var(--drop);color:var(--drop);background:rgba(61,219,217,.08)}
+</style>
+</head>
+<body>
+
+<!-- ================= GATE · ГЛАВНАЯ СТРАНИЦА ================= -->
+<div id="gate" class="gate on">
+  <div class="gatecard">
+    <div class="glogo">ЛУТ<span>72</span> 💧</div>
+    <div class="gtag">🎮 Городская RPG · Тюмень · MVP-прототип</div>
+    <h1 class="gtitle">Тюмень — поле охоты.<br><span class="grad">Вещи — твой лут.</span></h1>
+    <p class="gsub">Отдал ненужное — получил Капли и опыт. Хочешь забрать крутое — выиграй его в лут-ролле за 1–5 Капель. Создай охотника, встань на сторону своего района — и гонись за редким лутом по всему городу.</p>
+    <div class="gbtns" id="gateLogin"></div>
+    <div class="gstats" id="gateStats"></div>
+    <button class="glink" onclick="showLanding()">📖 Как это работает — лендинг проекта</button>
+  </div>
+</div>
+
+<!-- ================= LANDING ================= -->
+<div id="landing" class="wrap">
+  <nav class="nav">
+    <div class="logo">ЛУТ<span>72</span> 💧</div>
+    <button class="cta" onclick="gotoPlay()">▶ Играть</button>
+  </nav>
+
+  <div class="hero">
+    <span class="tag">🎮 Городская RPG · Тюмень · MVP-прототип</span>
+    <h1>Отдам даром?<br><span class="grad">Нет — охота за лутом.</span></h1>
+    <p>Ненужные вещи — это лут. Районы города — локации. Отдал вещь — получил «Капли» и опыт. Хочешь забрать крутое — участвуй в ролле. Скучная барахолка превращается в азартную игру по всей Тюмени.</p>
+    <div class="btns">
+      <button class="btn-big" onclick="gotoPlay()">▶ Начать охоту</button>
+      <button class="btn-ghost" onclick="showGate()">⌂ На главную</button>
+    </div>
+    <div class="pills">
+      <span class="pill">💧 Капли — внутренняя валюта</span>
+      <span class="pill">🎲 Лут-ролл вместо «кто первый»</span>
+      <span class="pill">🤖 Лут-аппрайзер</span>
+      <span class="pill">🗺️ Битва районов</span>
+    </div>
+  </div>
+
+  <div class="sec" id="mech">
+    <h2>Игровая экономика</h2>
+    <p class="sub">Главная болезнь групп «отдам даром»: 90% только забирают, а вещи уходят тем, кто сидит в ленте 24/7. Здесь щедрость напрямую определяет шансы на крутой лут.</p>
+    <div class="grid3">
+      <div class="mech"><div class="ic">💧</div><div class="num">МЕХАНИКА 01</div><h3>Отдал — получил Капли</h3><p>За каждую отданную вещь — «Капли» и опыт (XP). Чем полезнее вещь и быстрее сделка, тем выше награда. Новичкам дают стартовый запас, но чтобы постоянно охотиться — придётся самому делиться.</p></div>
+      <div class="mech"><div class="ic">☕</div><div class="num">МЕХАНИКА 02</div><h3>Квест-бартер</h3><p>Отдающий прикрепляет шуточную или реальную плату из готовых иконок: «за шоколадку», «за стаканчик кофе», «за 100₽ на проезд» или «просто за мем в чате».</p></div>
+      <div class="mech"><div class="ic">🎲</div><div class="num">МЕХАНИКА 03</div><h3>Лут-ролл</h3><p>Вместо «кто первый написал» — таймер 2 часа и честная рулетка. Все желающие ставят 1–5 Капель, победителя выбирает рандом. Шанс есть даже у тех, кто не сидит в телефоне.</p></div>
+      <div class="mech"><div class="ic">🗺️</div><div class="num">МЕХАНИКА 04</div><h3>Битва районов</h3><p>Центр, Зарека, КПД, Мыс, Восточный, Тюменская слобода, Дом Обороны. Каждая вещь приносит очки району. Самый щедрый месяц — «Легендарный» со скидками от кофеен и пекарен.</p></div>
+      <div class="mech"><div class="ic">🤖</div><div class="num">МЕХАНИКА 05</div><h3>Лут-аппрайзер</h3><p>Редкость ставит система по шкале из шести ступеней — от Обычного до Мифического: категория, состояние, цена, брендовость и комплектность. Ажиотаж поднимает только до Легендарной — Мифический нужно заслужить реальной ценностью вещи.</p></div>
+      <div class="mech"><div class="ic">📷</div><div class="num">МЕХАНИКА 06</div><h3>QR-передача</h3><p>На встрече забирающий сканирует QR отдающего — сделка закрывается мгновенно, обоим падает XP и ачивки. Фейковые раздачи исключаются полностью.</p></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>Редкость лута</h2>
+    <p class="sub">Каждый дроп получает бейдж — от «просто гаражного хлама» до легендарных находок, за которые бьются целые районы.</p>
+    <div class="rarity">
+      <span class="badge b-common">⚪ Обычный</span>
+      <span class="badge b-uncommon">🩵 Необычный</span>
+      <span class="badge b-rare">🔷 Редкий</span>
+      <span class="badge b-epic">🟣 Эпический</span>
+      <span class="badge b-leg">🟡 Легендарный</span>
+      <span class="badge b-mythic">🔴 Мифический</span>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>Два экрана: телефон и рабочий стол</h2>
+    <p class="sub">Мобильная версия — основной фокус: свайпы и гео-пуши. ПК-версия — для глубокого погружения: карта, дашборд и расширенные формы. Прототип адаптивный: откройте на широком экране — интерфейс сам перестроится в двухколоночный режим.</p>
+    <div class="cmp"><table>
+      <tr><th>Параметр</th><th>📱 Мобильная</th><th>🖥️ ПК</th></tr>
+      <tr><td>Главный экран</td><td class="mob">Быстрая лента в стиле Tinder/TikTok: свайп вправо — «участвую в ролле», влево — «пропустить»</td><td>Интерактивная карта Тюмени с «тепловыми» точками активных дропов и таймерами</td></tr>
+      <tr><td>Публикация</td><td class="mob">«Дроп за 15 секунд»: сфоткал, выбрал тег, нажал «Сбросить лут»</td><td>Расширенная форма публикации и массовой раздачи (при переезде)</td></tr>
+      <tr><td>Вовлечение</td><td class="mob">Гео-пуши: «В 500 метрах от тебя (Восточный) выпал редкий лут! До конца ролла 20 минут»</td><td>Дашборд со статистикой, таблица лидеров города, битва районов, витрина достижений</td></tr>
+      <tr><td>Визуал</td><td class="mob">Минимум текста, крупные фото, яркие бейджи редкости</td><td>Двухколоночный интерфейс: слева карта/фильтры, справа живая лента дропов</td></tr>
+    </table></div>
+  </div>
+
+  <div class="sec">
+    <h2>Битва районов — декабрь</h2>
+    <p class="sub">Демо-данные. Победитель месяца получает статус «Легендарного» и скидки от локальных партнёров.</p>
+    <div class="districts" id="landDist"></div>
+  </div>
+
+  <div class="sec">
+    <h2>Защита от перекупов и «пропавших»</h2>
+    <div class="faq">
+      <div class="q"><b>⏱️ Таймер на вывоз</b><span>Победитель ролла не вышел на связь за 2 часа? Вещь автоматически переходит следующему участнику, а «пропавший» теряет карму.</span></div>
+      <div class="q"><b>🛡️ Карма надёжности</b><span>Высокая карма — приоритет в редких раздачах. Забронировал и не приехал — временный дебафф: 3 дня без роллов.</span></div>
+      <div class="q"><b>🤝 Анти-перекуп</b><span>Лимит на количество активных роллов и историческая статистика «сдал в тот же день» — перекупщикам игра не даёт жизни.</span></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>На горизонте</h2>
+    <div class="faq">
+      <div class="q"><b>🧠 Нейро-аппрайзер по фото</b><span>Нейросеть сама определяет категорию, бренд, состояние и рыночную цену по снимку — отдающему не нужно отвечать ни на один вопрос. Зона загрузки фото в форме публикации уже работает, модуль подключится к ней.</span></div>
+      <div class="q"><b>📊 Проверка цены по маркетплейсам</b><span>Оценка сверяется с объявлениями Авито и Юлы — апгрейд редкости по заниженной цене не сработает, честная цена видна сразу.</span></div>
+      <div class="q"><b>🔔 Сезонные события</b><span>«Генеральная уборка весной»: двойные очки щедрости, районные челленджи и сезонные квесты к праздникам города.</span></div>
+    </div>
+  </div>
+
+  <div class="sec" style="text-align:center">
+    <h2>Готовы к первой охоте?</h2>
+    <p class="sub" style="margin:10px auto 22px">В демо уже разложены дропы по районам Тюмени. У вас 30 стартовых Капель — попробуйте выиграть что-то редкое.</p>
+    <button class="btn-big" onclick="gotoPlay()">▶ Открыть демо Лут72</button>
+  </div>
+  <footer>Лут72 · концепт городской RPG-платформы «отдам даром» · Тюмень · демо-прототип, данные хранятся локально в браузере</footer>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="app">
+  <div class="topbar">
+    <div class="lg">ЛУТ<span>72</span></div>
+    <div class="topnav">
+      <button onclick="document.getElementById('pg-feed').scrollIntoView({behavior:'smooth'})">🎯 Лента</button>
+      <button onclick="document.getElementById('pg-map').scrollIntoView({behavior:'smooth'})">🗺️ Карта</button>
+      <button onclick="document.getElementById('pg-war').scrollIntoView({behavior:'smooth'})">⚔️ Районы</button>
+      <button onclick="document.getElementById('pg-prof').scrollIntoView({behavior:'smooth'})">🧙 Герой</button>
+    </div>
+    <div class="balance">
+      <span class="chip d" id="chDrops">💧 0</span>
+      <span class="chip l" id="chLvl">Ур. 1</span>
+      <button class="chip" onclick="exitApp()" style="color:var(--dim)">✕</button>
+    </div>
+  </div>
+
+  <div class="app-body">
+  <!-- ЛЕНТА -->
+  <div class="page act" id="pg-feed">
+    <div class="secttl">Охота открыта <small>👆 Свайп вправо — ролл · влево — пропуск · или жми кнопки на карточке</small></div>
+    <div class="seg">
+      <button class="sel" onclick="filterFeed('all',this)">Всё</button>
+      <button onclick="filterFeed('epic+',this)">🟣 Эпик +</button>
+      <button onclick="filterFeed('my',this)">Мои</button>
+    </div>
+    <div id="feedList"></div>
+  </div>
+
+  <!-- КАРТА -->
+  <div class="page" id="pg-map">
+    <div class="secttl">Карта дропов <small>Живая Тюмень · тепло = активные роллы · нажмите на район</small></div>
+    <div id="osmWrap"><div id="osmMap"></div></div>
+    <div class="maplegend">
+      <span><i style="background:#ffc857"></i>🔥 горячо</span>
+      <span><i style="background:#3ddbd9"></i>🎲 средне</span>
+      <span><i style="background:#4a5568"></i>📍 тихо</span>
+      <span style="margin-left:auto">© OpenStreetMap · CARTO</span>
+    </div>
+    <div class="map gridFallback" id="gridMap" style="display:none"></div>
+    <div class="leadband" id="leadBand"></div>
+    <p style="color:var(--dim);font-size:12px;margin-top:12px">В реальной версии — гео-пуши: «В 500 м от тебя выпал редкий лут! До конца ролла 20 минут».</p>
+  </div>
+
+  <!-- РАЙОНЫ -->
+  <div class="page" id="pg-war">
+    <div class="secttl">Битва районов <small>Декабрь · до статуса «Легендарный»</small></div>
+    <div id="warList"></div>
+    <div class="leadband">🏆 Побеждает район с максимальными очками щедрости. Приз — скидки от кофеен и пекарен-партнёров для всех его игроков.</div>
+  </div>
+
+  <!-- ПРОФИЛЬ -->
+  <div class="page" id="pg-prof">
+    <div class="secttl" id="profName">Охотник <small id="profDist"></small></div>
+    <div class="xpbar"><i id="xpFill" style="width:0%"></i></div>
+    <div class="xplbl"><span id="xpTxt">XP 0/100</span><span id="lvlTxt">Уровень 1 · Новичок</span></div>
+    <p id="profPhone" style="margin:8px 0 0;font-size:12.5px;color:var(--dim)"></p>
+    <div class="statgrid">
+      <div class="stat"><div class="v" style="color:var(--drop)">💧 <span id="stDrops">0</span></div><div class="k">Капли</div></div>
+      <div class="stat"><div class="v karma" id="stKarma">100</div><div class="k">Карма надёжности</div></div>
+      <div class="stat"><div class="v">📦 <span id="stGiven">0</span></div><div class="k">Вещей отдано</div></div>
+      <div class="stat"><div class="v">🎁 <span id="stWon">0</span></div><div class="k">Лута выиграно</div></div>
+    </div>
+    <div class="secttl" style="margin-top:20px">Ачивки</div>
+    <div id="achList"></div>
+    <button class="btnfull gray" style="margin-top:20px" onclick="logoutProfile()">🚪 Сменить охотника / выйти</button>
+  </div>
+  </div><!-- /app-body -->
+
+  <button class="fab" onclick="openNewDrop()">＋</button>
+
+  <div class="tabbar">
+    <button class="tab act" id="tb-feed" onclick="go('feed')"><span class="em">🎯</span>Лента</button>
+    <button class="tab" id="tb-map" onclick="go('map')"><span class="em">🗺️</span>Карта</button>
+    <button class="tab" id="tb-war" onclick="go('war')"><span class="em">⚔️</span>Районы</button>
+    <button class="tab" id="tb-prof" onclick="go('prof')"><span class="em">🧙</span>Герой</button>
+  </div>
+</div>
+
+<!-- модалка участия -->
+<div class="overlay" id="ovRoll" onclick="if(event.target===this)closeOv('ovRoll')">
+  <div class="modal">
+    <h3 id="rollTitle">🎲 Участвовать в ролле</h3>
+    <p id="rollDesc"></p>
+    <div id="rollOpts"></div>
+    <button class="btnfull gray" style="margin-top:10px" onclick="closeOv('ovRoll')">Позже</button>
+  </div>
+</div>
+
+<!-- модалка победы -->
+<div class="overlay" id="ovWin" onclick="if(event.target===this)closeOv('ovWin')">
+  <div class="modal">
+    <div class="winbox">
+      <span class="em" id="winEm">🎉</span>
+      <h3 id="winTitle">Вы выиграли лут!</h3>
+      <p id="winDesc"></p>
+      <div class="qr" id="qrBox"></div>
+      <p style="text-align:center;font-size:12px;margin-bottom:14px">Покажите этот QR отдающему на встрече — сделка закроется, обоим упадёт XP и ачивки.</p>
+      <button class="btnfull chatbtn" id="winChatBtn" onclick="closeOv('ovWin');openChat(lastChatId)">💬 Начать переписку с отдающим</button>
+      <button class="btnfull go" style="margin-top:8px" onclick="closeOv('ovWin')">Отправился за лутом!</button>
+    </div>
+  </div>
+</div>
+
+<!-- модалка нового дропа -->
+<div class="overlay" id="ovNew" onclick="if(event.target===this)closeOv('ovNew')">
+  <div class="modal">
+    <h3>⚡ Сбросить лут: фото → оценка → публикация</h3>
+    <p>Шаг 1 — загрузите фотографию вещи (обязательно). Шаг 2 — выберите категорию, состояние и цену: аппрайзер поставит бейдж редкости. Шаг 3 — сброс в город.</p>
+    <div class="aiphoto" id="aiBox"><span class="ai-badge">📷 фото обязательно</span>📷<br>Загрузите фотографию вещи — она появится в вашей карточке дропа.<br><button class="ai-photo-btn" onclick="document.getElementById('photoInput').click()">📷 Выбрать фото</button><div style="font-size:10.5px;margin-top:6px">на телефоне откроется камера</div></div>
+    <input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none" onchange="loadPhoto(this)">
+    <p style="margin-bottom:8px"><b style="color:var(--text);font-size:13px">Категория:</b></p>
+    <div class="seg wrap" id="catRow"></div>
+    <p style="margin:10px 0 8px"><b style="color:var(--text);font-size:13px">Состояние:</b></p>
+    <div class="seg" id="condRow"></div>
+    <p style="margin:10px 0 4px"><b style="color:var(--text);font-size:13px">Сколько примерно стоит новое?</b></p>
+    <input type="range" id="priceRange" min="0" max="100000" step="1000" value="5000" oninput="setPrice()">
+    <div style="font-size:13px;color:var(--dim);margin:4px 0 2px">≈ <b id="priceLbl" style="color:var(--text)">5 000 ₽</b></div>
+    <div class="opt" id="brandOpt" onclick="toggleBrand()">
+      <span>🏷️ Знаменитый бренд / коллекционная вещь</span>
+      <span id="brandMark" style="color:var(--dim)">нет · +20</span>
+    </div>
+    <div class="opt" id="complOpt" onclick="toggleCompl()">
+      <span>📑 Полный комплект / документы</span>
+      <span id="complMark" style="color:var(--dim)">нет · +15</span>
+    </div>
+    <p style="margin:10px 0 8px"><b style="color:var(--text);font-size:13px">Квест-бартер (необязательно):</b></p>
+    <div class="seg" id="barterRow">
+      <button class="sel" onclick="pickBarter(-1,this)">Без бартера</button>
+      <button onclick="pickBarter(0,this)">🍫 Шоколадка</button>
+      <button onclick="pickBarter(1,this)">☕ Кофе</button>
+      <button onclick="pickBarter(2,this)">😂 Мем</button>
+    </div>
+    <div class="appr" id="appPreview"></div>
+    <button class="btnfull go" style="margin-top:8px" onclick="publishDrop()">🚀 Сбросить лут в город</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+const DISTRICTS=['Центр','Зарека','КПД','Мыс','Восточный','Тюменская слобода','Дом Обороны'];
+const DIST_COORDS={
+ 'Центр':[57.1480,65.5430],
+ 'Зарека':[57.1701,65.5287],
+ 'КПД':[57.1348,65.5839],
+ 'Мыс':[57.1707,65.6479],
+ 'Восточный':[57.1073,65.6068],
+ 'Тюменская слобода':[57.0969,65.5886],
+ 'Дом Обороны':[57.1585,65.4852]
+};
+const RAR=[
+ {n:'Обычный',cls:'b-common',emo:'⚪',reward:5,xp:15},
+ {n:'Необычный',cls:'b-uncommon',emo:'🩵',reward:12,xp:35},
+ {n:'Редкий',cls:'b-rare',emo:'🔷',reward:25,xp:80},
+ {n:'Эпический',cls:'b-epic',emo:'🟣',reward:50,xp:150},
+ {n:'Легендарный',cls:'b-leg',emo:'🟡',reward:100,xp:250},
+ {n:'Мифический',cls:'b-mythic',emo:'🔴',reward:200,xp:400}
+];
+const ACH=[
+ {id:'first',em:'🌱',n:'Первый дроп',d:'Отдать первую вещь в город'},
+ {id:'hunter',em:'🎯',n:'Охотник',d:'Выиграть первый лут-ролл'},
+ {id:'eco',em:'♻️',n:'Спаситель экологии',d:'5 вещей отдано'},
+ {id:'leg',em:'🏆',n:'Легендарный дроп',d:'Аппрайзер оценил вашу вещь как легендарную'},
+ {id:'night',em:'🌙',n:'Ночной охотник',d:'Забрать лут после 22:00'},
+ {id:'baron',em:'👑',n:'Барон Зареки',d:'Вывести Зареку в топ-1 района'}
+];
+let drops=[
+ {id:1,emo:'🛋️',t:'Диван-книжка, состояние живое',d:'Зарека',r:1,score:48,cat:0,cond:3,price:4000,mins:47,players:12,barter:0,mine:false},
+ {id:2,emo:'🚲',t:'Велосипед «Стелс», 26"',d:'Центр',r:2,score:68,cat:2,cond:3,price:12000,mins:94,players:31,barter:1,mine:false},
+ {id:3,emo:'🧺',t:'Плед, книги и настольная игра',d:'Тюменская слобода',r:1,score:33,cat:3,cond:3,price:1500,mins:126,players:58,barter:2,mine:false},
+ {id:4,emo:'🎮',t:'Приставка прошлой эпохи, работает',d:'Восточный',r:2,score:63,cat:1,cond:3,price:5000,mins:22,players:44,barter:0,mine:false},
+ {id:5,emo:'📦',t:'Гаражный лут',d:'КПД',r:1,score:38,cat:11,cond:3,price:5000,mins:170,players:73,barter:0,mine:false},
+ {id:6,emo:'🎸',t:'Гитара акустика, 6 струн',d:'Дом Обороны',r:1,score:48,cat:3,cond:3,price:6000,mins:65,players:27,barter:1,mine:false},
+ {id:7,emo:'🍳',t:'Набор сковородок, почти новые',d:'Мыс',r:0,score:17,cat:11,cond:2,price:800,mins:9,players:6,barter:2,mine:false},
+ {id:8,emo:'🖥️',t:'Монитор 24", IPS',d:'Центр',r:2,score:75,cat:1,cond:1,price:9000,mins:138,players:51,barter:0,mine:false},
+ {id:9,emo:'🎸',t:'Электрогитара Fender Player',d:'Дом Обороны',r:3,score:110,cat:3,cond:1,price:45000,brand:true,mins:110,players:36,barter:1,mine:false},
+ {id:10,emo:'🛴',t:'Электросамокат Ninebot Max G2, комплект',d:'КПД',r:4,score:130,cat:2,cond:1,price:35000,brand:true,compl:true,mins:76,players:41,barter:0,mine:false},
+ {id:11,emo:'📽️',t:'Проектор Sony 4K, новый с документами',d:'Зарека',r:5,score:150,cat:1,cond:0,price:55000,brand:true,compl:true,mins:58,players:62,barter:1,mine:false}
+];
+let distPts={'Центр':142,'Зарека':128,'КПД':96,'Мыс':54,'Восточный':171,'Тюменская слобода':110,'Дом Обороны':87};
+let S={drops:30,xp:0,lvl:1,karma:100,given:0,won:0,ach:[],joined:{},my:[],district:null,chats:{},reg:null};
+let newDrop={photo:null,cat:1,cond:3,price:5000,brand:false,compl:false,barter:-1};
+let feedFilter='all';
+
+/* storage */
+function save(){try{localStorage.setItem('lut72',JSON.stringify(S))}catch(e){}}
+function load(){try{const d=localStorage.getItem('lut72');if(d){S=Object.assign(S,JSON.parse(d));if(!S.ach)S.ach=[];if(!S.chats)S.chats={}}}catch(e){}}
+
+/* ---------- LANDING & GATE ---------- */
+function openApp(){
+  if(S.reg)S.district=S.reg.district;
+  document.getElementById('gate').classList.remove('on');
+  document.getElementById('landing').classList.remove('on');
+  document.getElementById('app').classList.add('on');
+  if(!S.district){openReg();return}
+  renderAll();
+}
+function gotoPlay(){if(S.reg){openApp()}else openReg()}
+function showGate(){
+  document.getElementById('app').classList.remove('on');
+  document.getElementById('landing').classList.remove('on');
+  document.getElementById('gate').classList.add('on');
+  const lg=document.getElementById('gateLogin');
+  if(S.reg){
+    lg.innerHTML=`<button class="btn-big" onclick="openApp()">${S.reg.ava} Продолжить как ${S.reg.name}</button>
+     <button class="btn-ghost" onclick="logoutProfile()">Сменить охотника</button>`;
+  }else{
+    lg.innerHTML=`<button class="btn-big" onclick="openReg()">▶ Создать охотника</button>
+     <button class="btn-ghost" onclick="guestEnter()">Войти как гость</button>`;
+  }
+  const live=drops.filter(d=>d.mins>0).length;
+  const lead=DISTRICTS.reduce((a,b)=>distPts[b]>distPts[a]?b:a);
+  document.getElementById('gateStats').innerHTML=`
+   <div class="gstat"><b>${drops.length}</b><span>дропов в ленте</span></div>
+   <div class="gstat"><b>${live}</b><span>роллов идёт</span></div>
+   <div class="gstat"><b>${DISTRICTS.length}</b><span>района-сектора</span></div>
+   <div class="gstat"><b>👑 ${lead}</b><span>лидер месяца</span></div>`;
+}
+function showLanding(){
+  document.getElementById('gate').classList.remove('on');
+  document.getElementById('landing').classList.add('on');
+}
+function logoutProfile(){
+  if(!confirm('Выйти и сменить охотника? Достижения демо в этом браузере будут сброшены.'))return;
+  S.reg=null;S.district=null;S.xp=0;S.lvl=1;S.ach=[];S.given=0;S.won=0;S.drops=30;
+  save();closeAllOv();showGate();toast('Выход выполнен. Создайте нового охотника!');
+}
+function closeAllOv(){document.querySelectorAll('.overlay').forEach(o=>o.classList.remove('on'))}
+function exitApp(){
+  document.getElementById('app').classList.remove('on');
+  showGate();
+}
+function renderLandDist(){
+  const max=Math.max(...Object.values(distPts));
+  document.getElementById('landDist').innerHTML=DISTRICTS.map(d=>`
+   <div class="dist ${distPts[d]===max?'lead':''}">
+     ${distPts[d]===max?'<span class="crown">👑</span>':''}
+     <div class="n">${d}</div><div class="pts">${distPts[d]}</div>
+     <div class="bar"><i style="width:${Math.round(distPts[d]/max*100)}%"></i></div>
+   </div>`).join('');
+}
+
+/* ---------- REGISTRATION ---------- */
+const AVAS=['🦊','🐻','🐺','🦉','🐿️','🐱','🐯','🦌'];
+let regStep=1,regNick='',regAva=null,regDist=null;
+function openReg(){
+  const ov=document.createElement('div');ov.className='overlay on';ov.id='ovReg';
+  ov.innerHTML=`<div class="modal">
+   <h3 id="regTitle">🎮 Регистрация охотника</h3>
+   <div class="regsteps"><i id="rs1" class="act"></i><i id="rs2"></i><i id="rs3"></i><i id="rs4"></i></div>
+   <div id="regBody"></div>
+   <div class="regnav">
+     <button class="btnfull gray" id="regBackBtn" style="display:none" onclick="regPrev()">← Назад</button>
+     <button class="btnfull" id="regNextBtn" onclick="regNext()">Дальше →</button>
+   </div>
+   <button class="btnfull gray" style="margin-top:6px" onclick="closeReg()">Пропустить — войти гостем без регистрации</button>
+   <p class="regprevnote">Профиль хранится только в этом браузере (localStorage). Ник, аватар и район — на всю охоту, район потом можно сменить.</p>
+  </div>`;
+  document.body.appendChild(ov);
+  regStep=1;regNick='';regAva=null;regDist=null;regPhone='';regCodeSent=false;regPhoneOK=false;
+  renderRegStep();
+}
+function closeReg(){const ov=document.getElementById('ovReg');if(ov)ov.remove();guestEnter()}
+function guestEnter(){
+  document.getElementById('gate').classList.remove('on');
+  document.getElementById('app').classList.add('on');
+  if(!S.district)showOnboard();
+  renderAll();
+}
+function renderRegStep(){
+  document.getElementById('rs1').classList.toggle('act',regStep>=1);
+  document.getElementById('rs2').classList.toggle('act',regStep>=2);
+  document.getElementById('rs3').classList.toggle('act',regStep>=3);
+  document.getElementById('rs4').classList.toggle('act',regStep>=4);
+  document.getElementById('regBackBtn').style.display=regStep>1?'':'none';
+  document.getElementById('regNextBtn').textContent=regStep===4?'🚀 Начать охоту':'Дальше →';
+  const b=document.getElementById('regBody');
+  if(regStep===1){
+    document.getElementById('regTitle').textContent='🎮 Шаг 1 · Позывной';
+    b.innerHTML=`<p>Как тебя будут звать другие охотники Тюмени?</p>
+     <input class="reginput" id="regNickInput" maxlength="16" placeholder="Например: Полевик72" value="${regNick}" onkeydown="if(event.key==='Enter')regNext()">
+     <p class="regprevnote">2–16 символов: буквы, цифры, пробел, дефис, подчёркивание.</p>`;
+    setTimeout(()=>{const el=document.getElementById('regNickInput');if(el)el.focus()},50);
+  }
+  if(regStep===2){
+    document.getElementById('regTitle').textContent='🎭 Шаг 2 · Личный тотем';
+    b.innerHTML=`<p>Выбери аватар — сибирский зверь будет твоим лицом в ленте и чатах.</p>
+     <div class="avaset">${AVAS.map(a=>`<button class="${regAva===a?'sel':''}" onclick="pickAva('${a}',this)">${a}</button>`).join('')}</div>`;
+  }
+  if(regStep===3){
+    document.getElementById('regTitle').textContent='🗺️ Шаг 3 · Твой сектор';
+    b.innerHTML=`<p>Район — твоя команда в Битве районов и источник гео-пушей о луте рядом.</p>
+     ${DISTRICTS.map(d=>`<div class="opt ${regDist===d?'sel':''}" onclick="pickRegDist('${d}',this)"><span>${d}</span><span class="cost">${distPts[d]} очк.</span></div>`).join('')}`;
+  }
+  if(regStep===4){
+    document.getElementById('regTitle').textContent='📱 Шаг 4 · Подтверждение номера';
+    b.innerHTML=`<p>Номер телефона подтверждает личность и открывает переписку с отдающими — так в городе нет анонимных фейков.</p>
+     <input class="reginput" id="regPhone" inputmode="tel" maxlength="16" placeholder="+7 (912) 345-67-89" value="${regPhone}">
+     <button class="btnfull gray" style="margin-top:10px" onclick="sendCode()">${regCodeSent?'📱 Отправить код повторно':'📱 Получить код'}</button>
+     ${regCodeSent?`<input class="reginput" id="regCode" inputmode="numeric" maxlength="4" placeholder="Код из СМС" style="margin-top:10px" onkeydown="if(event.key==='Enter')regNext()">
+     <p class="regprevnote">Демо-режим: код показан во всплывающем сообщении. В реальной версии придёт по СМС.</p>`:''}`;
+    if(regCodeSent)setTimeout(()=>{const el=document.getElementById('regCode');if(el)el.focus()},50);
+  }
+}
+function pickAva(a,el){regAva=a;document.querySelectorAll('.avaset button').forEach(x=>x.classList.remove('sel'));el.classList.add('sel')}
+function pickRegDist(d,el){regDist=d;document.querySelectorAll('#regBody .opt').forEach(x=>x.classList.remove('sel'));el.classList.add('sel')}
+function regPrev(){if(regStep>1){regStep--;renderRegStep()}}
+function maskPhone(raw){
+  const dg=raw.replace(/\D/g,'');
+  return `+7 ••• ••• •• ${dg.slice(-2)}`;
+}
+function sendCode(){
+  const raw=(document.getElementById('regPhone').value||'').trim();
+  const digits=raw.replace(/\D/g,'');
+  if(!((digits.length===11&&(digits[0]==='7'||digits[0]==='8'))||digits.length===10)){toast('Введите корректный номер, например +7 912 345-67-89');return}
+  regPhone=raw;regPhoneOK=true;regCodeSent=true;
+  demoCode=String(Math.floor(Math.random()*9000)+1000);
+  toast(`📱 Демо: код ${demoCode} отправлен на номер. В реальной версии — СМС`);
+  renderRegStep();
+}
+let regPhone='',regCodeSent=false,regPhoneOK=false,demoCode='';
+function regNext(){
+  if(regStep===1){
+    const v=(document.getElementById('regNickInput').value||'').trim();
+    if(!/^[A-Za-zА-Яа-яЁё0-9_\- ]{2,16}$/.test(v)){toast('Ник: 2–16 символов — буквы, цифры, дефис, подчёркивание');return}
+    regNick=v;regStep=2;
+  }else if(regStep===2){
+    if(!regAva){toast('Выберите тотем — без него в ленте никак');return}
+    regStep=3;
+  }else if(regStep===3){
+    if(!regDist){toast('Выберите район — это ваша команда');return}
+    regStep=4;
+  }else{
+    if(!regPhoneOK){toast('Введите номер и получите код');return}
+    const code=(document.getElementById('regCode').value||'').trim();
+    if(code!==demoCode){toast('Неверный код. Демо-подсказка: '+demoCode);return}
+    S.reg={name:regNick,ava:regAva,district:regDist,phone:maskPhone(regPhone),ts:Date.now()};
+    S.district=regDist;
+    save();
+    const ov=document.getElementById('ovReg');ov.remove();
+    document.getElementById('gate').classList.remove('on');
+    document.getElementById('app').classList.add('on');
+    renderAll();
+    toast(`${regAva} Добро пожаловать в Тюмень, ${regNick}! Номер подтверждён · старт: 💧30`);
+    return;
+  }
+  renderRegStep();
+}
+
+/* ---------- ONBOARD ---------- */
+function showOnboard(){
+  const ov=document.createElement('div');ov.className='overlay on';ov.id='ovOnb';
+  ov.innerHTML=`<div class="modal">
+   <h3>🗺️ Выбери свой сектор</h3>
+   <p>Район определяет командную принадлежность в Битве районов и гео-пуши о луте рядом. Потом можно сменить.</p>
+   ${DISTRICTS.map(d=>`<div class="opt" onclick="pickDist('${d}',this)"><span>${d}</span><span class="cost">${distPts[d]} очк.</span></div>`).join('')}
+   <button class="btnfull gray" style="margin-top:6px" id="onbGo" disabled onclick="finishOnb()">Продолжить</button>
+  </div>`;
+  document.getElementById('app').appendChild(ov);
+}
+function pickDist(d,el){
+  document.querySelectorAll('#ovOnb .opt').forEach(o=>o.classList.remove('sel'));
+  el.classList.add('sel');S.district=d;document.getElementById('onbGo').disabled=false;save();
+}
+function finishOnb(){
+  closeOv('ovOnb');document.getElementById('ovOnb').remove();
+  toast(`Сектор «${S.district}» принят! Стартовый запас: 💧30`);
+  renderAll();
+}
+
+/* ---------- FEED ---------- */
+function rclassName(r){return RAR[r].cls}
+function feedHTML(d){
+  const mins=d.mins;
+  const tstr=mins>=60?`${Math.floor(mins/60)} ч ${mins%60} мин`:`${mins} мин`;
+  const joined=S.joined[d.id]!==undefined;
+  const barter=['🍫 за шоколадку','☕ за кофе','😂 за мем'][d.barter];
+  return `<div class="dropcard ${mins<=0?'rolled':''} swipecard" data-cat="${d.r>=2?'epic+':'std'}" data-mine="${d.mine?1:0}">
+   <div class="swipehint left">✕ ПРОПУСК</div><div class="swipehint right">🎲 РОЛЛ</div>
+   <div class="ph">${d.photo?`<img src="${d.photo}" style="width:100%;height:100%;object-fit:cover" alt="фото вещи">`:d.emo}</div>
+   <div class="badgefloat"><span class="badge ${rclassName(d.r)}">${RAR[d.r].emo} ${RAR[d.r].n}</span></div>
+   <div class="timer">${mins<=0?'РОЛЛ ЗАВЕРШЁН':'⏳ '+tstr}</div>
+   <div class="dropbody">
+     <h3>${d.t}</h3>
+     <div class="meta"><span class="districttag">📍 ${d.d}</span><span>⚡ ${d.score}</span>${d.boost1||d.boost2?'<span style="color:var(--gold)">🔥 спрос ↑</span>':''}${d.barter>=0?`<span>🎁 ${barter}</span>`:''}${d.mine?'<span style="color:var(--gold)">ваш дроп</span>':''}</div>
+     <div class="rollrow" style="margin-top:12px">
+       <span class="players">🎲 <b>${d.players}</b> участников</span>
+       ${d.mine?'<span class="badge b-rare">ожидает победителя</span>':
+         joined?`<button class="btn btn-part joined" onclick="openRoll(${d.id})">✓ Вы участвуете</button>`:
+         `<button class="btn btn-skip" onclick="skip(${d.id})" ${mins<=0?'disabled':''}>Пропустить</button>
+          <button class="btn btn-part" onclick="openRoll(${d.id})" ${mins<=0?'disabled':''}>🎲 Ролл</button>`}
+     </div>
+     ${chatBtnHTML(d)}
+   </div></div>`;
+}
+function chatBtnHTML(d){
+  if(!d.wonMe&&!(S.chats&&S.chats[d.id]))return '';
+  const unread=S.chats&&S.chats[d.id]&&!S.chats[d.id].read?' · <b style="color:var(--gold)">новое!</b>':'';
+  return `<button class="btnfull chatbtn" style="margin-top:10px" onclick="openChat(${d.id})">💬 Переписка с ${d.mine?'победителем':'отдающим'}${unread}</button>`;
+}
+function visibleDrops(){
+  return drops.filter(d=>{
+    if(feedFilter==='my')return d.mine||S.joined[d.id]!==undefined;
+    if(feedFilter==='epic+')return d.r>=2;
+    if(feedFilter.startsWith('d:'))return d.d===feedFilter.slice(2);
+    return true;
+  });
+}
+function renderFeed(){document.getElementById('feedList').innerHTML=visibleDrops().map(feedHTML).join('')||'<p style="color:var(--dim);text-align:center;padding:30px 0">Пусто. Сбросьте первый лут кнопкой ＋</p>';attachSwipes()}
+/* ---------- СВАЙПЫ ЛЕНТЫ (TikTok-жест) ---------- */
+let swX=0,swY=0,swEl=null,swId=null,swDir=0;
+function attachSwipes(){
+  const list=document.getElementById('feedList');
+  if(!list||list.dataset.sw)return;
+  list.dataset.sw='1';
+  list.addEventListener('touchstart',e=>{
+    const card=e.target.closest('.dropcard.swipecard');
+    swEl=card||null;swId=null;swDir=0;
+    if(!card)return;
+    swX=e.touches[0].clientX;swY=e.touches[0].clientY;
+    const d=visibleDrops()[Array.prototype.indexOf.call(list.children,card)];
+    if(d&&!d.mine&&d.mins>0)swId=d.id;else{swEl=null;swId=null}
+  },{passive:true});
+  list.addEventListener('touchmove',e=>{
+    if(!swEl)return;
+    const dx=e.touches[0].clientX-swX,dy=e.touches[0].clientY-swY;
+    if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)){
+      e.preventDefault();
+      swDir=dx;
+      swEl.style.transition='none';
+      swEl.style.transform=`translateX(${dx}px) rotate(${dx*0.02}deg)`;
+      const l=swEl.querySelector('.swipehint.left'),r=swEl.querySelector('.swipehint.right');
+      if(l)l.style.opacity=dx<0?Math.min(-dx/110,1):0;
+      if(r)r.style.opacity=dx>0?Math.min(dx/110,1):0;
+    }
+  },{passive:false});
+  list.addEventListener('touchend',()=>{
+    if(!swEl||!swId)return;
+    const el=swEl,dx=swDir;
+    el.style.transition='transform .25s ease';
+    el.querySelector('.swipehint.left')?.style&&(el.querySelector('.swipehint.left').style.opacity=0);
+    el.querySelector('.swipehint.right')?.style&&(el.querySelector('.swipehint.right').style.opacity=0);
+    if(dx>90){
+      el.style.transform='translateX(130%)';
+      setTimeout(()=>{el.style.transform='';openRoll(swId)},180);
+    }else if(dx<-90){
+      el.style.transform='translateX(-130%)';
+      setTimeout(()=>{el.style.transform='';skip(swId)},180);
+    }else{
+      el.style.transform='';
+    }
+    swEl=null;swDir=0;
+  });
+}
+function filterFeed(f,el){
+  feedFilter=f;document.querySelectorAll('.seg button').forEach(b=>b.classList.remove('sel'));el.classList.add('sel');renderFeed();
+}
+function skip(id){const d=drops.find(x=>x.id===id);d.mins=0;renderFeed();toast('Пропущено — меньше отвлекающих роллов')}
+
+/* ---------- ROLL ---------- */
+let rollTarget=null;
+function openRoll(id){
+  const d=drops.find(x=>x.id===id);if(!d||d.mins<=0)return;
+  rollTarget=id;
+  document.getElementById('rollTitle').textContent=`🎲 ${d.t}`;
+  document.getElementById('rollDesc').innerHTML=`Район <b style="color:var(--drop)">${d.d}</b> · редкость: <span class="badge ${rclassName(d.r)}">${RAR[d.r].emo} ${RAR[d.r].n}</span><br>Таймер: ${Math.floor(d.mins/60)?Math.floor(d.mins/60)+' ч ':''}${d.mins%60} мин · участников: <b>${d.players}</b>${S.karma>=90?'<br>🛡️ Ваша карма даёт приоритет в редких раздачах':''}`;
+  const opts=[1,3,5].map(c=>`<div class="opt" onclick="bid(${c},this)"><span>${c===1?'Обычная ставка':c===3?'Уверенная ставка':'Ставка фаната'}</span><span class="cost">💧 ${c}</span></div>`).join('');
+  document.getElementById('rollOpts').innerHTML=opts;
+  openOv('ovRoll');
+}
+function bid(c,el){
+  if(S.drops<c){toast('Недостаточно Капель — отдайте что-нибудь!');return}
+  if(S.karma<40){toast('⛔ Дебафф: 3 дня без роллов за неявку');return}
+  S.drops-=c;
+  const d=drops.find(x=>x.id===rollTarget);
+  d.players++;S.joined[rollTarget]=c;
+  document.getElementById('chDrops').textContent='💧 '+S.drops;
+  closeOv('ovRoll');renderFeed();save();
+  toast(`Ставка 💧${c} принята! Итог через ${d.mins>=60?Math.floor(d.mins/60)+' ч ':''}${d.mins%60} мин`);
+}
+
+/* ---------- TICK ---------- */
+setInterval(()=>{
+  let changed=false;
+  drops.forEach(d=>{
+    if(d.mins>0){d.mins--;if(checkBoost(d))changed=true;if(d.mins===0){changed=true;resolveRoll(d)}}
+  });
+  if(changed)renderFeed();
+  updateTimers();
+},1000*2); // ускоренное время: 2 сек = 1 мин
+function checkBoost(d){
+  if(!d.boost1&&d.players>=30&&d.r<3){d.r++;d.boost1=1;toast(`🔥 Спрос взлетел: «${d.t}» → ${RAR[d.r].emo} ${RAR[d.r].n}`);return true}
+  if(!d.boost2&&d.players>=70&&d.r===3){d.r=4;d.boost2=1;toast(`🏆 Ажиотаж! «${d.t}» дорос до Легендарного`);return true}
+  return false;
+}
+function updateTimers(){
+  document.querySelectorAll('.dropcard').forEach((el,i)=>{
+    const list=visibleDrops();const d=list[i];if(!d)return;
+    const t=el.querySelector('.timer');if(!t)return;
+    if(d.mins>0){t.textContent='⏳ '+(d.mins>=60?Math.floor(d.mins/60)+' ч '+d.mins%60+' мин':d.mins+' мин')}
+    else{t.textContent='РОЛЛ ЗАВЕРШЁН';el.classList.add('rolled')}
+  });
+}
+function resolveRoll(d){
+  if(d.mine){
+    if(!S.chats)S.chats={};
+    if(!S.chats[d.id]){
+      const names=['Дмитрий','Алина','Полевик72','Снежная','Тимофей'];
+      const winner=names[d.id%names.length];
+      S.chats[d.id]={msgs:[{me:false,txt:`Здравствуйте! Я выиграл ваш дроп «${d.t}». Когда можно забрать? 🎲`}],read:false};
+      toast(`💬 Победитель ${winner} написал вам — откройте переписку в карточке`);
+    }
+    save();renderFeed();return;
+  }
+  if(S.joined[d.id]!==undefined){
+    // шанс: базовый 1/участников, бонус кармы + высокая ставка
+    const base=1/Math.max(d.players,4);
+    const luck=base*(S.karma/100)*(1+S.joined[d.id]/5);
+    const hero=d.r>=2;
+    if(Math.random()<Math.min(luck*8,.85)*(hero?1.6:1)){
+      win(d);
+    }else{
+      delete S.joined[d.id];
+      toast(`🎲 ${d.t}: ролл выиграл другой охотник`);
+      save();renderFeed();
+    }
+  }else if(d.r>=2&&Math.random()<.5){
+    // фон: возможно, освободится снова — оставим как есть
+  }
+}
+function win(d){
+  S.won++;S.xp+=30;addPts(d.d,10);
+  d.wonMe=true;
+  const reward=['🍫 шоколадка','☕ кофе','мем в чате'][d.barter];
+  showWin(d.emo,d.t,d.d,d.barter>=0?`Бартер-квест: принесите ${reward}. QR-код ниже для подтверждения передачи.`:'Встретьтесь с отдающим и отсканируйте QR — сделка закроется мгновенно.',d.id);
+  checkAch();levelUp();save();renderFeed();renderProf();
+}
+let lastChatId=null;
+function showWin(emo,title,desc1,desc2,chatId){
+  document.getElementById('winEm').textContent=emo;
+  document.getElementById('winTitle').textContent='🎉 Вы выиграли!';
+  document.getElementById('winDesc').innerHTML=`<b style="color:var(--text)">${title}</b><br>📍 ${desc1}<br><br>${desc2}`;
+  lastChatId=chatId||null;
+  document.getElementById('winChatBtn').style.display=chatId?'':'none';
+  const box=document.getElementById('qrBox');box.innerHTML='';
+  for(let i=0;i<49;i++){const c=document.createElement('i');if(Math.random()>.45)c.className='b';box.appendChild(c)}
+  openOv('ovWin');
+}
+
+/* ---------- CHAT ---------- */
+const GIVERS=['Мастер Пыли','Анна К.','Гаражный шаман','Лиса Тюменская','Тимофей 72'];
+const REPLIES=['Привет! Спасибо, что участвуете 🎲','Забрать сможете сегодня после 18:00?','Отдам у подъезда — напишите, когда будете на месте','С вас шоколадка, как договаривались 😉','Вещь в отличном состоянии, не переживайте','Готовы забрать прямо сейчас — скажите время'];
+function openChat(id){
+  if(!S.chats)S.chats={};
+  if(!S.chats[id])S.chats[id]={msgs:[],read:true};
+  S.chats[id].read=true;save();
+  chatId=id;
+  const d=drops.find(x=>x.id===id);
+  const isMine=d&&d.mine;
+  const who=isMine?{n:'Победитель ролла',a:'🎁'}:{n:GIVERS[id%GIVERS.length],a:AVAS[id%AVAS.length]};
+  const ov=document.createElement('div');ov.className='overlay on';ov.id='ovChat';
+  ov.innerHTML=`<div class="modal">
+   <h3>${who.a} ${who.n}</h3>
+   <p style="color:var(--dim);font-size:12px;margin-bottom:10px">${d?d.t:''} · собеседник с подтверждённым номером 📱✅</p>
+   <div class="msgs" id="chatMsgs"></div>
+   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
+     ${['Когда можно забрать?','Встретимся у подъезда?','Готов забрать сейчас!','Спасибо, приду в 18:00'].map(q=>`<button class="qchip" onclick="quickMsg('${q}')">${q}</button>`).join('')}
+   </div>
+   <div style="display:flex;gap:8px;margin-top:10px">
+     <input class="reginput" id="chatInput" style="text-align:left" placeholder="Сообщение…" onkeydown="if(event.key==='Enter')sendMsg()">
+     <button class="btnfull" style="flex:0 0 auto;padding:12px 18px" onclick="sendMsg()">➤</button>
+   </div>
+   <button class="btnfull gray" style="margin-top:10px" onclick="closeChat()">Закрыть</button>
+   <p class="regprevnote">Демо-переписка: собеседник отвечает заготовками. В реальной версии — чат на бэкенде между подтверждёнными номерами.</p>
+  </div>`;
+  document.body.appendChild(ov);
+  renderChatMsgs();
+  renderFeed();
+}
+function closeChat(){const ov=document.getElementById('ovChat');if(ov)ov.remove();chatId=null}
+function renderChatMsgs(){
+  const c=S.chats[chatId];if(!c)return;
+  const box=document.getElementById('chatMsgs');
+  box.innerHTML=c.msgs.map(m=>`<div class="msg ${m.me?'me':'them'}">${m.txt}</div>`).join('')||'<div class="msg them">Здравствуйте! Напишите, когда сможете забрать вещь 🙂</div>';
+  box.scrollTop=box.scrollHeight;
+}
+function quickMsg(q){const inp=document.getElementById('chatInput');inp.value=q;sendMsg()}
+function sendMsg(){
+  const inp=document.getElementById('chatInput');
+  const txt=(inp.value||'').trim();if(!txt)return;
+  const c=S.chats[chatId];
+  c.msgs.push({me:true,txt});inp.value='';save();renderChatMsgs();
+  const myCount=c.msgs.filter(m=>m.me).length;
+  setTimeout(()=>{
+    if(!document.getElementById('chatMsgs'))return;
+    if(myCount===1){
+      c.msgs.push({me:false,txt:REPLIES[0]});save();renderChatMsgs();
+      setTimeout(()=>{if(document.getElementById('chatMsgs')){c.msgs.push({me:false,txt:REPLIES[1]});save();renderChatMsgs()}},1400);
+    }else{
+      c.msgs.push({me:false,txt:REPLIES[2+(myCount-2)%4]});save();renderChatMsgs();
+    }
+  },1200+Math.random()*1000);
+}
+let chatId=null;
+
+/* ---------- NEW DROP ---------- */
+let aiBusy=false,aiDetected=null;
+const PHOTO_DEF=`<span class="ai-badge">📷 фото обязательно</span>📷<br>Загрузите фотографию вещи — она появится в вашей карточке дропа.<br><button class="ai-photo-btn" onclick="document.getElementById('photoInput').click()">📷 Выбрать фото</button><div style="font-size:10.5px;margin-top:6px">на телефоне откроется камера</div>`;
+function loadPhoto(input){
+  if(!input.files||!input.files[0])return;
+  const file=input.files[0];
+  const fr=new FileReader();
+  fr.onload=e=>{
+    const img=new Image();
+    img.onload=()=>{
+      /* сжимаем снимок до миниатюры, чтобы влезть в localStorage */
+      const max=800;let w=img.width,h=img.height;
+      if(w>max||h>max){const k=Math.min(max/w,max/h);w=Math.round(w*k);h=Math.round(h*k)}
+      const c=document.createElement('canvas');c.width=w;c.height=h;
+      c.getContext('2d').drawImage(img,0,0,w,h);
+      newDrop.photo=c.toDataURL('image/jpeg',.72);
+      showPhotoPreview();
+    };
+    img.src=e.target.result;
+  };
+  fr.readAsDataURL(file);
+}
+function showPhotoPreview(){
+  const box=document.getElementById('aiBox');
+  box.classList.add('hasphoto');
+  box.innerHTML=`<span class="ai-badge">📷 фото загружено</span><img src="${newDrop.photo}" class="prev" alt="фото вещи"><div style="margin-top:8px"><button class="ai-photo-btn" onclick="document.getElementById('photoInput').click()">📷 Другое фото</button></div>`;
+}
+function openNewDrop(){
+  newDrop={photo:null,cat:1,cond:3,price:5000,brand:false,compl:false,barter:-1};
+  aiBusy=false;aiDetected=null;
+  const box=document.getElementById('aiBox');
+  box.classList.remove('hasphoto');
+  box.innerHTML=PHOTO_DEF;
+  document.getElementById('photoInput').value='';
+  document.querySelectorAll('#barterRow button').forEach((b,i)=>b.classList.toggle('sel',i===0));
+  document.getElementById('brandOpt').style.borderColor='';document.getElementById('brandMark').textContent='нет · +20';
+  document.getElementById('brandMark').style.color='var(--dim)';
+  document.getElementById('complOpt').style.borderColor='';document.getElementById('complMark').textContent='нет · +15';
+  document.getElementById('complMark').style.color='var(--dim)';
+  document.getElementById('priceRange').value=5000;
+  renderCatRow();renderCondRow();setPrice();
+  openOv('ovNew');
+}
+const CATS=[
+ ['🪑','Мебель',15],
+ ['📱','Электроника',30],
+ ['🚲','Транспорт',20],
+ ['🎸','Хобби и музыка',15],
+ ['🧒','Детское',8],
+ ['👕','Одежда',6],
+ ['🧰','Инструменты',12],
+ ['🎿','Спорт и туризм',12],
+ ['🚗','Авто и гараж',25],
+ ['🪴','Растения',6],
+ ['📚','Книги и медиа',8],
+ ['📦','Другое',5]
+];
+const CONDS=[
+ ['✨','Новое, не распаковано',30],
+ ['🪶','Почти новое',20],
+ ['💠','Хорошее, следы использования',12],
+ ['🔧','Б/у, рабочее',8],
+ ['⚙️','На запчасти',0]
+];
+const EMO_BY_CAT=['🪑','💻','🚲','🎸','🧸','👕','🧰','🎿','🚗','🪴','📚','📦']; /* заглушки для демо-дропов без фото */
+function renderCatRow(){document.getElementById('catRow').innerHTML=CATS.map((c,i)=>`<button class="${i===newDrop.cat?'sel':''}" onclick="pickCat(${i})">${c[0]} ${c[1]}<br><small>+${c[2]}</small></button>`).join('')}
+function renderCondRow(){document.getElementById('condRow').innerHTML=CONDS.map((c,i)=>`<button class="${i===newDrop.cond?'sel':''}" onclick="pickCond(${i})">${c[0]} ${c[1]}<br><small>+${c[2]}</small></button>`).join('')}
+function pickCat(i){newDrop.cat=i;renderCatRow();updAppraise()}
+function pickCond(i){newDrop.cond=i;renderCondRow();updAppraise()}
+function setPrice(){newDrop.price=+document.getElementById('priceRange').value;document.getElementById('priceLbl').textContent=newDrop.price.toLocaleString('ru-RU')+' ₽';updAppraise()}
+function pricePts(p){return p>=100000?70:p>=30000?55:p>=10000?40:p>=3000?25:p>=1000?10:0}
+function appraise(nd){
+  const score=CATS[nd.cat][2]+CONDS[nd.cond][2]+pricePts(nd.price)
+   +(nd.brand?20:0)+(nd.compl?15:0);
+  const r=score<25?0:score<55?1:score<85?2:score<115?3:score<145?4:5;
+  return {score,r};
+}
+function updAppraise(){
+  const {score,r}=appraise(newDrop);
+  const parts=[
+    `${CATS[newDrop.cat][0]} ${CATS[newDrop.cat][1]} <b style="color:var(--drop)">+${CATS[newDrop.cat][2]}</b>`,
+    `${CONDS[newDrop.cond][0]} ${CONDS[newDrop.cond][1]} <b style="color:var(--drop)">+${CONDS[newDrop.cond][2]}</b>`,
+    `≈ ${newDrop.price.toLocaleString('ru-RU')} ₽ <b style="color:var(--drop)">+${pricePts(newDrop.price)}</b>`
+  ];
+  if(newDrop.brand)parts.push('🏷️ бренд <b style="color:var(--r-epic)">+20</b>');
+  if(newDrop.compl)parts.push('📑 комплект <b style="color:var(--green)">+15</b>');
+  /* NOTE: место под нейро-аппрайзер по фото (roadmap): сюда вернуть строку «🤖 по фото: …» с результатом распознавания */
+  document.getElementById('appPreview').innerHTML=`<b style="font-size:11px;letter-spacing:1px;color:var(--dim)">🤖 ЛУТ-АППРАЙЗЕР · шкала 0–165</b>
+   <div style="margin:6px 0">${parts.join(' · ')}</div>
+   <div style="font-size:14px">Система присваивает: <span class="badge ${rclassName(r)}">${RAR[r].emo} ${RAR[r].n}</span> <span style="color:var(--dim)">(оценка ${score}/165)</span></div>
+   <div style="font-size:10.5px;color:var(--dim);margin-top:4px">пороги: 0–25 · 25–55 · 55–85 · 85–115 · 115–145 · 145+</div>
+   <div style="font-size:11.5px;color:var(--dim);margin-top:4px">Награда: +💧${RAR[r].reward} · +${RAR[r].xp} XP · спрос поднимает только до Легендарной — Мифический нужно заслужить оценкой</div>`;
+}
+function pickBarter(i,el){newDrop.barter=i;document.querySelectorAll('#barterRow button').forEach(b=>b.classList.remove('sel'));el.classList.add('sel')}
+function toggleBrand(){
+  newDrop.brand=!newDrop.brand;
+  document.getElementById('brandOpt').style.borderColor=newDrop.brand?'var(--r-epic)':'';
+  document.getElementById('brandMark').textContent=newDrop.brand?'🏷️ да · +20':'нет · +20';
+  document.getElementById('brandMark').style.color=newDrop.brand?'var(--r-epic)':'var(--dim)';
+  updAppraise();
+}
+function toggleCompl(){
+  newDrop.compl=!newDrop.compl;
+  document.getElementById('complOpt').style.borderColor=newDrop.compl?'var(--green)':'';
+  document.getElementById('complMark').textContent=newDrop.compl?'📑 да · +15':'нет · +15';
+  document.getElementById('complMark').style.color=newDrop.compl?'var(--green)':'var(--dim)';
+  updAppraise();
+}
+function publishDrop(){
+  if(!newDrop.photo){toast('📷 Фото обязательно — загрузите снимок вещи');return}
+  const {score,r}=appraise(newDrop);
+  let cap=RAR[r].reward;let xpGain=RAR[r].xp;
+  S.drops+=cap;S.xp+=xpGain;S.given++;
+  addPts(S.district,1);
+  drops.unshift({id:Date.now(),emo:'📦',photo:newDrop.photo,t:'Вещь в добрые руки',d:S.district,r,score,cat:newDrop.cat,cond:newDrop.cond,price:newDrop.price,brand:newDrop.brand,compl:newDrop.compl,mins:120,players:Math.floor(Math.random()*8)+3,barter:newDrop.barter,mine:true});
+  checkAch();levelUp();save();renderAll();
+  closeOv('ovNew');
+  toast(`Лут сброшен! Аппрайзер: ${RAR[r].emo} ${RAR[r].n} · +💧${cap} +${xpGain} XP`);
+}
+function addPts(dist,n){distPts[dist]=(distPts[dist]||0)+n;renderWar();renderMap()}
+function levelUp(){
+  const need=S.lvl*100;
+  if(S.xp>=need){S.xp-=need;S.lvl++;toast(`⬆️ Уровень ${S.lvl}! Открыты редкие раздачи`)}
+}
+const LVLNAMES=['Новичок','Искатель','Ловкач','Мародёр','Хранитель','Легенда Тюмени'];
+function renderProf(){
+  document.getElementById('profName').innerHTML=S.reg
+    ? `${S.reg.ava} ${S.reg.name} <small id="profDist">📍 сектор «${S.district||'—'}»</small>`
+    : `Охотник <small id="profDist">гость · сектор «${S.district||'—'}»</small>`;
+  document.getElementById('profPhone').innerHTML=S.reg
+    ?`📱 ${S.reg.phone} · <span style="color:var(--green)">✅ номер подтверждён</span>`
+    :'📱 без подтверждённого номера — пройдите регистрацию на главной';
+  document.getElementById('stDrops').textContent=S.drops;
+  document.getElementById('stKarma').textContent=S.karma+(S.karma>=90?' 🛡️':'');
+  if(S.karma<40)document.getElementById('stKarma').outerHTML=`<div class="v debuff" id="stKarma">${S.karma} · дебафф 3 дня</div>`;
+  document.getElementById('stGiven').textContent=S.given;
+  document.getElementById('stWon').textContent=S.won;
+  document.getElementById('chDrops').textContent='💧 '+S.drops;
+  document.getElementById('chLvl').textContent='Ур. '+S.lvl;
+  const need=S.lvl*100;
+  document.getElementById('xpFill').style.width=Math.min(S.xp/need*100,100)+'%';
+  document.getElementById('xpTxt').textContent=`XP ${S.xp}/${need}`;
+  document.getElementById('lvlTxt').textContent=`Уровень ${S.lvl} · ${LVLNAMES[Math.min(S.lvl-1,5)]}`;
+  document.getElementById('achList').innerHTML=ACH.map(a=>{
+    const got=S.ach.includes(a.id);
+    return `<div class="ach ${got?'':'locked'}"><span class="em">${a.em}</span><div><b>${a.n}</b><span>${a.d}</span></div>${got?'<span style="margin-left:auto">✓</span>':''}</div>`;
+  }).join('');
+}
+function checkAch(){
+  const add=id=>{if(!S.ach.includes(id)){S.ach.push(id);const a=ACH.find(x=>x.id===id);toast(`${a.em} Ачивка: ${a.n}!`)}};
+  if(S.given>=1)add('first');
+  if(S.won>=1)add('hunter');
+  if(S.given>=5)add('eco');
+  if(drops[0]&&drops[0].mine&&drops[0].r>=4)add('leg');
+}
+
+/* ---------- MAP & WAR ---------- */
+let osmMap=null,osmLayers={};
+function initOsmMap(){
+  if(osmMap||typeof L==='undefined')return;
+  osmMap=L.map('osmMap',{zoomControl:true,attributionControl:false}).setView([57.135,65.565],12);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19}).addTo(osmMap);
+  L.control.attribution({prefix:false,position:'bottomright'}).addTo(osmMap).addAttribution('© OpenStreetMap · © CARTO');
+  drawOsmMarkers();
+}
+function heatColor(k){return k>.7?'#ffc857':k>.4?'#3ddbd9':'#4a5568'}
+function drawOsmMarkers(){
+  if(!osmMap)return;
+  Object.values(osmLayers).forEach(l=>l.remove());osmLayers={};
+  const counts={};drops.forEach(d=>{if(d.mins>0)counts[d.d]=(counts[d.d]||0)+1});
+  const max=Math.max(1,...Object.values(counts));
+  DISTRICTS.forEach(d=>{
+    const c=DIST_COORDS[d];const n=counts[d]||0;const k=n/max;
+    const col=n>0?heatColor(k):'#4a5568';
+    const m=L.circleMarker(c,{radius:10+k*12,color:col,weight:2,fillColor:col,fillOpacity:.35}).addTo(osmMap);
+    m.bindPopup(`<b style="font-size:14px">${n?'🔥':'📍'} ${d}</b><br>Активных роллов: <b>${n}</b><br>Очки щедрости: <b style="color:#ffc857">${distPts[d]}</b><br><button onclick="goDistrict('${d}')" style="margin-top:8px;background:#3ddbd9;color:#062a29;border:none;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer">Смотреть лут района</button>`);
+    osmLayers[d]=m;
+  });
+}
+function goDistrict(d){
+  feedFilter='d:'+d;
+  document.querySelectorAll('.seg button').forEach(b=>b.classList.remove('sel'));
+  renderFeed();go('feed');
+  toast('Фильтр: район «'+d+'» — нажмите «Всё», чтобы сбросить');
+}
+function renderMap(){
+  const wrap=document.getElementById('osmWrap');
+  const fb=document.getElementById('gridMap');
+  if(typeof L!=='undefined'){
+    wrap.style.display='block';fb.style.display='none';
+    if(!osmMap)initOsmMap();else drawOsmMarkers();
+  }else{
+    wrap.style.display='none';fb.style.display='block';
+    renderGridMap();
+  }
+  updateLeadBand();
+}
+function renderGridMap(){
+  const counts={};drops.forEach(d=>counts[d.d]=(counts[d.d]||0)+d.players);
+  const max=Math.max(...Object.values(counts));
+  const pos={'Центр':[12,38],'Зарека':[40,12],'КПД':[10,66],'Мыс':[52,44],'Восточный':[38,70],'Тюменская слобода':[72,22],'Дом Обороны':[70,58]};
+  document.getElementById('gridMap').innerHTML=`<div class="city">Тюмень · ${drops.filter(d=>d.mins>0).length} активных роллов</div>`+
+   DISTRICTS.map(d=>{
+     const p=pos[d];const hot=counts[d]/max;
+     return `<div class="zone ${hot>.7?'heat':''}" style="left:${p[0]}%;top:${p[1]}%;width:${Math.max(90,90+hot*40)}px" onclick="toast('${d}: ${counts[d]} участников в активных роллах')">
+       ${hot>.7?'<span class="pulse-dot"></span>':''}<b>${d}</b><span class="cnt">🎲 ${counts[d]}</span>
+     </div>`;
+   }).join('');
+}
+function updateLeadBand(){
+  const lead=DISTRICTS.reduce((a,b)=>distPts[a]>=distPts[b]?a:b);
+  document.getElementById('leadBand').innerHTML=`👑 Лидер месяца: <b>${lead}</b> — ${distPts[lead]} очков щедрости. Ваш сектор «${S.district||'—'}» на ${DISTRICTS.indexOf(S.district)+1}-м месте из 7.`;
+}
+function renderWar(){
+  const max=Math.max(...Object.values(distPts));
+  document.getElementById('warList').innerHTML=DISTRICTS.slice().sort((a,b)=>distPts[b]-distPts[a]).map((d,i)=>`
+   <div class="ach" style="${i===0?'border-color:var(--gold)':''}">
+    <span class="em">${i===0?'👑':i+1+'.'}</span>
+    <div style="flex:1"><b>${d}</b>
+     <div class="xpbar" style="margin:6px 0 0"><i style="width:${distPts[d]/max*100}%;background:linear-gradient(90deg,var(--gold),#ff9f43)"></i></div>
+    </div>
+    <span style="color:var(--gold);font-weight:800">${distPts[d]}</span>
+   </div>`).join('');
+}
+
+function renderAll(){renderFeed();renderMap();renderWar();renderProf();}
+
+/* ---------- NAV ---------- */
+function go(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('act'));
+  document.getElementById('pg-'+p).classList.add('act');
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('act'));
+  document.getElementById('tb-'+p).classList.add('act');
+  if(p==='map'&&osmMap)setTimeout(()=>osmMap.invalidateSize(),80);
+  window.scrollTo(0,0);
+}
+function openOv(id){document.getElementById(id).classList.add('on')}
+function closeOv(id){document.getElementById(id).classList.remove('on')}
+let toastT;
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
+
+/* ---------- INIT ---------- */
+load();renderLandDist();renderAll();showGate();
+window.addEventListener('load',()=>{if(osmMap)osmMap.invalidateSize()});
+</script>
+</body>
+</html>
