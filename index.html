@@ -7,6 +7,15 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="format-detection" content="telephone=no">
+<meta name="description" content="Лут72 — городская RPG охоты за сокровищами по Тюмени. «Отдам даром» превращается в охоту: Капли, роллы, битва районов.">
+<meta property="og:title" content="Лут72 — городская охота за лутом">
+<meta property="og:description" content="Тюмень — поле охоты. Вещи — твой лут. Приложение открывает ленту дропов, роллы за Капли и битву районов.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mishunichev72-debug.github.io/lut72/">
+<meta property="og:locale" content="ru_RU">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b0d12'/%3E%3Cpath d='M50 18C50 18 26 46 26 62a24 24 0 0 0 48 0C74 46 50 18 50 18Z' fill='%233ddbd9'/%3E%3C/svg%3E">
 <title>Лут72 — городская RPG охота за сокровищами</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <style>
@@ -293,6 +302,7 @@ input[type=range]{width:100%;accent-color:var(--drop)}
     <p class="gsub">Отдал ненужное — получил Капли и опыт. Хочешь забрать крутое — выиграй его в лут-ролле за 1–5 Капель. Создай охотника, встань на сторону своего района — и гонись за редким лутом по всему городу.</p>
     <div class="gbtns" id="gateLogin"></div>
     <div class="gstats" id="gateStats"></div>
+    <button class="glink" id="installLink" style="display:none" onclick="installApp()">📲 Установить Лут72 на телефон</button>
     <button class="glink" onclick="showLanding()">📖 Как это работает — лендинг проекта</button>
   </div>
 </div>
@@ -1237,6 +1247,20 @@ function openOv(id){document.getElementById(id).classList.add('on')}
 function closeOv(id){document.getElementById(id).classList.remove('on')}
 let toastT;
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
+
+/* ---------- PWA ---------- */
+if('serviceWorker' in navigator){
+  try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+}
+let installPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();installPrompt=e;
+  const el=document.getElementById('installLink');if(el)el.style.display='';
+});
+function installApp(){
+  if(!installPrompt){toast('Браузер ещё готовится — установите через меню браузера: «Добавить на главный экран»');return}
+  installPrompt.prompt();installPrompt=null;
+}
 
 /* ---------- INIT ---------- */
 load();renderLandDist();renderAll();showGate();
