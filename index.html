@@ -17,7 +17,6 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b0d12'/%3E%3Cpath d='M50 18C50 18 26 46 26 62a24 24 0 0 0 48 0C74 46 50 18 50 18Z' fill='%233ddbd9'/%3E%3C/svg%3E">
 <title>Лут72 — городская RPG охота за сокровищами</title>
-<link rel="stylesheet" href="leaflet.css">
 <style>
 :root{
   --bg:#0b0d12; --bg2:#12151d; --card:#171b26; --card2:#1e2331;
@@ -128,18 +127,6 @@ footer{padding:40px 0 60px;text-align:center;color:var(--dim);font-size:13px}
 .clue{background:rgba(255,200,87,.08);border:1px dashed rgba(255,200,87,.4);border-radius:10px;padding:8px 10px;font-size:12.5px;color:var(--gold);margin-top:10px}
 .swap{display:flex;gap:6px;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:12.5px;margin-top:10px}
 
-/* map */
-.map{background:linear-gradient(160deg,#10151f,#0d1119);border:1px solid var(--line);border-radius:18px;padding:16px;position:relative;min-height:340px}
-.map .city{font-size:11px;color:var(--dim);letter-spacing:2px;text-transform:uppercase;margin-bottom:14px;text-align:center}
-.zone{position:absolute;border-radius:14px;padding:10px;font-size:11px;border:1px solid var(--line);background:rgba(23,27,38,.85);cursor:pointer}
-.zone b{display:block;font-size:12.5px}
-.zone .cnt{color:var(--drop);font-weight:800}
-.zone.heat{border-color:rgba(255,200,87,.6);box-shadow:0 0 22px rgba(255,200,87,.18)}
-.pulse-dot{width:8px;height:8px;border-radius:50%;background:var(--drop);display:inline-block;margin-right:5px;animation:pulse 1.6s infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(61,219,217,.5)}70%{box-shadow:0 0 0 10px transparent}100%{box-shadow:0 0 0 0 transparent}}
-.leadband{background:linear-gradient(135deg,rgba(255,200,87,.12),transparent);border:1px solid rgba(255,200,87,.4);border-radius:14px;padding:12px;margin-top:14px;font-size:13px}
-.leadband b{color:var(--gold)}
-
 /* profile */
 .statgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
@@ -177,18 +164,6 @@ footer{padding:40px 0 60px;text-align:center;color:var(--dim);font-size:13px}
 .qr i.b{background:#000}
 .toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:var(--card2);border:1px solid var(--drop);color:var(--text);border-radius:12px;padding:10px 18px;font-size:13px;font-weight:600;z-index:60;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(-8px)}
-
-/* ===== OSM MAP ===== */
-#osmWrap{position:relative;border:1px solid var(--line);border-radius:18px 18px 0 0;overflow:hidden}
-#osmMap{height:400px;background:#0e1420;z-index:1}
-#osmMap .leaflet-popup-content-wrapper{background:var(--card);color:var(--text);border-radius:12px;border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.5)}
-#osmMap .leaflet-popup-tip{background:var(--card)}
-#osmMap .leaflet-popup-content{margin:12px 14px;font-family:inherit;font-size:13px;line-height:1.5}
-#osmMap a.leaflet-popup-close-button{color:var(--dim)}
-.leaflet-container{font-family:inherit}
-.maplegend{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-top:none;border-radius:0 0 18px 18px;padding:9px 12px;font-size:11.5px;color:var(--dim)}
-.maplegend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}
-.gridFallback{min-height:340px}
 
 .seg.wrap{flex-wrap:wrap}
 .seg.wrap button{flex:1 1 44%}
@@ -283,7 +258,7 @@ footer{padding:40px 0 60px;text-align:center;color:var(--dim);font-size:13px}
   .tabbar{display:none}
   .app-body{display:grid;grid-template-columns:420px 1fr;gap:0 10px;align-items:start;padding:0 18px 60px}
   .app-body .page{display:block;padding:14px 10px 30px}
-  #pg-map{grid-column:1;grid-row:1}
+  #pg-want{grid-column:1;grid-row:1}
   #pg-war{grid-column:1;grid-row:2}
   #pg-prof{grid-column:1;grid-row:3}
   #pg-feed{grid-column:2;grid-row:1/span 3;padding-right:4px}
@@ -366,13 +341,13 @@ input[type=range]{width:100%;accent-color:var(--drop)}
 
   <div class="sec">
     <h2>Два экрана: телефон и рабочий стол</h2>
-    <p class="sub">Мобильная версия — основной фокус: свайпы и гео-пуши. ПК-версия — для глубокого погружения: карта, дашборд и расширенные формы. Прототип адаптивный: откройте на широком экране — интерфейс сам перестроится в двухколоночный режим.</p>
+    <p class="sub">Мобильная версия — основной фокус: свайпы и гео-пуши. ПК-версия — для глубокого погружения: стол заказов, дашборд и расширенные формы. Прототип адаптивный: откройте на широком экране — интерфейс сам перестроится в двухколоночный режим.</p>
     <div class="cmp"><table>
       <tr><th>Параметр</th><th>📱 Мобильная</th><th>🖥️ ПК</th></tr>
-      <tr><td>Главный экран</td><td class="mob">Быстрая лента в стиле Tinder/TikTok: свайп вправо — «участвую в ролле», влево — «пропустить»</td><td>Интерактивная карта Тюмени с «тепловыми» точками активных дропов и таймерами</td></tr>
+      <tr><td>Главный экран</td><td class="mob">Быстрая лента в стиле Tinder/TikTok: свайп вправо — «участвую в ролле», влево — «пропустить»</td><td>Стол заказов «Ищу даром»: живые просьбы соседей и личная переписка с автором одной кнопкой</td></tr>
       <tr><td>Публикация</td><td class="mob">«Дроп за 15 секунд»: сфоткал, выбрал тег, нажал «Сбросить лут»</td><td>Расширенная форма публикации и массовой раздачи (при переезде)</td></tr>
       <tr><td>Вовлечение</td><td class="mob">Гео-пуши: «В 500 метрах от тебя (Восточный) выпал редкий лут! До конца ролла 20 минут»</td><td>Дашборд со статистикой, таблица лидеров города, битва районов, витрина достижений</td></tr>
-      <tr><td>Визуал</td><td class="mob">Минимум текста, крупные фото, яркие бейджи редкости</td><td>Двухколоночный интерфейс: слева карта/фильтры, справа живая лента дропов</td></tr>
+      <tr><td>Визуал</td><td class="mob">Минимум текста, крупные фото, яркие бейджи редкости</td><td>Двухколоночный интерфейс: слева стол заказов/фильтры, справа живая лента дропов</td></tr>
     </table></div>
   </div>
 
@@ -414,7 +389,7 @@ input[type=range]{width:100%;accent-color:var(--drop)}
     <div class="lg">ЛУТ<span>72</span></div>
     <div class="topnav">
       <button onclick="document.getElementById('pg-feed').scrollIntoView({behavior:'smooth'})">🎯 Лента</button>
-      <button onclick="document.getElementById('pg-map').scrollIntoView({behavior:'smooth'})">🗺️ Карта</button>
+      <button onclick="document.getElementById('pg-want').scrollIntoView({behavior:'smooth'})">🔍 Ищу</button>
       <button onclick="document.getElementById('pg-war').scrollIntoView({behavior:'smooth'})">⚔️ Районы</button>
       <button onclick="document.getElementById('pg-prof').scrollIntoView({behavior:'smooth'})">🧙 Герой</button>
     </div>
@@ -438,19 +413,11 @@ input[type=range]{width:100%;accent-color:var(--drop)}
     <div id="feedList"></div>
   </div>
 
-  <!-- КАРТА -->
-  <div class="page" id="pg-map">
-    <div class="secttl">Карта дропов <small>Живая Тюмень · тепло = активные роллы · нажмите на район</small></div>
-    <div id="osmWrap"><div id="osmMap"></div></div>
-    <div class="maplegend">
-      <span><i style="background:#ffc857"></i>🔥 горячо</span>
-      <span><i style="background:#3ddbd9"></i>🎲 средне</span>
-      <span><i style="background:#4a5568"></i>📍 тихо</span>
-      <span style="margin-left:auto">© OpenStreetMap · CARTO</span>
-    </div>
-    <div class="map gridFallback" id="gridMap" style="display:none"></div>
-    <div class="leadband" id="leadBand"></div>
-    <p style="color:var(--dim);font-size:12px;margin-top:12px">В реальной версии — гео-пуши: «В 500 м от тебя выпал редкий лут! До конца ролла 20 минут».</p>
+  <!-- ИЩУ ДАРОМ -->
+  <div class="page" id="pg-want">
+    <div class="secttl">Ищу даром <small>Стол заказов Тюмени · напиши, что нужно — у соседей это пылится</small></div>
+    <div id="wantList"></div>
+    <p style="color:var(--dim);font-size:12px;margin-top:10px">Фото не обязательно: важнее внятно описать, что ищешь и зачем.</p>
   </div>
 
   <!-- РАЙОНЫ -->
@@ -478,13 +445,25 @@ input[type=range]{width:100%;accent-color:var(--drop)}
   </div>
   </div><!-- /app-body -->
 
-  <button class="fab" onclick="openNewDrop()">＋</button>
+  <button class="fab" onclick="onFab()">＋</button>
 
   <div class="tabbar">
     <button class="tab act" id="tb-feed" onclick="go('feed')"><span class="em">🎯</span>Лента</button>
-    <button class="tab" id="tb-map" onclick="go('map')"><span class="em">🗺️</span>Карта</button>
+    <button class="tab" id="tb-want" onclick="go('want')"><span class="em">🔍</span>Ищу</button>
     <button class="tab" id="tb-war" onclick="go('war')"><span class="em">⚔️</span>Районы</button>
     <button class="tab" id="tb-prof" onclick="go('prof')"><span class="em">🧙</span>Герой</button>
+  </div>
+</div>
+
+<!-- модалка запроса «Ищу даром» -->
+<div class="overlay" id="ovWant" onclick="if(event.target===this)closeOv('ovWant')">
+  <div class="modal">
+    <h3>🔍 Что ты ищешь?</h3>
+    <p>Соседи читают стол заказов. Опиши понятно — и найдётся тот, у кого вещь просто пылится.</p>
+    <input class="descinput" id="wantTitle" maxlength="60" placeholder="Например: нужны коробки для переезда">
+    <textarea class="descinput" id="wantText" maxlength="300" rows="3" placeholder="Подробности: размеры, количество, где вы и когда удобно" style="margin-top:8px"></textarea>
+    <button class="btnfull" style="margin-top:10px" onclick="publishWant()">📢 Выложить запрос</button>
+    <button class="btnfull gray" style="margin-top:8px" onclick="closeOv('ovWant')">Отмена</button>
   </div>
 </div>
 
@@ -579,7 +558,6 @@ input[type=range]{width:100%;accent-color:var(--drop)}
 
 <div class="toast" id="toast"></div>
 
-<script src="leaflet.js" crossorigin=""></script>
 <script>
 /* ---------- SUPABASE — ОБЩИЙ МИР ---------- */
 /* Заполни две константы — и лента с чатами станет общей для всех.
@@ -591,11 +569,31 @@ const SUPA={apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY,'Content-Type':'app
 async function supaGet(path){try{const r=await fetch(SUPA_URL+'/rest/v1/'+path,{headers:SUPA});return r.ok?await r.json():[]}catch(e){return[]}}
 async function supaPost(table,row){try{const r=await fetch(SUPA_URL+'/rest/v1/'+table,{method:'POST',headers:{...SUPA,Prefer:'return=representation'},body:JSON.stringify(row)});if(!r.ok)return null;const j=await r.json();return Array.isArray(j)?j[0]:j}catch(e){return null}}
 let chatPollT=null;
+function pid(){let p=null;try{p=localStorage.getItem('lutch72pid')}catch(e){}if(!p){p=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():('p'+Date.now().toString(36)+Math.random().toString(36).slice(2,8));try{localStorage.setItem('lutch72pid',p)}catch(e){}}return p}
+async function ensurePlayer(){if(!REAL())return;try{await fetch(SUPA_URL+'/rest/v1/players',{method:'POST',headers:{...SUPA,Prefer:'resolution=merge-duplicates'},body:JSON.stringify({id:pid(),name:S.reg?S.reg.name:'Охотник',ava:S.reg?S.reg.ava:'🙂',district:S.district||'',cap:S.drops,xp:S.xp,lvl:S.lvl,karma:S.karma})})}catch(e){}}
+async function syncPlayer(){if(!REAL())return;try{await fetch(SUPA_URL+'/rest/v1/players?id=eq.'+encodeURIComponent(pid()),{method:'PATCH',headers:SUPA,body:JSON.stringify({name:S.reg?S.reg.name:'Охотник',ava:S.reg?S.reg.ava:'🙂',district:S.district||'',cap:S.drops,xp:S.xp,lvl:S.lvl,karma:S.karma,updated_at:new Date().toISOString()})})}catch(e){}}
+async function loadDistrictsFromDB(){if(!REAL())return;const rows=await supaGet('districts?select=*');if(Array.isArray(rows))rows.forEach(x=>{distPts[x.name]=x.pts});renderWar()}
+async function rollJoinDB(d,stake){if(!REAL()||!(d.dbId||d.db))return false;const r=await supaPost('rolls',{drop_id:d.dbId||d.id,player_id:pid(),name:S.reg?S.reg.name:'Охотник',ava:S.reg?S.reg.ava:'🙂',stake:stake});return !!r}
+async function settleDrop(d){
+  if(!REAL()||!(d.dbId||d.db)||d.rolled)return;
+  try{
+    const r=await fetch(SUPA_URL+'/rest/v1/rpc/settle_roll',{method:'POST',headers:SUPA,body:JSON.stringify({p_drop_id:d.dbId||d.id})});
+    if(!r.ok){d.settlePending=false;return}
+    const st=await supaGet(`drops?select=rolled,winner_name,winner_ava,winner_player&id=eq.${d.dbId||d.id}`);
+    if(Array.isArray(st)&&st[0]&&st[0].rolled){
+      d.rolled=true;d.mins=0;d.winnerName=st[0].winner_name;d.winnerAva=st[0].winner_ava;d.winnerPlayer=st[0].winner_player;
+      if(d.winnerPlayer===pid()&&!d.mine){win(d)}
+      else if(S.joined[d.id]!==undefined){delete S.joined[d.id];toast(`🎲 ${d.t}: ролл выиграл ${d.winnerAva||''} ${d.winnerName||'другой охотник'}`)}
+      else if(d.mine){toast(`Ваш дроп разыгран! Победитель: ${d.winnerAva||''} ${d.winnerName||'—'}`)}
+      save();renderFeed();renderProf();
+    }
+  }catch(e){d.settlePending=false}
+}
 async function loadFeedFromDB(){
   try{
     const rows=await supaGet('drops?select=*&order=id.desc&limit=60');
     if(!Array.isArray(rows))return;
-    drops=rows.map(x=>{const BT=['🍫 за шоколадку','☕ за кофе','😂 за мем'];const bi=BT.indexOf(x.barter);return {id:x.id,dbId:x.id,emo:'📦',photo:x.photo,t:x.title||(x.t||'Вещь в добрые руки'),d:x.district||'—',r:x.r||0,score:x.score||0,cat:x.cat||'Прочее',cond:x.cond||'',price:x.price||0,brand:x.brand,compl:x.compl,desc:x.description||'',mins:Math.max(0,120-Math.round((Date.now()-new Date(x.created_at).getTime())/60000)),players:x.players||3,barter:bi>=0?bi:-1,mine:!!S.reg&&x.giver_name===S.reg.name}});
+    drops=rows.map(x=>{const BT=['🍫 за шоколадку','☕ за кофе','😂 за мем'];const bi=BT.indexOf(x.barter);return {id:x.id,dbId:x.id,emo:'📦',photo:x.photo,t:x.title||(x.t||'Вещь в добрые руки'),d:x.district||'—',r:x.r||0,score:x.score||0,cat:x.cat||'Прочее',cond:x.cond||'',price:x.price||0,brand:x.brand,compl:x.compl,desc:x.description||'',mins:Math.max(0,120-Math.round((Date.now()-new Date(x.created_at).getTime())/60000)),players:x.players||3,barter:bi>=0?bi:-1,mine:!!S.reg&&x.giver_name===S.reg.name,rolled:!!x.rolled,winnerName:x.winner_name,winnerAva:x.winner_ava,winnerPlayer:x.winner_player,rollEnd:x.roll_end?new Date(x.roll_end).getTime():(new Date(x.created_at).getTime()+120*60000)}});
     renderFeed();
   }catch(e){}
 }
@@ -862,7 +860,7 @@ function feedHTML(d){
    <div class="swipehint left">✕ ПРОПУСК</div><div class="swipehint right">🎲 РОЛЛ</div>
    <div class="ph">${d.photo?`<img src="${d.photo}" style="width:100%;height:100%;object-fit:cover" alt="фото вещи">`:d.emo}</div>
    <div class="badgefloat"><span class="badge ${rclassName(d.r)}">${RAR[d.r].emo} ${RAR[d.r].n}</span></div>
-   <div class="timer">${mins<=0?'РОЛЛ ЗАВЕРШЁН':'⏳ '+tstr}</div>
+   <div class="timer">${d.rolled&&d.winnerName?`${d.winnerAva||'🎲'} ${d.winnerName}`:(mins<=0?'РОЛЛ ЗАВЕРШЁН':'⏳ '+tstr)}</div>
    <div class="dropbody">
      <h3>${d.t}</h3>
      ${d.desc?`<p style="font-size:12.5px;color:var(--dim);margin:5px 0 0">${d.desc}</p>`:''}
@@ -961,17 +959,22 @@ function bid(c,el){
   document.getElementById('chDrops').textContent='💧 '+S.drops;
   closeOv('ovRoll');renderFeed();save();
   toast(`Ставка 💧${c} принята! Итог через ${d.mins>=60?Math.floor(d.mins/60)+' ч ':''}${d.mins%60} мин`);
+  if(REAL()){rollJoinDB(d,c).then(ok=>{if(ok)syncPlayer();else toast('⚠️ Не удалось записать ставку в общий мир')})}
 }
 
 /* ---------- TICK ---------- */
 setInterval(()=>{
   let changed=false;
   drops.forEach(d=>{
-    if(d.mins>0){d.mins--;if(checkBoost(d))changed=true;if(d.mins===0){changed=true;resolveRoll(d)}}
+    if(REAL()&&(d.dbId||d.db)&&d.rollEnd){
+      const realMins=Math.max(0,Math.round((d.rollEnd-Date.now())/60000));
+      if(realMins!==d.mins){d.mins=realMins;changed=true}
+      if(d.mins===0&&!d.rolled&&!d.settlePending){d.settlePending=true;settleDrop(d)}
+    }else if(d.mins>0){d.mins--;if(checkBoost(d))changed=true;if(d.mins===0){changed=true;resolveRoll(d)}}
   });
   if(changed)renderFeed();
   updateTimers();
-},1000*2); // ускоренное время: 2 сек = 1 мин
+},1000*2); // 2 сек = 1 мин для демо-дропов; у реальных — настоящий таймер
 function checkBoost(d){
   if(!d.boost1&&d.players>=30&&d.r<3){d.r++;d.boost1=1;toast(`🔥 Спрос взлетел: «${d.t}» → ${RAR[d.r].emo} ${RAR[d.r].n}`);return true}
   if(!d.boost2&&d.players>=70&&d.r===3){d.r=4;d.boost2=1;toast(`🏆 Ажиотаж! «${d.t}» дорос до Легендарного`);return true}
@@ -986,6 +989,30 @@ function updateTimers(){
   });
 }
 function resolveRoll(d){
+  if(REAL()&&(d.dbId||d.db)){
+    if(d.mine){
+      if(d.rolled){
+        if(!S.chats)S.chats={};
+        if(!S.chats[d.id]){
+          S.chats[d.id]={msgs:[{me:false,txt:`Здравствуйте! Я — ${d.winnerName||'победитель'}, выиграл ваш дроп «${d.t}». Когда можно забрать? 🎲`}],read:false};
+          toast(`💬 Победитель ${d.winnerName||''} готов забрать вещь — откройте переписку`);
+        }
+        save();renderFeed();return;
+      }
+      if(d.mins<=0){settleDrop(d);return}
+      save();renderFeed();return;
+    }
+    if(S.joined[d.id]!==undefined){
+      if(d.rolled){
+        if(d.winnerPlayer===pid()){win(d)}
+        else{delete S.joined[d.id];toast(`🎲 ${d.t}: ролл выиграл ${d.winnerAva||''} ${d.winnerName||'другой охотник'}`);save();renderFeed()}
+        return;
+      }
+      if(d.mins<=0){settleDrop(d);return}
+    }
+    if(d.mins<=0){settleDrop(d);return}
+    save();renderFeed();return;
+  }
   if(d.mine){
     if(!S.chats)S.chats={};
     if(!S.chats[d.id]){
@@ -1018,6 +1045,7 @@ function win(d){
   const reward=['🍫 шоколадка','☕ кофе','мем в чате'][d.barter];
   showWin(d.emo,d.t,d.d,d.barter>=0?`Бартер-квест: принесите ${reward}. QR-код ниже для подтверждения передачи.`:'Встретьтесь с отдающим и отсканируйте QR — сделка закроется мгновенно.',d.id);
   checkAch();levelUp();save();renderFeed();renderProf();
+  if(REAL())syncPlayer();
 }
 let lastChatId=null;
 function showWin(emo,title,desc1,desc2,chatId){
@@ -1208,13 +1236,14 @@ function publishDrop(){
   S.drops+=cap;S.xp+=xpGain;S.given++;
   addPts(S.district,1);
   const tit=(newDrop.title||'').trim()||'Вещь в добрые руки';
-  drops.unshift({id:Date.now(),emo:'📦',photo:newDrop.photo,t:tit,d:S.district,r,score,cat:newDrop.cat,cond:newDrop.cond,price:newDrop.price,brand:newDrop.brand,compl:newDrop.compl,mins:120,players:Math.floor(Math.random()*8)+3,barter:newDrop.barter,desc:(newDrop.desc||'').trim(),mine:true});
+  const rollEndTs=Date.now()+120*60000;
+  drops.unshift({id:Date.now(),emo:'📦',photo:newDrop.photo,t:tit,d:S.district,r,score,cat:newDrop.cat,cond:newDrop.cond,price:newDrop.price,brand:newDrop.brand,compl:newDrop.compl,mins:120,players:Math.floor(Math.random()*8)+3,barter:newDrop.barter,desc:(newDrop.desc||'').trim(),mine:true,rollEndTs});
   checkAch();levelUp();save();renderAll();
-  if(REAL()){const BT=['🍫 за шоколадку','☕ за кофе','😂 за мем'];supaPost('drops',{giver_name:S.reg?S.reg.name:'Охотник',giver_ava:S.reg?S.reg.ava:'🙂',title:(newDrop.title||'').trim()||'Вещь в добрые руки',cat:(CATS[newDrop.cat]||[])[1]||'Прочее',cond:(CONDS[newDrop.cond]||[])[1]||'',price:newDrop.price||0,score,r,district:S.district||'—',photo:newDrop.photo,players:drops[0].players,barter:(typeof newDrop.barter==='number'&&newDrop.barter>=0)?(BT[newDrop.barter]||''):'',description:(newDrop.desc||'').trim()}).then(row=>{if(row&&drops[0]){drops[0].dbId=row.id;save()}})}
+  if(REAL()){const BT=['🍫 за шоколадку','☕ за кофе','😂 за мем'];supaPost('drops',{giver_name:S.reg?S.reg.name:'Охотник',giver_ava:S.reg?S.reg.ava:'🙂',title:tit,cat:(CATS[newDrop.cat]||[])[1]||'Прочее',cond:(CONDS[newDrop.cond]||[])[1]||'',price:newDrop.price||0,score,r,district:S.district||'—',photo:newDrop.photo,players:drops[0].players,barter:(typeof newDrop.barter==='number'&&newDrop.barter>=0)?(BT[newDrop.barter]||''):'',description:(newDrop.desc||'').trim(),roll_end:new Date(rollEndTs).toISOString()}).then(row=>{if(row&&drops[0]){drops[0].dbId=row.id;save()}});syncPlayer()}
   closeOv('ovNew');
   toast(`Лут сброшен! Аппрайзер: ${RAR[r].emo} ${RAR[r].n} · +💧${cap} +${xpGain} XP`);
 }
-function addPts(dist,n){distPts[dist]=(distPts[dist]||0)+n;renderWar();renderMap()}
+function addPts(dist,n){distPts[dist]=(distPts[dist]||0)+n;if(REAL())fetch(SUPA_URL+'/rest/v1/rpc/add_district_pt',{method:'POST',headers:SUPA,body:JSON.stringify({p_name:dist,p_n:n})}).catch(()=>{});renderWar()}
 function levelUp(){
   const need=S.lvl*100;
   if(S.xp>=need){S.xp-=need;S.lvl++;toast(`⬆️ Уровень ${S.lvl}! Открыты редкие раздачи`)}
@@ -1251,84 +1280,12 @@ function checkAch(){
   if(drops[0]&&drops[0].mine&&drops[0].r>=4)add('leg');
 }
 
-/* ---------- MAP & WAR ---------- */
-let osmMap=null,osmLayers={};
-const TILESETS=[
-  {u:'https://maps.wikimedia.org/osm-intl/{z}/{x}/{y}.png',a:'© OpenStreetMap · Wikimedia Maps',t:'https://maps.wikimedia.org/osm-intl/2/1/1.png'},
-  {u:'https://tile.openstreetmap.de/{z}/{x}/{y}.png',a:'© OpenStreetMap Germany',t:'https://tile.openstreetmap.de/2/1/1.png'}
-];
-function pickTileset(i,cb){
-  if(i>=TILESETS.length){cb(-1);return}
-  const im=new Image();let done=false;
-  const to=setTimeout(()=>{if(!done){done=true;pickTileset(i+1,cb)}},4000);
-  im.onload=()=>{if(!done){done=true;clearTimeout(to);cb(i)}};
-  im.onerror=()=>{if(!done){done=true;clearTimeout(to);pickTileset(i+1,cb)}};
-  im.src=TILESETS[i].t;
-}
-function initOsmMap(){
-  if(osmMap||typeof L==='undefined')return;
-  osmMap=L.map('osmMap',{zoomControl:true,attributionControl:false}).setView([57.135,65.565],12);
-  pickTileset(0,idx=>{
-    if(idx<0){
-      osmMap.remove();osmMap=null;
-      const wrap=document.getElementById('osmWrap'),fb=document.getElementById('gridMap');
-      if(wrap&&fb){wrap.style.display='none';fb.style.display='block'}
-      renderGridMap();
-      toast('Онлайн-карта недоступна из этой сети — включён запасной режим');
-      return;
-    }
-    L.tileLayer(TILESETS[idx].u,{subdomains:'abcd',maxZoom:19}).addTo(osmMap);
-    L.control.attribution({prefix:false,position:'bottomright'}).addTo(osmMap).addAttribution(TILESETS[idx].a);
-    drawOsmMarkers();
-  });
-}
-function heatColor(k){return k>.7?'#ffc857':k>.4?'#3ddbd9':'#4a5568'}
-function drawOsmMarkers(){
-  if(!osmMap)return;
-  Object.values(osmLayers).forEach(l=>l.remove());osmLayers={};
-  const counts={};drops.forEach(d=>{if(d.mins>0)counts[d.d]=(counts[d.d]||0)+1});
-  const max=Math.max(1,...Object.values(counts));
-  DISTRICTS.forEach(d=>{
-    const c=DIST_COORDS[d];const n=counts[d]||0;const k=n/max;
-    const col=n>0?heatColor(k):'#4a5568';
-    const m=L.circleMarker(c,{radius:10+k*12,color:col,weight:2,fillColor:col,fillOpacity:.35}).addTo(osmMap);
-    m.bindPopup(`<b style="font-size:14px">${n?'🔥':'📍'} ${d}</b><br>Активных роллов: <b>${n}</b><br>Очки щедрости: <b style="color:#ffc857">${distPts[d]}</b><br><button onclick="goDistrict('${d}')" style="margin-top:8px;background:#3ddbd9;color:#062a29;border:none;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer">Смотреть лут района</button>`);
-    osmLayers[d]=m;
-  });
-}
+/* ---------- WAR ---------- */
 function goDistrict(d){
   feedFilter='d:'+d;
   document.querySelectorAll('.seg button').forEach(b=>b.classList.remove('sel'));
   renderFeed();go('feed');
   toast('Фильтр: район «'+d+'» — нажмите «Всё», чтобы сбросить');
-}
-function renderMap(){
-  const wrap=document.getElementById('osmWrap');
-  const fb=document.getElementById('gridMap');
-  if(typeof L!=='undefined'){
-    wrap.style.display='block';fb.style.display='none';
-    if(!osmMap)initOsmMap();else drawOsmMarkers();
-  }else{
-    wrap.style.display='none';fb.style.display='block';
-    renderGridMap();
-  }
-  updateLeadBand();
-}
-function renderGridMap(){
-  const counts={};drops.forEach(d=>counts[d.d]=(counts[d.d]||0)+d.players);
-  const max=Math.max(...Object.values(counts));
-  const pos={'Центр':[12,38],'Зарека':[40,12],'КПД':[10,66],'Мыс':[52,44],'Восточный':[38,70],'Тюменская слобода':[72,22],'Дом Обороны':[70,58]};
-  document.getElementById('gridMap').innerHTML=`<div class="city">Тюмень · ${drops.filter(d=>d.mins>0).length} активных роллов</div>`+
-   DISTRICTS.map(d=>{
-     const p=pos[d];const hot=counts[d]/max;
-     return `<div class="zone ${hot>.7?'heat':''}" style="left:${p[0]}%;top:${p[1]}%;width:${Math.max(90,90+hot*40)}px" onclick="toast('${d}: ${counts[d]} участников в активных роллах')">
-       ${hot>.7?'<span class="pulse-dot"></span>':''}<b>${d}</b><span class="cnt">🎲 ${counts[d]}</span>
-     </div>`;
-   }).join('');
-}
-function updateLeadBand(){
-  const lead=DISTRICTS.reduce((a,b)=>distPts[a]>=distPts[b]?a:b);
-  document.getElementById('leadBand').innerHTML=`👑 Лидер месяца: <b>${lead}</b> — ${distPts[lead]} очков щедрости. Ваш сектор «${S.district||'—'}» на ${DISTRICTS.indexOf(S.district)+1}-м месте из 7.`;
 }
 function renderWar(){
   const max=Math.max(...Object.values(distPts));
@@ -1342,15 +1299,124 @@ function renderWar(){
    </div>`).join('');
 }
 
-function renderAll(){renderFeed();renderMap();renderWar();renderProf();}
+function renderAll(){renderFeed();renderWar();renderProf();if(curPage==='want')renderWants()}
+
+/* ---------- ИЩУ ДАРОМ (стол заказов) ---------- */
+let wantList=[],wantChatId=null,wantPollT=null;
+function onFab(){if(curPage==='want')openWant();else openNewDrop()}
+function loadWantsFromDB(){
+  if(!REAL())return;
+  supaGet('wants?select=*&order=id.desc&limit=50').then(rows=>{
+    if(!Array.isArray(rows))return;
+    wantList=rows.map(x=>({id:x.id,dbId:x.id,player_id:x.player_id,name:x.name,ava:x.ava,title:x.title,desc:x.text,district:x.district||'',photo:x.photo}));
+    renderWants();
+  });
+}
+function renderWants(){
+  const el=document.getElementById('wantList');if(!el)return;
+  el.innerHTML=wantList.map(wantHTML).join('')||'<p style="color:var(--dim);text-align:center;padding:30px 10px">Пока тихо. Выложи первый запрос кнопкой ＋ — соседи увидят его сразу</p>';
+}
+function wantHTML(w){
+  const mine=w.player_id===pid();
+  return `<div class="dropcard">
+   <div class="ph">${w.photo?`<img src="${w.photo}" style="width:100%;height:100%;object-fit:cover" alt="фото">`:'🔍'}</div>
+   <div class="dropbody">
+     <h3>${w.title}</h3>
+     ${w.desc?`<p style="font-size:12.5px;color:var(--dim);margin:5px 0 0">${w.desc}</p>`:''}
+     <div class="meta"><span class="districttag">📍 ${w.district||'—'}</span><span>${w.ava||'🙂'} ${w.name}</span></div>
+     <div class="rollrow" style="margin-top:12px">
+       ${mine?'<span class="players">это ваше объявление</span>':''}
+       <button class="btnfull" onclick="openWantChat(${w.id})">💬 ${mine?'Открыть переписку':'Написать автору'}</button>
+     </div>
+   </div>
+  </div>`;
+}
+function openWant(){
+  document.getElementById('wantTitle').value='';
+  document.getElementById('wantText').value='';
+  openOv('ovWant');
+}
+function publishWant(){
+  const t=(document.getElementById('wantTitle').value||'').trim();
+  const x=(document.getElementById('wantText').value||'').trim();
+  if(!t){toast('Напишите заголовок: что вы ищете?');return}
+  if(!x){toast('Добавьте пару слов о деталях — так откликнутся быстрее');return}
+  const rec={player_id:pid(),name:S.reg?S.reg.name:'Охотник',ava:S.reg?S.reg.ava:'🙂',title:t,text:x,district:S.district||''};
+  if(REAL()){
+    supaPost('wants',rec).then(row=>{if(row){loadWantsFromDB();go('want')}else toast('⚠️ Не удалось выложить запрос')});
+  }else{
+    wantList.unshift({id:Date.now(),dbId:null,player_id:pid(),name:rec.name,ava:rec.ava,title:t,desc:x,district:rec.district,photo:null});
+    renderWants();go('want');
+  }
+  closeOv('ovWant');
+  toast('📢 Запрос выложен! Соседи увидят его в столе заказов');
+}
+function openWantChat(id){
+  const w=wantList.find(x=>x.id===id);if(!w)return;
+  if(!S.wchats)S.wchats={};
+  if(!S.wchats[id])S.wchats[id]={msgs:[],read:true};
+  S.wchats[id].read=true;save();
+  wantChatId=id;
+  const ov=document.createElement('div');ov.className='overlay on';ov.id='ovWantChat';
+  ov.innerHTML=`<div class="modal">
+   <h3>${w.ava||'🙂'} ${w.name} <small style="color:var(--dim);font-size:12px">· ищет: ${w.title}</small></h3>
+   <div class="msgs" id="wMsgs"></div>
+   <div style="display:flex;gap:8px;margin-top:10px">
+     <input class="reginput" id="wantInput" style="text-align:left" placeholder="Сообщение…" onkeydown="if(event.key==='Enter')sendWantMsg()">
+     <button class="btnfull" style="flex:0 0 auto;padding:12px 18px" onclick="sendWantMsg()">➤</button>
+   </div>
+   <button class="btnfull gray" style="margin-top:10px" onclick="closeWantChat()">Закрыть</button>
+  </div>`;
+  document.body.appendChild(ov);
+  renderWantMsgs();
+  if(REAL())fetchWantMsgs(id);
+  if(REAL()){if(wantPollT)clearInterval(wantPollT);wantPollT=setInterval(pollWantChat,4000)}
+}
+function renderWantMsgs(){
+  const c=S.wchats[wantChatId];if(!c)return;
+  const box=document.getElementById('wMsgs');
+  box.innerHTML=c.msgs.map(m=>`<div class="msg ${m.me?'me':'them'}">${m.txt}</div>`).join('')||'<div class="msg them">Здравствуйте! Откликаюсь на ваш запрос 🙂</div>';
+  box.scrollTop=box.scrollHeight;
+}
+function fetchWantMsgs(id){
+  if(!REAL())return;
+  supaGet(`want_msgs?select=*&want_id=eq.${id}&order=id.asc`).then(ms=>{
+    if(!Array.isArray(ms)||!S.wchats[id])return;
+    S.wchats[id].msgs=ms.map(m=>({me:m.sender_id===pid(),txt:m.text}));
+    save();
+    if(wantChatId===id&&document.getElementById('wMsgs'))renderWantMsgs();
+  });
+}
+function pollWantChat(){if(wantChatId!==null&&REAL())fetchWantMsgs(wantChatId)}
+function sendWantMsg(){
+  const inp=document.getElementById('wantInput');
+  const txt=(inp.value||'').trim();if(!txt)return;
+  const c=S.wchats[wantChatId];
+  c.msgs.push({me:true,txt});inp.value='';save();renderWantMsgs();
+  const w=wantList.find(x=>x.id===wantChatId);
+  if(REAL()&&w){supaPost('want_msgs',{want_id:w.dbId||w.id,sender_id:pid(),sender_name:S.reg?S.reg.name:'Охотник',sender_ava:S.reg?S.reg.ava:'🙂',text:txt});return}
+  setTimeout(()=>{
+    if(!document.getElementById('wMsgs'))return;
+    const c2=S.wchats[wantChatId];if(!c2)return;
+    c2.msgs.push({me:false,txt:REPLIES[Math.floor(Math.random()*REPLIES.length)]});
+    save();renderWantMsgs();
+  },1200+Math.random()*800);
+}
+function closeWantChat(){
+  if(wantPollT){clearInterval(wantPollT);wantPollT=null}
+  const ov=document.getElementById('ovWantChat');if(ov)ov.remove();
+  wantChatId=null;
+}
 
 /* ---------- NAV ---------- */
+let curPage='feed';
 function go(p){
+  curPage=p;
   document.querySelectorAll('.page').forEach(x=>x.classList.remove('act'));
   document.getElementById('pg-'+p).classList.add('act');
   document.querySelectorAll('.tab').forEach(t=>t.classList.remove('act'));
   document.getElementById('tb-'+p).classList.add('act');
-  if(p==='map'&&osmMap)setTimeout(()=>osmMap.invalidateSize(),80);
+  if(p==='want'&&REAL())loadWantsFromDB();
   window.scrollTo(0,0);
 }
 function openOv(id){document.getElementById(id).classList.add('on')}
@@ -1384,9 +1450,9 @@ function installApp(){
 }
 
 /* ---------- INIT ---------- */
-load();renderLandDist();renderAll();if(REAL())loadFeedFromDB();
+load();renderLandDist();renderAll();
+if(REAL()){loadFeedFromDB();loadDistrictsFromDB();ensurePlayer()}
 if(S.reg||S.district){openApp()}else{showGate()}
-window.addEventListener('load',()=>{if(osmMap)osmMap.invalidateSize()});
 </script>
 </body>
 </html>
