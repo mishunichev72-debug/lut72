@@ -232,6 +232,8 @@ footer{padding:40px 0 60px;text-align:center;color:var(--dim);font-size:13px}
 .chatbtn{background:rgba(126,222,254,.1);border:1px solid var(--drop);color:var(--drop)}
 .chatbtn:hover{background:rgba(126,222,254,.2)}
 .instbtn{background:linear-gradient(135deg,var(--gold),#ff9f43);color:#1a1200;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:800;box-shadow:0 4px 14px rgba(255,200,87,.3);touch-action:manipulation;white-space:nowrap}
+.descinput{background:var(--card2);border:1px solid var(--line);border-radius:12px;color:var(--text);padding:10px 12px;font-family:inherit;font-size:13.5px;width:100%;resize:none;min-height:56px;box-sizing:border-box}
+.descinput:focus{outline:none;border-color:var(--drop)}
 .instbtn:active{transform:scale(.96)}
 .vkbtn{background:#0077FF;color:#fff}
 .vkbtn:hover{background:#0063d6}
@@ -543,10 +545,15 @@ input[type=range]{width:100%;accent-color:var(--drop)}
     <p>Шаг 1 — загрузите фотографию вещи (обязательно). Шаг 2 — выберите категорию, состояние и цену: аппрайзер поставит бейдж редкости. Шаг 3 — сброс в город.</p>
     <div class="aiphoto" id="aiBox"><span class="ai-badge">📷 фото обязательно</span>📷<br>Загрузите фотографию вещи — она появится в вашей карточке дропа.<br><button class="ai-photo-btn" onclick="document.getElementById('photoInput').click()">📷 Выбрать фото</button><div style="font-size:10.5px;margin-top:6px">на телефоне откроется камера</div></div>
     <input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none" onchange="loadPhoto(this)">
+    <p style="margin:10px 0 8px"><b style="color:var(--text);font-size:13px">Что это? (заголовок):</b></p>
+    <input class="descinput" id="titleInput" maxlength="60" placeholder="Например: горный велосипед, детский самокат, старый фотоаппарат" oninput="newDrop.title=this.value">
     <p style="margin-bottom:8px"><b style="color:var(--text);font-size:13px">Категория:</b></p>
     <div class="seg wrap" id="catRow"></div>
     <p style="margin:10px 0 8px"><b style="color:var(--text);font-size:13px">Состояние:</b></p>
     <div class="seg" id="condRow"></div>
+    <p style="margin:10px 0 8px"><b style="color:var(--text);font-size:13px">Описание (по желанию):</b></p>
+    <textarea class="descinput" id="descInput" maxlength="200" rows="2" placeholder="Например: велосипед «Стелс», тормоза новые, хранился в гараже" oninput="newDrop.desc=this.value;document.getElementById('descCount').textContent=this.value.length+' / 200'"></textarea>
+    <div style="font-size:11px;color:var(--dim);text-align:right" id="descCount">0 / 200</div>
     <p style="margin:10px 0 4px"><b style="color:var(--text);font-size:13px">Сколько примерно стоит новое?</b></p>
     <input type="range" id="priceRange" min="0" max="100000" step="1000" value="5000" oninput="setPrice()">
     <div style="font-size:13px;color:var(--dim);margin:4px 0 2px">≈ <b id="priceLbl" style="color:var(--text)">5 000 ₽</b></div>
@@ -588,7 +595,7 @@ async function loadFeedFromDB(){
   try{
     const rows=await supaGet('drops?select=*&order=id.desc&limit=60');
     if(!Array.isArray(rows))return;
-    drops=rows.map(x=>{const BT=['🍫 за шоколадку','☕ за кофе','😂 за мем'];const bi=BT.indexOf(x.barter);return {id:x.id,dbId:x.id,emo:'📦',photo:x.photo,t:x.title||'Вещь в добрые руки',d:x.district||'—',r:x.r||0,score:x.score||0,cat:x.cat||'Прочее',cond:x.cond||'',price:x.price||0,brand:x.brand,compl:x.compl,mins:Math.max(0,120-Math.round((Date.now()-new Date(x.created_at).getTime())/60000)),players:x.players||3,barter:bi>=0?bi:-1,mine:!!S.reg&&x.giver_name===S.reg.name}});
+    drops=rows.map(x=>{const BT=['🍫 за шоколадку','☕ за кофе','😂 за мем'];const bi=BT.indexOf(x.barter);return {id:x.id,dbId:x.id,emo:'📦',photo:x.photo,t:x.title||(x.t||'Вещь в добрые руки'),d:x.district||'—',r:x.r||0,score:x.score||0,cat:x.cat||'Прочее',cond:x.cond||'',price:x.price||0,brand:x.brand,compl:x.compl,desc:x.description||'',mins:Math.max(0,120-Math.round((Date.now()-new Date(x.created_at).getTime())/60000)),players:x.players||3,barter:bi>=0?bi:-1,mine:!!S.reg&&x.giver_name===S.reg.name}});
     renderFeed();
   }catch(e){}
 }
@@ -858,6 +865,7 @@ function feedHTML(d){
    <div class="timer">${mins<=0?'РОЛЛ ЗАВЕРШЁН':'⏳ '+tstr}</div>
    <div class="dropbody">
      <h3>${d.t}</h3>
+     ${d.desc?`<p style="font-size:12.5px;color:var(--dim);margin:5px 0 0">${d.desc}</p>`:''}
      <div class="meta"><span class="districttag">📍 ${d.d}</span><span>⚡ ${d.score}</span>${d.boost1||d.boost2?'<span style="color:var(--gold)">🔥 спрос ↑</span>':''}${d.barter>=0?`<span>🎁 ${barter}</span>`:''}${d.mine?'<span style="color:var(--gold)">ваш дроп</span>':''}</div>
      <div class="rollrow" style="margin-top:12px">
        <span class="players">🎲 <b>${d.players}</b> участников</span>
@@ -1111,12 +1119,14 @@ function showPhotoPreview(){
   box.innerHTML=`<span class="ai-badge">📷 фото загружено</span><img src="${newDrop.photo}" class="prev" alt="фото вещи"><div style="margin-top:8px"><button class="ai-photo-btn" onclick="document.getElementById('photoInput').click()">📷 Другое фото</button></div>`;
 }
 function openNewDrop(){
-  newDrop={photo:null,cat:1,cond:3,price:5000,brand:false,compl:false,barter:-1};
+  newDrop={photo:null,cat:1,cond:3,price:5000,brand:false,compl:false,barter:-1,desc:'',title:''};
   aiBusy=false;aiDetected=null;
   const box=document.getElementById('aiBox');
   box.classList.remove('hasphoto');
   box.innerHTML=PHOTO_DEF;
   document.getElementById('photoInput').value='';
+  const di=document.getElementById('descInput');if(di){di.value='';document.getElementById('descCount').textContent='0 / 200'}
+  const ti=document.getElementById('titleInput');if(ti)ti.value='';
   document.querySelectorAll('#barterRow button').forEach((b,i)=>b.classList.toggle('sel',i===0));
   document.getElementById('brandOpt').style.borderColor='';document.getElementById('brandMark').textContent='нет · +20';
   document.getElementById('brandMark').style.color='var(--dim)';
@@ -1197,9 +1207,10 @@ function publishDrop(){
   let cap=RAR[r].reward;let xpGain=RAR[r].xp;
   S.drops+=cap;S.xp+=xpGain;S.given++;
   addPts(S.district,1);
-  drops.unshift({id:Date.now(),emo:'📦',photo:newDrop.photo,t:'Вещь в добрые руки',d:S.district,r,score,cat:newDrop.cat,cond:newDrop.cond,price:newDrop.price,brand:newDrop.brand,compl:newDrop.compl,mins:120,players:Math.floor(Math.random()*8)+3,barter:newDrop.barter,mine:true});
+  const tit=(newDrop.title||'').trim()||'Вещь в добрые руки';
+  drops.unshift({id:Date.now(),emo:'📦',photo:newDrop.photo,t:tit,d:S.district,r,score,cat:newDrop.cat,cond:newDrop.cond,price:newDrop.price,brand:newDrop.brand,compl:newDrop.compl,mins:120,players:Math.floor(Math.random()*8)+3,barter:newDrop.barter,desc:(newDrop.desc||'').trim(),mine:true});
   checkAch();levelUp();save();renderAll();
-  if(REAL()){const BT=['🍫 за шоколадку','☕ за кофе','😂 за мем'];supaPost('drops',{giver_name:S.reg?S.reg.name:'Охотник',giver_ava:S.reg?S.reg.ava:'🙂',title:'Вещь в добрые руки',cat:(CATS[newDrop.cat]||[])[1]||'Прочее',cond:(CONDS[newDrop.cond]||[])[1]||'',price:newDrop.price||0,score,r,district:S.district||'—',photo:newDrop.photo,players:drops[0].players,barter:(typeof newDrop.barter==='number'&&newDrop.barter>=0)?(BT[newDrop.barter]||''):''}).then(row=>{if(row&&drops[0]){drops[0].dbId=row.id;save()}})}
+  if(REAL()){const BT=['🍫 за шоколадку','☕ за кофе','😂 за мем'];supaPost('drops',{giver_name:S.reg?S.reg.name:'Охотник',giver_ava:S.reg?S.reg.ava:'🙂',title:(newDrop.title||'').trim()||'Вещь в добрые руки',cat:(CATS[newDrop.cat]||[])[1]||'Прочее',cond:(CONDS[newDrop.cond]||[])[1]||'',price:newDrop.price||0,score,r,district:S.district||'—',photo:newDrop.photo,players:drops[0].players,barter:(typeof newDrop.barter==='number'&&newDrop.barter>=0)?(BT[newDrop.barter]||''):'',description:(newDrop.desc||'').trim()}).then(row=>{if(row&&drops[0]){drops[0].dbId=row.id;save()}})}
   closeOv('ovNew');
   toast(`Лут сброшен! Аппрайзер: ${RAR[r].emo} ${RAR[r].n} · +💧${cap} +${xpGain} XP`);
 }
