@@ -17,7 +17,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b0d12'/%3E%3Cpath d='M50 18C50 18 26 46 26 62a24 24 0 0 0 48 0C74 46 50 18 50 18Z' fill='%233ddbd9'/%3E%3C/svg%3E">
 <title>Лут72 — городская RPG охота за сокровищами</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<link rel="stylesheet" href="leaflet.css">
 <style>
 :root{
   --bg:#0b0d12; --bg2:#12151d; --card:#171b26; --card2:#1e2331;
@@ -231,6 +231,12 @@ footer{padding:40px 0 60px;text-align:center;color:var(--dim);font-size:13px}
 .qchip:hover{border-color:var(--drop);color:var(--drop)}
 .chatbtn{background:rgba(126,222,254,.1);border:1px solid var(--drop);color:var(--drop)}
 .chatbtn:hover{background:rgba(126,222,254,.2)}
+.instbtn{background:linear-gradient(135deg,var(--gold),#ff9f43);color:#1a1200;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:800;box-shadow:0 4px 14px rgba(255,200,87,.3);touch-action:manipulation;white-space:nowrap}
+.instbtn:active{transform:scale(.96)}
+.vkbtn{background:#0077FF;color:#fff}
+.vkbtn:hover{background:#0063d6}
+.vkok{background:rgba(74,222,128,.12);border:1px solid var(--green);border-radius:12px;padding:10px;margin-bottom:10px;text-align:center;font-size:13.5px}
+.vklogo{font-weight:900;font-size:24px;color:#0077FF;margin-bottom:4px;letter-spacing:1px}
 
 /* ===== МОБИЛЬНЫЙ РЕЖИМ ===== */
 /* модалки снизу (bottom sheet) — как в нативных приложениях */
@@ -411,6 +417,7 @@ input[type=range]{width:100%;accent-color:var(--drop)}
       <button onclick="document.getElementById('pg-prof').scrollIntoView({behavior:'smooth'})">🧙 Герой</button>
     </div>
     <div class="balance">
+      <button class="instbtn" id="instBtn" onclick="topInstall()">📲 Установить</button>
       <span class="chip d" id="chDrops">💧 0</span>
       <span class="chip l" id="chLvl">Ур. 1</span>
       <button class="chip" onclick="exitApp()" style="color:var(--dim)">✕</button>
@@ -456,7 +463,7 @@ input[type=range]{width:100%;accent-color:var(--drop)}
     <div class="secttl" id="profName">Охотник <small id="profDist"></small></div>
     <div class="xpbar"><i id="xpFill" style="width:0%"></i></div>
     <div class="xplbl"><span id="xpTxt">XP 0/100</span><span id="lvlTxt">Уровень 1 · Новичок</span></div>
-    <p id="profPhone" style="margin:8px 0 0;font-size:12.5px;color:var(--dim)"></p>
+    <p id="profVerify" style="margin:8px 0 0;font-size:12.5px;color:var(--dim)"></p>
     <div class="statgrid">
       <div class="stat"><div class="v" style="color:var(--drop)">💧 <span id="stDrops">0</span></div><div class="k">Капли</div></div>
       <div class="stat"><div class="v karma" id="stKarma">100</div><div class="k">Карма надёжности</div></div>
@@ -504,6 +511,31 @@ input[type=range]{width:100%;accent-color:var(--drop)}
   </div>
 </div>
 
+<!-- модалка установки приложения -->
+<div class="overlay" id="ovInstall" onclick="if(event.target===this)closeOv('ovInstall')">
+  <div class="modal">
+    <h3>📲 Установить Лут72 на телефон</h3>
+    <p>После установки лут72 открывается как приложение: без адресной строки, со своей иконкой и офлайн-режимом.</p>
+    <div class="opt"><div><b>🤖 Android · Chrome</b><br><small style="color:var(--dim)">Меню браузера (⋮) → «Установить приложение»</small></div></div>
+    <div class="opt"><div><b>🍎 iPhone · Safari</b><br><small style="color:var(--dim)">Поделиться (↗) → «На экран «Домой»»</small></div></div>
+    <button class="btnfull go" style="margin-top:10px" onclick="closeOv('ovInstall')">Понятно!</button>
+  </div>
+</div>
+
+<!-- демо-модалка VK ID -->
+<div class="overlay" id="ovVK" onclick="if(event.target===this)closeOv('ovVK')">
+  <div class="modal">
+    <div class="winbox">
+      <div class="vklogo">VK ID</div>
+      <p style="text-align:center;margin-bottom:6px">Продолжить как</p>
+      <h3 id="vkName" style="text-align:center">Алексей Смирнов</h3>
+      <p style="text-align:center;color:var(--dim);font-size:12px;margin-bottom:14px">демо-аккаунт · реальный вход появится после подключения приложения VK ID</p>
+      <button class="btnfull vkbtn" onclick="vkConfirm()">Разрешить</button>
+      <button class="btnfull gray" style="margin-top:8px" onclick="closeOv('ovVK')">Отмена</button>
+    </div>
+  </div>
+</div>
+
 <!-- модалка нового дропа -->
 <div class="overlay" id="ovNew" onclick="if(event.target===this)closeOv('ovNew')">
   <div class="modal">
@@ -540,7 +572,7 @@ input[type=range]{width:100%;accent-color:var(--drop)}
 
 <div class="toast" id="toast"></div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="leaflet.js" crossorigin=""></script>
 <script>
 const DISTRICTS=['Центр','Зарека','КПД','Мыс','Восточный','Тюменская слобода','Дом Обороны'];
 const DIST_COORDS={
@@ -661,7 +693,7 @@ function openReg(){
    <p class="regprevnote">Профиль хранится только в этом браузере (localStorage). Ник, аватар и район — на всю охоту, район потом можно сменить.</p>
   </div>`;
   document.body.appendChild(ov);
-  regStep=1;regNick='';regAva=null;regDist=null;regPhone='';regCodeSent=false;regPhoneOK=false;
+  regStep=1;regNick='';regAva=null;regDist=null;regVK=null;
   renderRegStep();
 }
 function closeReg(){const ov=document.getElementById('ovReg');if(ov)ov.remove();guestEnter()}
@@ -677,7 +709,7 @@ function renderRegStep(){
   document.getElementById('rs3').classList.toggle('act',regStep>=3);
   document.getElementById('rs4').classList.toggle('act',regStep>=4);
   document.getElementById('regBackBtn').style.display=regStep>1?'':'none';
-  document.getElementById('regNextBtn').textContent=regStep===4?'🚀 Начать охоту':'Дальше →';
+  document.getElementById('regNextBtn').textContent=regStep===4?(regVK?'🚀 Начать охоту':'Дальше →'):'Дальше →';
   const b=document.getElementById('regBody');
   if(regStep===1){
     document.getElementById('regTitle').textContent='🎮 Шаг 1 · Позывной';
@@ -697,32 +729,35 @@ function renderRegStep(){
      ${DISTRICTS.map(d=>`<div class="opt ${regDist===d?'sel':''}" onclick="pickRegDist('${d}',this)"><span>${d}</span><span class="cost">${distPts[d]} очк.</span></div>`).join('')}`;
   }
   if(regStep===4){
-    document.getElementById('regTitle').textContent='📱 Шаг 4 · Подтверждение номера';
-    b.innerHTML=`<p>Номер телефона подтверждает личность и открывает переписку с отдающими — так в городе нет анонимных фейков.</p>
-     <input class="reginput" id="regPhone" inputmode="tel" maxlength="16" placeholder="+7 (912) 345-67-89" value="${regPhone}">
-     <button class="btnfull gray" style="margin-top:10px" onclick="sendCode()">${regCodeSent?'📱 Отправить код повторно':'📱 Получить код'}</button>
-     ${regCodeSent?`<input class="reginput" id="regCode" inputmode="numeric" maxlength="4" placeholder="Код из СМС" style="margin-top:10px" onkeydown="if(event.key==='Enter')regNext()">
-     <p class="regprevnote">Демо-режим: код показан во всплывающем сообщении. В реальной версии придёт по СМС.</p>`:''}`;
-    if(regCodeSent)setTimeout(()=>{const el=document.getElementById('regCode');if(el)el.focus()},50);
+    document.getElementById('regTitle').textContent='🔐 Шаг 4 · Подтверждение через VK ID';
+    b.innerHTML=`<p>Личность подтверждается через VK ID — без номеров телефонов и СМС. Так в городе нет анонимных фейков.</p>
+     ${regVK?`<div class="vkok">✅ Подтверждено: <b>${regVK.name}</b></div><p class="regprevnote">Готово! Осталось начать охоту.</p>`:
+     `<button class="btnfull vkbtn" onclick="vkAuth()">Войти через VK ID</button>
+     <p class="regprevnote">Демо-режим: вход имитируется. Чтобы кнопка вела на настоящий VK ID, зарегистрируй приложение на id.vk.com и вставь его App ID в константу VK_APP_ID в начале скрипта.</p>`}`;
   }
 }
 function pickAva(a,el){regAva=a;document.querySelectorAll('.avaset button').forEach(x=>x.classList.remove('sel'));el.classList.add('sel')}
 function pickRegDist(d,el){regDist=d;document.querySelectorAll('#regBody .opt').forEach(x=>x.classList.remove('sel'));el.classList.add('sel')}
 function regPrev(){if(regStep>1){regStep--;renderRegStep()}}
-function maskPhone(raw){
-  const dg=raw.replace(/\D/g,'');
-  return `+7 ••• ••• •• ${dg.slice(-2)}`;
+let regVK=null;
+const VK_NAMES=['Алексей Смирнов','Мария Волкова','Данил Осокин','Анна Ремизова','Егор Шишкин','Полина Лунёва'];
+const VK_APP_ID=0; // ← сюда вставить App ID с id.vk.com — кнопка начнёт вести на настоящий VK ID
+function vkAuth(){
+  if(VK_APP_ID){
+    const uri=location.origin+location.pathname;
+    const state='s'+Math.random().toString(36).slice(2,10);
+    location.href=`https://id.vk.com/authorize?client_id=${VK_APP_ID}&redirect_uri=${encodeURIComponent(uri)}&response_type=code&scope=vkid.email&v=1.121.5&state=${state}`;
+    return;
+  }
+  const nm=VK_NAMES[Math.floor(Math.random()*VK_NAMES.length)];
+  document.getElementById('vkName').textContent=nm;
+  openOv('ovVK');
 }
-function sendCode(){
-  const raw=(document.getElementById('regPhone').value||'').trim();
-  const digits=raw.replace(/\D/g,'');
-  if(!((digits.length===11&&(digits[0]==='7'||digits[0]==='8'))||digits.length===10)){toast('Введите корректный номер, например +7 912 345-67-89');return}
-  regPhone=raw;regPhoneOK=true;regCodeSent=true;
-  demoCode=String(Math.floor(Math.random()*9000)+1000);
-  toast(`📱 Демо: код ${demoCode} отправлен на номер. В реальной версии — СМС`);
-  renderRegStep();
+function vkConfirm(){
+  regVK={name:document.getElementById('vkName').textContent,id:'vk'+(1000000+Math.floor(Math.random()*9000000))};
+  closeOv('ovVK');renderRegStep();
+  toast('✅ Личность подтверждена через VK ID');
 }
-let regPhone='',regCodeSent=false,regPhoneOK=false,demoCode='';
 function regNext(){
   if(regStep===1){
     const v=(document.getElementById('regNickInput').value||'').trim();
@@ -735,17 +770,15 @@ function regNext(){
     if(!regDist){toast('Выберите район — это ваша команда');return}
     regStep=4;
   }else{
-    if(!regPhoneOK){toast('Введите номер и получите код');return}
-    const code=(document.getElementById('regCode').value||'').trim();
-    if(code!==demoCode){toast('Неверный код. Демо-подсказка: '+demoCode);return}
-    S.reg={name:regNick,ava:regAva,district:regDist,phone:maskPhone(regPhone),ts:Date.now()};
+    if(!regVK){toast('Подтвердите личность через VK ID');return}
+    S.reg={name:regNick,ava:regAva,district:regDist,vk:regVK,ts:Date.now()};
     S.district=regDist;
     save();
     const ov=document.getElementById('ovReg');ov.remove();
     document.getElementById('gate').classList.remove('on');
     document.getElementById('app').classList.add('on');
     renderAll();
-    toast(`${regAva} Добро пожаловать в Тюмень, ${regNick}! Номер подтверждён · старт: 💧30`);
+    toast(`${regAva} Добро пожаловать в Тюмень, ${regNick}! VK ID подтверждён · старт: 💧30`);
     return;
   }
   renderRegStep();
@@ -965,7 +998,7 @@ function openChat(id){
   const ov=document.createElement('div');ov.className='overlay on';ov.id='ovChat';
   ov.innerHTML=`<div class="modal">
    <h3>${who.a} ${who.n}</h3>
-   <p style="color:var(--dim);font-size:12px;margin-bottom:10px">${d?d.t:''} · собеседник с подтверждённым номером 📱✅</p>
+   <p style="color:var(--dim);font-size:12px;margin-bottom:10px">${d?d.t:''} · аккаунт подтверждён через VK ID ✅</p>
    <div class="msgs" id="chatMsgs"></div>
    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
      ${['Когда можно забрать?','Встретимся у подъезда?','Готов забрать сейчас!','Спасибо, приду в 18:00'].map(q=>`<button class="qchip" onclick="quickMsg('${q}')">${q}</button>`).join('')}
@@ -1136,9 +1169,9 @@ function renderProf(){
   document.getElementById('profName').innerHTML=S.reg
     ? `${S.reg.ava} ${S.reg.name} <small id="profDist">📍 сектор «${S.district||'—'}»</small>`
     : `Охотник <small id="profDist">гость · сектор «${S.district||'—'}»</small>`;
-  document.getElementById('profPhone').innerHTML=S.reg
-    ?`📱 ${S.reg.phone} · <span style="color:var(--green)">✅ номер подтверждён</span>`
-    :'📱 без подтверждённого номера — пройдите регистрацию на главной';
+  document.getElementById('profVerify').innerHTML=S.reg
+    ?(S.reg.vk?`✅ <span style="color:var(--green)">Личность подтверждена через VK ID</span> · ${S.reg.vk.name}`:'⚠️ Личность не подтверждена')
+    :'🔐 Гостевой вход — без подтверждения личности';
   document.getElementById('stDrops').textContent=S.drops;
   document.getElementById('stKarma').textContent=S.karma+(S.karma>=90?' 🛡️':'');
   if(S.karma<40)document.getElementById('stKarma').outerHTML=`<div class="v debuff" id="stKarma">${S.karma} · дебафф 3 дня</div>`;
@@ -1165,12 +1198,35 @@ function checkAch(){
 
 /* ---------- MAP & WAR ---------- */
 let osmMap=null,osmLayers={};
+const TILESETS=[
+  {u:'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',a:'© OpenStreetMap · © CARTO',t:'https://a.basemaps.cartocdn.com/dark_all/2/1/1.png'},
+  {u:'https://maps.wikimedia.org/osm-intl/{z}/{x}/{y}.png',a:'© OpenStreetMap · Wikimedia Maps',t:'https://maps.wikimedia.org/osm-intl/2/1/1.png'},
+  {u:'https://tile.openstreetmap.de/{z}/{x}/{y}.png',a:'© OpenStreetMap Germany',t:'https://tile.openstreetmap.de/2/1/1.png'}
+];
+function pickTileset(i,cb){
+  if(i>=TILESETS.length){cb(-1);return}
+  const im=new Image();let done=false;
+  const to=setTimeout(()=>{if(!done){done=true;pickTileset(i+1,cb)}},4000);
+  im.onload=()=>{if(!done){done=true;clearTimeout(to);cb(i)}};
+  im.onerror=()=>{if(!done){done=true;clearTimeout(to);pickTileset(i+1,cb)}};
+  im.src=TILESETS[i].t;
+}
 function initOsmMap(){
   if(osmMap||typeof L==='undefined')return;
   osmMap=L.map('osmMap',{zoomControl:true,attributionControl:false}).setView([57.135,65.565],12);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19}).addTo(osmMap);
-  L.control.attribution({prefix:false,position:'bottomright'}).addTo(osmMap).addAttribution('© OpenStreetMap · © CARTO');
-  drawOsmMarkers();
+  pickTileset(0,idx=>{
+    if(idx<0){
+      osmMap.remove();osmMap=null;
+      const wrap=document.getElementById('osmWrap'),fb=document.getElementById('gridMap');
+      if(wrap&&fb){wrap.style.display='none';fb.style.display='block'}
+      renderGridMap();
+      toast('Онлайн-карта недоступна из этой сети — включён запасной режим');
+      return;
+    }
+    L.tileLayer(TILESETS[idx].u,{subdomains:'abcd',maxZoom:19}).addTo(osmMap);
+    L.control.attribution({prefix:false,position:'bottomright'}).addTo(osmMap).addAttribution(TILESETS[idx].a);
+    drawOsmMarkers();
+  });
 }
 function heatColor(k){return k>.7?'#ffc857':k>.4?'#3ddbd9':'#4a5568'}
 function drawOsmMarkers(){
@@ -1253,12 +1309,23 @@ if('serviceWorker' in navigator){
   try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
 let installPrompt=null;
+function isStandalone(){return window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}
 window.addEventListener('beforeinstallprompt',e=>{
   e.preventDefault();installPrompt=e;
   const el=document.getElementById('installLink');if(el)el.style.display='';
 });
+window.addEventListener('appinstalled',()=>{
+  document.querySelectorAll('.instbtn,#installLink').forEach(el=>el.style.display='none');
+  toast('✅ Лут72 установлен — ищи иконку на главном экране');
+});
+if(isStandalone()){const el=document.getElementById('instBtn');if(el)el.style.display='none'}
+function topInstall(){
+  if(isStandalone())return;
+  if(installPrompt){installPrompt.prompt();installPrompt=null;return}
+  openOv('ovInstall');
+}
 function installApp(){
-  if(!installPrompt){toast('Браузер ещё готовится — установите через меню браузера: «Добавить на главный экран»');return}
+  if(!installPrompt){toast('Установите через меню браузера: «Добавить на главный экран»');return}
   installPrompt.prompt();installPrompt=null;
 }
 
