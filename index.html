@@ -80,7 +80,7 @@ button{font-family:inherit;cursor:pointer;border:none}
 .pod .pmed{font-size:16px;margin-bottom:2px}
 .pod .pava{font-size:30px}
 .pod .pname{font-weight:800;font-size:14px;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pod .pd{color:var(--dim);font-size:11px;margin-top:3px}
+.pod .pd{color:var(--dim);font-size:11px;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pod .ppts{color:var(--gold);font-weight:800;font-size:15px;margin-top:4px}
 .trow{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:13px}
 .trow.me{border-color:var(--drop);box-shadow:0 0 16px rgba(61,219,217,.15)}
@@ -95,6 +95,18 @@ button{font-family:inherit;cursor:pointer;border:none}
 #myPosBar .pos{color:var(--text)}
 #myPosBar small{color:var(--dim)}
 @media(min-width:960px){#myPosBar{bottom:10px}}
+@media(max-width:420px){
+  .podium{gap:6px;margin:10px 0 8px}
+  .pod{padding:9px 4px;border-radius:12px}
+  .pod.pod1{padding:13px 5px}
+  .pod .pava{font-size:23px}
+  .pod .pname{font-size:12px}
+  .pod .pd{font-size:9.5px}
+  .pod .ppts{font-size:13px;margin-top:3px}
+  .pod .pmed{font-size:14px}
+  .trow{padding:9px 10px;font-size:12.5px}
+  .trow .place{width:22px}
+}
 .faq{display:flex;flex-direction:column;gap:10px;max-width:720px}
 .q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
 .q b{display:block;margin-bottom:6px;font-size:14.5px}
@@ -619,7 +631,7 @@ function topPodium(list){
   const slots=[[1,'pod2','🥈',2],[0,'pod1','🥇',1],[2,'pod3','🥉',3]];
   return '<div class="podium">'+slots.map(([i,cls,med,place])=>{
     const p=list[i];
-    if(!p)return `<div class="pod ${cls} empty"><div class="pmed">${place}</div><div class="pname">место свободно</div><div class="pd">отдай вещь — и оно твоё</div></div>`;
+    if(!p)return `<div class="pod ${cls} empty"><div class="pmed">${place}</div><div class="pname">свободно</div><div class="pd">отдай вещь первым</div></div>`;
     const g=topMode==='month'?p.givenMonth:p.givenAll,pts=topMode==='month'?p.ptsMonth:p.ptsAll;
     return `<div class="pod ${cls}"><div class="pmed">${med}</div><div class="pava">${p.ava||'🙂'}</div><div class="pname">${p.name}</div><div class="pd">${dshort(p.district)} · отдано ${g}</div><div class="ppts">${pts} очк.</div></div>`;
   }).join('')+'</div>';
