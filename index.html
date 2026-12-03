@@ -388,10 +388,10 @@ input[type=range]{width:100%;accent-color:var(--drop)}
   <div class="topbar">
     <div class="lg">ЛУТ<span>72</span></div>
     <div class="topnav">
-      <button onclick="document.getElementById('pg-feed').scrollIntoView({behavior:'smooth'})">🎯 Лента</button>
-      <button onclick="document.getElementById('pg-want').scrollIntoView({behavior:'smooth'})">🔍 Ищу</button>
-      <button onclick="document.getElementById('pg-war').scrollIntoView({behavior:'smooth'})">⚔️ Районы</button>
-      <button onclick="document.getElementById('pg-prof').scrollIntoView({behavior:'smooth'})">🧙 Герой</button>
+      <button onclick="go('feed');document.getElementById('pg-feed').scrollIntoView({behavior:'smooth'})">🎯 Лента</button>
+      <button onclick="go('want');document.getElementById('pg-want').scrollIntoView({behavior:'smooth'})">🔍 Ищу</button>
+      <button onclick="go('war');document.getElementById('pg-war').scrollIntoView({behavior:'smooth'})">⚔️ Районы</button>
+      <button onclick="go('prof');document.getElementById('pg-prof').scrollIntoView({behavior:'smooth'})">🧙 Герой</button>
     </div>
     <div class="balance">
       <button class="instbtn" id="instBtn" onclick="topInstall()">📲 Установить</button>
@@ -1451,7 +1451,7 @@ function installApp(){
 
 /* ---------- INIT ---------- */
 load();renderLandDist();renderAll();
-if(REAL()){loadFeedFromDB();loadDistrictsFromDB();ensurePlayer()}
+if(REAL()){loadFeedFromDB();loadDistrictsFromDB();loadWantsFromDB();ensurePlayer()}
 if(S.reg||S.district){openApp()}else{showGate()}
 </script>
 </body>
