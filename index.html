@@ -574,6 +574,45 @@ input[type=range]{width:100%;accent-color:var(--drop)}
 
 <script src="leaflet.js" crossorigin=""></script>
 <script>
+/* ---------- SUPABASE — ОБЩИЙ МИР ---------- */
+/* Заполни две константы — и лента с чатами станет общей для всех.
+   URL и ключ: Supabase → твой проект → Settings → API → Project URL и anon public key */
+const SUPA_URL='https://isniridkeelkafakfvvf.supabase.co';
+const SUPA_KEY='sb_publishable_YqeUdPTneZCmka2g8b7Z1A_jYgke7B1';
+const REAL=()=>!!(SUPA_URL&&SUPA_KEY);
+const SUPA={apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY,'Content-Type':'application/json'};
+async function supaGet(path){try{const r=await fetch(SUPA_URL+'/rest/v1/'+path,{headers:SUPA});return r.ok?await r.json():[]}catch(e){return[]}}
+async function supaPost(table,row){try{const r=await fetch(SUPA_URL+'/rest/v1/'+table,{method:'POST',headers:{...SUPA,Prefer:'return=representation'},body:JSON.stringify(row)});if(!r.ok)return null;const j=await r.json();return Array.isArray(j)?j[0]:j}catch(e){return null}}
+let chatPollT=null;
+async function loadFeedFromDB(){
+  try{
+    const rows=await supaGet('drops?select=*&order=id.desc&limit=60');
+    if(!Array.isArray(rows))return;
+    drops=rows.map(x=>({id:x.id,dbId:x.id,emo:'📦',photo:x.photo,t:x.title||'Вещь в добрые руки',d:x.district||'—',r:x.r||0,score:x.score||0,cat:x.cat||'Прочее',cond:x.cond||'',price:x.price||0,brand:x.brand,compl:x.compl,mins:Math.max(0,120-Math.round((Date.now()-new Date(x.created_at).getTime())/60000)),players:x.players||3,barter:x.barter||'',mine:!!S.reg&&x.giver_name===S.reg.name}));
+    renderFeed();
+  }catch(e){}
+}
+function pollChat(){
+  if(!chatId||!REAL())return;
+  const d=drops.find(x=>x.id===chatId);
+  if(!d||!(d.dbId||d.db))return;
+  supaGet(`messages?select=*&drop_id=eq.${d.dbId||d.id}&order=id.asc`).then(ms=>{
+    if(!Array.isArray(ms)||!S.chats[chatId])return;
+    const mapped=ms.map(m=>({me:m.is_giver===!!d.mine,txt:m.text}));
+    const old=JSON.stringify(S.chats[chatId].msgs);
+    if(JSON.stringify(mapped)!==old){S.chats[chatId].msgs=mapped;save();if(document.getElementById('chatMsgs'))renderChatMsgs()}
+  });
+}
+async function fetchDBMessages(id){
+  const d=drops.find(x=>x.id===id);
+  if(!REAL()||!d||!(d.dbId||d.db))return;
+  const ms=await supaGet(`messages?select=*&drop_id=eq.${d.dbId||d.id}&order=id.asc`);
+  if(!Array.isArray(ms)||!S.chats[id])return;
+  S.chats[id].msgs=ms.map(m=>({me:m.is_giver===!!d.mine,txt:m.text}));
+  save();
+  if(chatId===id&&document.getElementById('chatMsgs'))renderChatMsgs();
+}
+
 const DISTRICTS=['Центр','Зарека','КПД','Мыс','Восточный','Тюменская слобода','Дом Обороны'];
 const DIST_COORDS={
  'Центр':[57.1480,65.5430],
@@ -1013,8 +1052,10 @@ function openChat(id){
   document.body.appendChild(ov);
   renderChatMsgs();
   renderFeed();
+  if(REAL())fetchDBMessages(id);
+  if(REAL()&&d&&(d.dbId||d.db)){if(chatPollT)clearInterval(chatPollT);chatPollT=setInterval(pollChat,4000)}
 }
-function closeChat(){const ov=document.getElementById('ovChat');if(ov)ov.remove();chatId=null}
+function closeChat(){if(chatPollT){clearInterval(chatPollT);chatPollT=null}const ov=document.getElementById('ovChat');if(ov)ov.remove();chatId=null}
 function renderChatMsgs(){
   const c=S.chats[chatId];if(!c)return;
   const box=document.getElementById('chatMsgs');
@@ -1026,7 +1067,9 @@ function sendMsg(){
   const inp=document.getElementById('chatInput');
   const txt=(inp.value||'').trim();if(!txt)return;
   const c=S.chats[chatId];
+  const d=drops.find(x=>x.id===chatId);
   c.msgs.push({me:true,txt});inp.value='';save();renderChatMsgs();
+  if(REAL()&&d&&(d.dbId||d.db)){supaPost('messages',{drop_id:d.dbId||d.id,sender:S.reg?S.reg.name:'Охотник',ava:S.reg?S.reg.ava:'🙂',is_giver:!!d.mine,text:txt});return}
   const myCount=c.msgs.filter(m=>m.me).length;
   setTimeout(()=>{
     if(!document.getElementById('chatMsgs'))return;
@@ -1156,6 +1199,7 @@ function publishDrop(){
   addPts(S.district,1);
   drops.unshift({id:Date.now(),emo:'📦',photo:newDrop.photo,t:'Вещь в добрые руки',d:S.district,r,score,cat:newDrop.cat,cond:newDrop.cond,price:newDrop.price,brand:newDrop.brand,compl:newDrop.compl,mins:120,players:Math.floor(Math.random()*8)+3,barter:newDrop.barter,mine:true});
   checkAch();levelUp();save();renderAll();
+  if(REAL()){supaPost('drops',{giver_name:S.reg?S.reg.name:'Охотник',giver_ava:S.reg?S.reg.ava:'🙂',title:'Вещь в добрые руки',cat:newDrop.cat||'Прочее',cond:newDrop.cond||'',price:newDrop.price||0,score,r,district:S.district||'—',photo:newDrop.photo,players:drops[0].players,barter:newDrop.barter||''}).then(row=>{if(row&&drops[0]){drops[0].dbId=row.id;save()}})}
   closeOv('ovNew');
   toast(`Лут сброшен! Аппрайзер: ${RAR[r].emo} ${RAR[r].n} · +💧${cap} +${xpGain} XP`);
 }
@@ -1329,7 +1373,7 @@ function installApp(){
 }
 
 /* ---------- INIT ---------- */
-load();renderLandDist();renderAll();showGate();
+load();renderLandDist();renderAll();if(REAL())loadFeedFromDB();showGate();
 window.addEventListener('load',()=>{if(osmMap)osmMap.invalidateSize()});
 </script>
 </body>
