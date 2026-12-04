@@ -4,9 +4,7 @@
   var $ = function(s, r){ return (r||document).querySelector(s); };
   function fmt(n){ return Math.round(n).toLocaleString('ru-RU'); }
   function pick(calc, key){ return P.calculators[calc].items[key]; }
-
-  // Доли «материал/работа» для позиций «с установкой» (регулируется при квартальной сверке)
-  var SPLIT = { polotno: .6, profil: .4, karniz: .5, zaborPodKlyuch: .6, vorota: .6 };
+  function money(v){ return v[0]===v[1] ? fmt(v[0])+' ₽' : fmt(v[0])+' – '+fmt(v[1])+' ₽'; }
 
   var DEFS = {
 
@@ -20,22 +18,59 @@
         ]},
         {t:'seg', k:'tier', label:'Уровень бюджета', options:[
           {v:'economy', l:'Эконом'},{v:'optimal', l:'Оптимальный'},{v:'reserve', l:'С запасом'}
-        ]}
+        ]},
+        {t:'range', k:'points', label:'Точки электрики', min:0, max:80, step:1, unit:' шт'},
+        {t:'range', k:'bath', label:'Плитка в санузле', min:0, max:25, step:1, unit:' м²'},
+        {t:'toggle', k:'san', label:'Сантехника (ванна, унитаз, раковина)'},
+        {t:'toggle', k:'lift', label:'Подъём материалов (без лифта)'}
       ];},
       compute: function(p){
-        var t = p.tier, A = p.area;
+        var c = this.calc, t = p.tier, A = p.area;
         var isChern = p.state === 'chernovaya';
-        var w = isChern ? pick(this.calc,'work_chernovaya_m2') : pick(this.calc,'work_chistovaya_m2');
-        var m = isChern ? pick(this.calc,'materials_chernovye_m2') : pick(this.calc,'materials_chistovye_m2');
+        var w = isChern ? pick(c,'work_chernovaya_m2') : pick(c,'work_chistovaya_m2');
+        var m = isChern ? pick(c,'materials_chernovye_m2') : pick(c,'materials_chistovye_m2');
+        var e = pick(c,'elektro_tochka')[t];
+        var pl = pick(c,'santehnik_plitka_m2')[t];
         var work = [w[t][0]*A, w[t][1]*A];
+        var elektro = [e[0]*p.points, e[1]*p.points];
+        var tile = [pl[0]*p.bath, pl[1]*p.bath];
         var mat = [m[t][0]*A, m[t][1]*A];
-        var sub = [work[0]+mat[0], work[1]+mat[1]];
-        var res = [sub[0]*.1, sub[1]*.1];
-        return { rows: [
-          {l:'Работы', v:work},
-          {l:'Материалы', v:mat},
-          {l:'Доставка и резерв (+10%)', v:res}
-        ]};
+        var items = [
+          {l: isChern ? 'Черновая отделка, работы' : 'Чистовая отделка под ключ, работы',
+           q: A+' м² × '+fmt(w[t][0])+'–'+fmt(w[t][1])+' ₽/м²', v: work},
+          {l: 'Электромонтаж: точки',
+           q: p.points+' шт × '+fmt(e[0])+'–'+fmt(e[1])+' ₽/точка', v: elektro},
+          {l: 'Плитка в санузле, работы',
+           q: p.bath+' м² × '+fmt(pl[0])+'–'+fmt(pl[1])+' ₽/м²', v: tile},
+          {l: isChern ? 'Черновые материалы' : 'Чистовые материалы',
+           q: A+' м² × '+fmt(m[t][0])+'–'+fmt(m[t][1])+' ₽/м² · оценка', v: mat, est: true}
+        ];
+        if(p.san){
+          var u = pick(c,'santehnik_unitaz_sht')[t];
+          var va = pick(c,'santehnik_vanna_sht')[t];
+          var ra = pick(c,'santehnik_rakovina_sht')[t];
+          items.push(
+            {l:'Унитаз с монтажом', q:'1 шт', v:[u[0],u[1]]},
+            {l:'Ванна с установкой', q:'1 шт', v:[va[0],va[1]]},
+            {l:'Раковина с монтажом', q:'1 шт', v:[ra[0],ra[1]]}
+          );
+        }
+        var mu = pick(c,'musor_vyvoz')[t];
+        items.push({l:'Вывоз мусора', q:'весь объём работ', v:[mu[0],mu[1]]});
+        if(p.lift){
+          var pd = pick(c,'podyem_chas')[t];
+          items.push({l:'Подъём материалов (бригада, 4 ч)', q:'4 ч × '+fmt(pd[0])+'–'+fmt(pd[1])+' ₽/ч', v:[pd[0]*4, pd[1]*4]});
+        }
+        var sum = sums(items);
+        var res = [sum[0]*.1, sum[1]*.1];
+        var workItems = [items[0], items[1], items[2]];
+        var matItems = [items[3]];
+        var extraItems = items.slice(4);
+        return { sections: [
+          {h:'Работы', items: workItems},
+          {h:'Материалы', items: matItems},
+          {h:'Сантехника и допы', items: extraItems}
+        ], res: res, delivery: null };
       }
     },
 
@@ -45,7 +80,7 @@
         {t:'range', k:'area', label:'Площадь потолка', min:5, max:80, step:1, unit:' м²'},
         {t:'range', k:'perim', label:'Периметр (по стенам)', min:8, max:60, step:1, unit:' м.п.'},
         {t:'seg', k:'tier', label:'Уровень полотна', options:[
-          {v:'economy', l:'Стандарт'},{v:'optimal', l:'Premium'},{v:'reserve', l:'LumFer/Pongs'}
+          {v:'economy', l:'Стандарт ПВХ'},{v:'optimal', l:'MSD Premium'},{v:'reserve', l:'LumFer/Pongs'}
         ]},
         {t:'range', k:'lights', label:'Точки освещения', min:0, max:20, step:1, unit:' шт'},
         {t:'range', k:'lustra', label:'Люстры', min:0, max:3, step:1, unit:' шт'},
@@ -55,51 +90,50 @@
       ];},
       compute: function(p){
         var c = this.calc, t = p.tier, A = p.area, Pr = p.perim;
-        var rate = pick(c,'polotno_m2_' + (t==='economy'?'standard':t==='optimal'?'premium':'tkan'));
-        // для «С запасом» берём премиум-диапазон, ткань только явно
-        if(t==='optimal') rate = pick(c,'polotno_m2_premium').optimal;
-        if(t==='reserve') rate = pick(c,'polotno_m2_premium').reserve;
-        var pol = [A*rate[0], A*rate[1]];
-        var polMat = [pol[0]*SPLIT.polotno, pol[1]*SPLIT.polotno];
-        var polWork= [pol[0]*(1-SPLIT.polotno), pol[1]*(1-SPLIT.polotno)];
+        var rate = t==='economy' ? pick(c,'polotno_m2_standard')['economy'] : t==='optimal' ? pick(c,'polotno_m2_premium_msdp')['optimal'] : pick(c,'polotno_m2_premium')['reserve'];
+        var items = [
+          {l:'Полотно с установкой', q:A+' м² × '+fmt(rate[0])+'–'+fmt(rate[1])+' ₽/м²', v:[A*rate[0], A*rate[1]]}
+        ];
         var prof = [0,0];
         if(p.shadow){
           var tp = pick(c,'tenevoy_profil_mpm')[t];
           prof = [Pr*tp[0], Pr*tp[1]];
+          items.push({l:'Теневой профиль', q:Pr+' м.п. × '+fmt(tp[0])+'–'+fmt(tp[1])+' ₽/м.п.', v:prof});
         }
-        var profMat = [prof[0]*SPLIT.profil, prof[1]*SPLIT.profil];
-        var profWork= [prof[0]*(1-SPLIT.profil), prof[1]*(1-SPLIT.profil)];
-        var pts = [0,0];
+        if(p.gardina){
+          var gk = pick(c,'skrytyy_karniz_mpm')[t];
+          var za = pick(c,'zakladnaya_pod_karniz_sht')[t];
+          var gar = [p.gardina*gk[0], p.gardina*gk[1]];
+          var zab = [p.gardina*za[0], p.gardina*za[1]];
+          items.push(
+            {l:'Скрытый карниз (ниша)', q:p.gardina+' м.п. × '+fmt(gk[0])+'–'+fmt(gk[1])+' ₽/м.п.', v:gar},
+            {l:'Закладная под карниз', q:p.gardina+' шт × '+fmt(za[0])+'–'+fmt(za[1])+' ₽', v:zab}
+          );
+        }
+        var ug = pick(c,'ugol_dop_sht')[t];
+        items.push({l:'Углы', q:'4 шт × '+fmt(ug[0])+'–'+fmt(ug[1])+' ₽', v:[4*ug[0], 4*ug[1]]});
+        var ml = pick(c,'maskirovochnaya_lenta_m2')[t];
+        items.push({l:'Маскировочная лента', q:A+' м² × '+fmt(ml[0])+'–'+fmt(ml[1])+' ₽/м²', v:[A*ml[0], A*ml[1]]});
         if(p.lights){
           var s = pick(c,'tochka_sveta_sht')[t];
-          pts = [p.lights*s[0], p.lights*s[1]];
+          items.push({l:'Точки освещения под ключ', q:p.lights+' шт × '+fmt(s[0])+'–'+fmt(s[1])+' ₽', v:[p.lights*s[0], p.lights*s[1]]});
         }
-        var lus = [0,0];
         if(p.lustra){
-          var ml = pick(c,'montaz_lyustry_sht')[t];
-          lus = [p.lustra*ml[0], p.lustra*ml[1]];
+          var mls = pick(c,'montaz_lyustry_sht')[t];
+          items.push({l:'Монтаж люстр', q:p.lustra+' шт × '+fmt(mls[0])+'–'+fmt(mls[1])+' ₽', v:[p.lustra*mls[0], p.lustra*mls[1]]});
         }
-        var trb = [0,0];
         if(p.truby){
           var ot = pick(c,'obhod_truby_sht');
           var tv = t==='economy' ? ot.economy : t==='optimal' ? ot.optimal : ot.reserve;
-          trb = [p.truby*tv[0], p.truby*tv[1]];
+          items.push({l:'Обходы труб', q:p.truby+' шт × '+fmt(tv[0])+'–'+fmt(tv[1])+' ₽', v:[p.truby*tv[0], p.truby*tv[1]]});
         }
-        var gar = [0,0];
-        if(p.gardina){
-          var gk = pick(c,'skrytyy_karniz_mpm')[t];
-          gar = [p.gardina*gk[0], p.gardina*gk[1]];
-        }
-        var garMat = [gar[0]*SPLIT.karniz, gar[1]*SPLIT.karniz];
-        var garWork= [gar[0]*(1-SPLIT.karniz), gar[1]*(1-SPLIT.karniz)];
-        var mat = [polMat[0]+profMat[0]+garMat[0], polMat[1]+profMat[1]+garMat[1]];
-        var work = [polWork[0]+profWork[0]+garWork[0]+pts[0]+lus[0]+trb[0], polWork[1]+profWork[1]+garWork[1]+pts[1]+lus[1]+trb[1]];
-        var res = [(mat[0]+work[0])*.1, (mat[1]+work[1])*.1];
-        return { rows: [
-          {l:'Полотно, профиль, гардина (материалы)', v:mat},
-          {l:'Монтаж, свет, обходы (работы)', v:work},
-          {l:'Доставка и резерв (+10%)', v:res}
-        ]};
+        var sum = sums(items);
+        var res = [sum[0]*.1, sum[1]*.1];
+        var nProf = (p.shadow?1:0) + (p.gardina?2:0);
+        return { sections: [
+          {h:'Полотно и профиль', items: items.slice(0, 1 + nProf + 2)},
+          {h:'Свет и обходы', items: items.slice(1 + nProf + 2)}
+        ], res: res, delivery: null };
       }
     },
 
@@ -112,7 +146,10 @@
           {v:'proflist', l:'Профлист'},{v:'shtaketnik', l:'Штакетник'},{v:'shahmatka', l:'«Шахматка»'}
         ]},
         {t:'seg', k:'thick', label:'Толщина металла', options:[{v:.4,l:'0,4 мм'},{v:.45,l:'0,45 мм'},{v:.5,l:'0,5 мм'}]},
-        {t:'seg', k:'posts', label:'Установка столбов', options:[{v:'but', l:'Бутование'},{v:'bet', l:'Бетонирование'}]},
+        {t:'seg', k:'tier', label:'Уровень бюджета', options:[
+          {v:'economy', l:'Эконом'},{v:'optimal', l:'Оптимальный'},{v:'reserve', l:'С запасом'}
+        ]},
+        {t:'seg', k:'posts', label:'Установка столбов', options:[{v:'but', l:'Бутование'},{v:'bet', l:'Бетонирование'},{v:'sv', l:'Винтовые сваи'}]},
         {t:'seg', k:'gates', label:'Откатные ворота', options:[{v:'none', l:'Нет'},{v:'manual', l:'Без автоматики'},{v:'auto', l:'С автоматикой'}]},
         {t:'toggle', k:'kalitka', label:'Калитка'},
         {t:'range', k:'delivery', label:'Доставка по тракту', min:0, max:80, step:5, unit:' км'}
@@ -127,34 +164,39 @@
         var tMult = p.thick===.4 ? .93 : p.thick===.5 ? 1.06 : 1;      // поправка на толщину листа
         var per = [pk[0]*hMult*tMult*L, pk[1]*hMult*tMult*L];
         var nPosts = Math.ceil(L/2.5) + 2;
-        var postKey = p.posts==='but' ? 'butovanie_stolb_sht' : 'betonirovanie_stolb_sht';
+        var postKey = p.posts==='but' ? 'butovanie_stolb_sht' : p.posts==='bet' ? 'betonirovanie_stolb_sht' : 'svaya_sht';
         var postRate = pick(c, postKey)[t];
         var posts = [nPosts*postRate[0], nPosts*postRate[1]];
-        var zMat = [per[0]*SPLIT.zaborPodKlyuch, per[1]*SPLIT.zaborPodKlyuch];
-        var zWork= [per[0]*(1-SPLIT.zaborPodKlyuch)+posts[0], per[1]*(1-SPLIT.zaborPodKlyuch)+posts[1]];
-        var gMat = [0,0], gWork = [0,0];
-        if(p.gates && p.gates!=='none'){
-          var gk = pick(c, p.gates==='auto' ? 'vorota_otkatnye_avtomatika_rub' : 'vorota_otkatnye_pod_klyuch_rub')[t];
-          gMat = [gk[0]*SPLIT.vorota, gk[1]*SPLIT.vorota];
-          gWork= [gk[0]*(1-SPLIT.vorota), gk[1]*(1-SPLIT.vorota)];
-        }
+        var items = [
+          {l:'Забор под ключ ('+(p.type==='proflist'?'профлист':p.type==='shtaketnik'?'штакетник':'шахматка')+')',
+           q:L+' п.м. × '+fmt(pk[0]*hMult*tMult)+'–'+fmt(pk[1]*hMult*tMult)+' ₽/м.п.', v:per},
+          {l:'Установка столбов ('+(p.posts==='but'?'бутование':p.posts==='bet'?'бетонирование':'сваи')+')',
+           q:nPosts+' шт × '+fmt(postRate[0])+'–'+fmt(postRate[1])+' ₽', v:posts}
+        ];
         if(p.kalitka){
           var kl = pick(c,'kalitka_sht')[t];
-          gMat = [gMat[0]+kl[0]*SPLIT.vorota, gMat[1]+kl[1]*SPLIT.vorota];
-          gWork= [gWork[0]+kl[0]*(1-SPLIT.vorota), gWork[1]+kl[1]*(1-SPLIT.vorota)];
+          items.push({l:'Калитка с установкой', q:'1 шт × '+fmt(kl[0])+'–'+fmt(kl[1])+' ₽', v:[kl[0],kl[1]]});
+        }
+        if(p.gates && p.gates!=='none'){
+          var gk = pick(c, p.gates==='auto' ? 'vorota_otkatnye_avtomatika_rub' : 'vorota_otkatnye_pod_klyuch_rub')[t];
+          items.push({l:'Откатные ворота '+(p.gates==='auto'?'с автоматикой':'без автоматики'),
+            q:'1 шт × '+fmt(gk[0])+'–'+fmt(gk[1])+' ₽', v:[gk[0],gk[1]]});
         }
         var dv = pick(c,'dostavka_km');
         var del = p.delivery ? [Math.max(dv.min_charge, dv.economy[0]*p.delivery), Math.max(dv.min_charge, dv.economy[1]*p.delivery)] : [0,0];
-        var sub = [zMat[0]+zWork[0]+gMat[0]+gWork[0], zMat[1]+zWork[1]+gMat[1]+gWork[1]];
-        var res = [sub[0]*.1, sub[1]*.1];
-        return { rows: [
-          {l:'Материалы (лист/штакетник, каркас, ворота)', v:[zMat[0]+gMat[0], zMat[1]+gMat[1]]},
-          {l:'Работы (столбы × '+nPosts+', монтаж)', v:[zWork[0]+gWork[0], zWork[1]+gWork[1]]},
-          {l:'Доставка и резерв (+10%)', v:[res[0]+del[0], res[1]+del[1]]}
-        ]};
+        var sum = sums(items);
+        var res = [sum[0]*.1, sum[1]*.1];
+        return { sections: [
+          {h:'Забор и столбы', items: items.slice(0,2)},
+          {h:'Калитка и ворота', items: items.slice(2)}
+        ], res: res, delivery: del };
       }
     }
   };
+
+  function sums(items){
+    return [items.reduce(function(s,i){return s+i.v[0];},0), items.reduce(function(s,i){return s+i.v[1];},0)];
+  }
 
   var CALC_NAMES = { repair:'Ремонт в новостройке', ceiling:'Натяжные потолки', fence:'Забор и ворота' };
   var TIER_LABEL = { economy:'Эконом', optimal:'Оптимальный', reserve:'С запасом' };
@@ -169,8 +211,9 @@
     def.inputs().forEach(function(inp){
       var v = state[inp.k];
       if(v === undefined){
-        v = inp.t==='range' ? (inp.min + (inp.max-inp.min)/2) : inp.options[1].v;
         if(inp.t==='toggle') v = false;
+        else if(inp.t==='range') v = inp.min + (inp.max-inp.min)/2;
+        else v = inp.options[1].v;
       }
       state[inp.k] = v;
       if(inp.t==='range'){
@@ -227,15 +270,24 @@
 
     function calc(){
       read(); paint();
-      var res = def.compute(state);
-      var rows = res.rows.map(function(r){
-        return '<tr><td>'+r.l+'</td><td>'+fmt(r.v[0])+' – '+fmt(r.v[1])+' ₽</td></tr>';
+      var out = def.compute(state);
+      var rows = [];
+      out.sections.forEach(function(sec){
+        rows.push('<tr class="sec"><td colspan="2">'+sec.h+'</td></tr>');
+        sec.items.forEach(function(i){
+          rows.push('<tr><td>'+i.l+'<small>'+i.q+'</small></td><td>'+money(i.v)+'</td></tr>');
+        });
       });
-      var tmin = res.rows.reduce(function(s,r){return s+r.v[0];},0);
-      var tmax = res.rows.reduce(function(s,r){return s+r.v[1];},0);
+      if(out.delivery && out.delivery[1] > 0){
+        rows.push('<tr><td>Доставка<small>'+(state.delivery||0)+' км по тракту</small></td><td>'+money(out.delivery)+'</td></tr>');
+      }
+      rows.push('<tr><td>Резерв на непредвиденное<small>+10% от позиций</small></td><td>'+money(out.res)+'</td></tr>');
+      var tmin = out.res[0] + (out.delivery ? out.delivery[0] : 0);
+      var tmax = out.res[1] + (out.delivery ? out.delivery[1] : 0);
+      out.sections.forEach(function(sec){ sec.items.forEach(function(i){ tmin+=i.v[0]; tmax+=i.v[1]; }); });
       rows.push('<tr class="sum"><td>Итого</td><td>'+fmt(tmin)+' – '+fmt(tmax)+' ₽</td></tr>');
       rowsBox.innerHTML = '<table>'+rows.join('')+'</table>';
-      totalBox.innerHTML = fmt(tmin)+' – '+fmt(tmax)+' ₽<small>'+CALC_NAMES[type]+' · '+TIER_LABEL[state.tier||'optimal']+'</small>';
+      if(totalBox) totalBox.innerHTML = fmt(tmin)+' – '+fmt(tmax)+' ₽<small>'+CALC_NAMES[type]+' · '+TIER_LABEL[state.tier||'optimal']+'</small>';
       el.setAttribute('data-current', JSON.stringify({params:state, tmin:tmin, tmax:tmax}));
       var high = tmin > 150000;
       if(high && !lastHigh && window.ym) ym(window.YM_ID, 'reachGoal', 'calc_high_budget', {calc: type});
@@ -261,15 +313,39 @@
     calc();
 
     function buildText(cur){
-      var lines = ['Честный калькулятор 72 — '+CALC_NAMES[type]+' (Тюмень)', ''];
-      def.compute(cur.params).rows.forEach(function(r){
-        lines.push('• '+r.l+': '+fmt(r.v[0])+' – '+fmt(r.v[1])+' ₽');
+      var out = DEFS[type].compute(cur.params);
+      var lines = ['Честный калькулятор 72 · '+CALC_NAMES[type]+' · Тюмень', ''];
+      var pr = cur.params;
+      var pv = def.inputs().filter(function(i){return i.t==='range'||i.t==='seg'||i.t==='toggle';}).map(function(i){
+        var v = pr[i.k];
+        if(i.t==='toggle') return i.label+': '+(v?'да':'нет');
+        if(i.t==='seg'){
+          var o = i.options.filter(function(x){return String(x.v)===String(v);})[0];
+          return i.label+': '+(o?o.l:v);
+        }
+        return i.label+': '+v+i.unit;
+      }).join(' · ');
+      lines.push('Параметры: '+pv);
+      lines.push('');
+      out.sections.forEach(function(sec){
+        lines.push('— '+sec.h+' —');
+        sec.items.forEach(function(i){
+          lines.push('  '+i.l+' ('+i.q+'): '+money(i.v));
+        });
       });
+      if(out.delivery && out.delivery[1] > 0){
+        lines.push('— Доставка —');
+        lines.push('  По тракту ('+(pr.delivery||0)+' км): '+money(out.delivery));
+      }
+      lines.push('— Резерв —');
+      lines.push('  На непредвиденное (+10%): '+money(out.res));
       lines.push('');
       lines.push('ИТОГО: '+fmt(cur.tmin)+' – '+fmt(cur.tmax)+' ₽');
+      lines.push('Уровень бюджета: '+TIER_LABEL[pr.tier||'optimal']);
       lines.push('');
       lines.push('Расчёт и честные вилки цен: '+location.href);
       lines.push('Без телефона и звонков — просто вилка.');
+      lines.push('Расчёт справочный, не является офертой.');
       return lines.join('\n');
     }
 

@@ -118,6 +118,10 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .rows td{padding:13px 0;border-bottom:1px dashed var(--line)}
 .rows td:first-child{color:var(--muted)}
 .rows td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+.rows td small{display:block;font-weight:500;color:var(--muted-2);font-size:12px;margin-top:3px;white-space:normal}
+.rows tr.sec td{padding:16px 0 6px;border-bottom:0;font-size:12px;font-weight:800;
+  text-transform:uppercase;letter-spacing:.07em;color:var(--acc)}
+.rows tr:first-child.sec td{padding-top:6px}
 .rows tr.sum td{border-bottom:0;padding-top:18px}
 .rows tr.sum td:first-child{color:var(--ink);font-weight:800;font-size:16.5px}
 .rows tr.sum td:last-child{font-weight:800;font-size:22px;letter-spacing:-.02em;color:var(--acc)}
@@ -180,6 +184,9 @@ footer.site p{margin:5px 0}
   .hero p,.disclaimer,.rows td:first-child,.total small{color:#444}
   .hero h1,.rows td:last-child,.rows tr.sum td:last-child,.total,.trap b{color:#111}
   .rows td,.trap,.calc,.card{border:1px solid #ccc!important;box-shadow:none!important;background:#fff!important}
+  .rows td small{color:#666}
+  .rows tr.sec td{color:#555}
+  .total{color:#111}
   .rows td{border-left:0;border-right:0;border-top:0}
   .badge{background:none;color:#111;border:1px solid #999}
 }
