@@ -1,0 +1,436 @@
+(function(){
+  "use strict";
+  var P = window.PRICES;
+  var $ = function(s, r){ return (r||document).querySelector(s); };
+  function fmt(n){ return Math.round(n).toLocaleString('ru-RU'); }
+  function pick(calc, key){ return P.calculators[calc].items[key]; }
+  function money(v){ return v[0]===v[1] ? fmt(v[0])+' ₽' : fmt(v[0])+' – '+fmt(v[1])+' ₽'; }
+  function rstep(v){ return v>=100000 ? Math.round(v/1000)*1000 : Math.round(v/500)*500; }
+
+  var DEFS = {
+
+    repair: {
+      calc: 'repair_novostroyka',
+      inputs: function(){ return [
+        {t:'range', k:'area', label:'Площадь квартиры', min:20, max:100, step:1, unit:' м²'},
+        {t:'seg', k:'state', label:'Состояние квартиры', options:[
+          {v:'chernovaya', l:'Черновая'},
+          {v:'predchistovaya', l:'Предчистовая (белая)'}
+        ]},
+        {t:'seg', k:'tier', label:'Уровень бюджета', options:[
+          {v:'economy', l:'Эконом'},{v:'optimal', l:'Оптимальный'},{v:'reserve', l:'С запасом'}
+        ]},
+        {t:'range', k:'points', label:'Точки электрики', min:0, max:80, step:1, unit:' шт'},
+        {t:'range', k:'bath', label:'Плитка в санузле', min:0, max:25, step:1, unit:' м²'},
+        {t:'toggle', k:'san', label:'Сантехника (ванна, унитаз, раковина)'},
+        {t:'toggle', k:'lift', label:'Подъём материалов (без лифта)'}
+      ];},
+      compute: function(p){
+        var c = this.calc, t = p.tier, A = p.area;
+        var isChern = p.state === 'chernovaya';
+        var w = isChern ? pick(c,'work_chernovaya_m2') : pick(c,'work_chistovaya_m2');
+        var m = isChern ? pick(c,'materials_chernovye_m2') : pick(c,'materials_chistovye_m2');
+        var e = pick(c,'elektro_tochka')[t];
+        var pl = pick(c,'santehnik_plitka_m2')[t];
+        var work = [w[t][0]*A, w[t][1]*A];
+        var elektro = [e[0]*p.points, e[1]*p.points];
+        var tile = [pl[0]*p.bath, pl[1]*p.bath];
+        var mat = [m[t][0]*A, m[t][1]*A];
+        var items = [
+          {l: isChern ? 'Черновая отделка, работы' : 'Чистовая отделка под ключ, работы',
+           q: A+' м² × '+fmt(w[t][0])+'–'+fmt(w[t][1])+' ₽/м²', v: work},
+          {l: 'Электромонтаж: точки',
+           q: p.points+' шт × '+fmt(e[0])+'–'+fmt(e[1])+' ₽/точка', v: elektro},
+          {l: 'Плитка в санузле, работы',
+           q: p.bath+' м² × '+fmt(pl[0])+'–'+fmt(pl[1])+' ₽/м²', v: tile},
+          {l: isChern ? 'Черновые материалы' : 'Чистовые материалы',
+           q: A+' м² × '+fmt(m[t][0])+'–'+fmt(m[t][1])+' ₽/м² · оценка', v: mat, est: true}
+        ];
+        if(p.san){
+          var u = pick(c,'santehnik_unitaz_sht')[t];
+          var va = pick(c,'santehnik_vanna_sht')[t];
+          var ra = pick(c,'santehnik_rakovina_sht')[t];
+          items.push(
+            {l:'Унитаз с монтажом', q:'1 шт', v:[u[0],u[1]]},
+            {l:'Ванна с установкой', q:'1 шт', v:[va[0],va[1]]},
+            {l:'Раковина с монтажом', q:'1 шт', v:[ra[0],ra[1]]}
+          );
+        }
+        var mu = pick(c,'musor_vyvoz')[t];
+        items.push({l:'Вывоз мусора', q:'весь объём работ', v:[mu[0],mu[1]]});
+        if(p.lift){
+          var pd = pick(c,'podyem_chas')[t];
+          items.push({l:'Подъём материалов (бригада, 4 ч)', q:'4 ч × '+fmt(pd[0])+'–'+fmt(pd[1])+' ₽/ч', v:[pd[0]*4, pd[1]*4]});
+        }
+        var sum = sums(items);
+        var res = [sum[0]*.1, sum[1]*.1];
+        var workItems = [items[0], items[1], items[2]];
+        var matItems = [items[3]];
+        var extraItems = items.slice(4);
+        return { sections: [
+          {h:'Работы', items: workItems},
+          {h:'Материалы', items: matItems},
+          {h:'Сантехника и допы', items: extraItems}
+        ], res: res, delivery: null };
+      }
+    },
+
+    ceiling: {
+      calc: 'ceiling_stretch',
+      inputs: function(){ return [
+        {t:'range', k:'area', label:'Площадь потолка', min:5, max:80, step:1, unit:' м²'},
+        {t:'seg', k:'shape', label:'Что считаем', options:[
+          {v:'room', l:'Одна комната'},{v:'flat', l:'Вся квартира'}
+        ]},
+        {t:'range', k:'perim', label:'Периметр (по стенам)', min:8, max:60, step:1, unit:' м.п.', fold:true},
+        {t:'seg', k:'tier', label:'Уровень полотна', options:[
+          {v:'economy', l:'Стандарт ПВХ'},{v:'optimal', l:'MSD Premium'},{v:'reserve', l:'LumFer / Pongs'}
+        ]},
+        {t:'range', k:'lights', label:'Точки освещения', min:0, max:20, step:1, unit:' шт'},
+        {t:'range', k:'lustra', label:'Люстры', min:0, max:3, step:1, unit:' шт'},
+        {t:'range', k:'truby', label:'Обходы труб', min:0, max:6, step:1, unit:' шт'},
+        {t:'toggle', k:'shadow', label:'Теневой профиль по периметру'},
+        {t:'range', k:'gardina', label:'Скрытая гардина (длина ниши)', min:0, max:8, step:.5, unit:' м.п.'}
+      ];},
+      compute: function(p){
+        var c = this.calc, t = p.tier, A = p.area, Pr = p.perim;
+        var rate = t==='economy' ? pick(c,'polotno_m2_standard')['economy'] : t==='optimal' ? pick(c,'polotno_m2_premium_msdp')['optimal'] : pick(c,'polotno_m2_premium')['reserve'];
+        var items = [
+          {l:'Полотно с установкой', q:A+' м² × '+fmt(rate[0])+'–'+fmt(rate[1])+' ₽/м²', v:[A*rate[0], A*rate[1]]}
+        ];
+        var prof = [0,0];
+        if(p.shadow){
+          var tp = pick(c,'tenevoy_profil_mpm')[t];
+          prof = [Pr*tp[0], Pr*tp[1]];
+          items.push({l:'Теневой профиль', q:Pr+' м.п. × '+fmt(tp[0])+'–'+fmt(tp[1])+' ₽/м.п.', v:prof});
+        }
+        if(p.gardina){
+          var gk = pick(c,'skrytyy_karniz_mpm')[t];
+          var za = pick(c,'zakladnaya_pod_karniz_sht')[t];
+          var gar = [p.gardina*gk[0], p.gardina*gk[1]];
+          var zab = [p.gardina*za[0], p.gardina*za[1]];
+          items.push(
+            {l:'Скрытый карниз (ниша)', q:p.gardina+' м.п. × '+fmt(gk[0])+'–'+fmt(gk[1])+' ₽/м.п.', v:gar},
+            {l:'Закладная под карниз', q:p.gardina+' шт × '+fmt(za[0])+'–'+fmt(za[1])+' ₽', v:zab}
+          );
+        }
+        var ug = pick(c,'ugol_dop_sht')[t];
+        items.push({l:'Углы', q:'4 шт × '+fmt(ug[0])+'–'+fmt(ug[1])+' ₽', v:[4*ug[0], 4*ug[1]]});
+        var ml = pick(c,'maskirovochnaya_lenta_m2')[t];
+        items.push({l:'Маскировочная лента', q:A+' м² × '+fmt(ml[0])+'–'+fmt(ml[1])+' ₽/м²', v:[A*ml[0], A*ml[1]]});
+        if(p.lights){
+          var s = pick(c,'tochka_sveta_sht')[t];
+          items.push({l:'Точки освещения под ключ', q:p.lights+' шт × '+fmt(s[0])+'–'+fmt(s[1])+' ₽', v:[p.lights*s[0], p.lights*s[1]]});
+        }
+        if(p.lustra){
+          var mls = pick(c,'montaz_lyustry_sht')[t];
+          items.push({l:'Монтаж люстр', q:p.lustra+' шт × '+fmt(mls[0])+'–'+fmt(mls[1])+' ₽', v:[p.lustra*mls[0], p.lustra*mls[1]]});
+        }
+        if(p.truby){
+          var ot = pick(c,'obhod_truby_sht');
+          var tv = t==='economy' ? ot.economy : t==='optimal' ? ot.optimal : ot.reserve;
+          items.push({l:'Обходы труб', q:p.truby+' шт × '+fmt(tv[0])+'–'+fmt(tv[1])+' ₽', v:[p.truby*tv[0], p.truby*tv[1]]});
+        }
+        var sum = sums(items);
+        var res = [sum[0]*.1, sum[1]*.1];
+        var nProf = (p.shadow?1:0) + (p.gardina?2:0);
+        return { sections: [
+          {h:'Полотно и профиль', items: items.slice(0, 1 + nProf + 2)},
+          {h:'Свет и обходы', items: items.slice(1 + nProf + 2)}
+        ], res: res, delivery: null };
+      }
+    },
+
+    fence: {
+      calc: 'fence_gate',
+      inputs: function(){ return [
+        {t:'range', k:'length', label:'Длина забора', min:10, max:100, step:1, unit:' п.м.'},
+        {t:'seg', k:'height', label:'Высота', options:[{v:1.5,l:'1,5 м'},{v:1.7,l:'1,7 м'},{v:2,l:'2,0 м'}]},
+        {t:'seg', k:'type', label:'Заполнение', options:[
+          {v:'proflist', l:'Профлист'},{v:'shtaketnik', l:'Штакетник'},{v:'shahmatka', l:'«Шахматка»'}
+        ]},
+        {t:'seg', k:'thick', label:'Толщина металла', options:[{v:.4,l:'0,4 мм'},{v:.45,l:'0,45 мм'},{v:.5,l:'0,5 мм'}]},
+        {t:'seg', k:'tier', label:'Уровень бюджета', options:[
+          {v:'economy', l:'Эконом'},{v:'optimal', l:'Оптимальный'},{v:'reserve', l:'С запасом'}
+        ]},
+        {t:'seg', k:'posts', label:'Установка столбов', options:[{v:'but', l:'Бутование'},{v:'bet', l:'Бетонирование'},{v:'sv', l:'Винтовые сваи'}]},
+        {t:'seg', k:'gates', label:'Откатные ворота', options:[{v:'none', l:'Нет'},{v:'manual', l:'Без автоматики'},{v:'auto', l:'С автоматикой'}]},
+        {t:'toggle', k:'kalitka', label:'Калитка'},
+        {t:'range', k:'delivery', label:'Доставка по тракту', min:0, max:80, step:5, unit:' км'}
+      ];},
+      compute: function(p){
+        var c = this.calc, t = p.tier, L = p.length;
+        var pkKey = p.type==='proflist' ? 'zabor_proflist_pod_klyuch_mpm_17' :
+                    p.type==='shtaketnik' ? 'zabor_shtaketnik_pod_klyuch_mpm_17' :
+                    'zabor_shtaketnik_shahmatka_mpm_17';
+        var pk = pick(c, pkKey)[t];
+        var hMult = p.height===1.5 ? .92 : p.height===2 ? 1.18 : 1;   // интерполяция по таблице высот «КупитьЗабор»
+        var tMult = p.thick===.4 ? .93 : p.thick===.5 ? 1.06 : 1;      // поправка на толщину листа
+        var per = [pk[0]*hMult*tMult*L, pk[1]*hMult*tMult*L];
+        var nPosts = Math.ceil(L/2.5) + 2;
+        var postKey = p.posts==='but' ? 'butovanie_stolb_sht' : p.posts==='bet' ? 'betonirovanie_stolb_sht' : 'svaya_sht';
+        var postRate = pick(c, postKey)[t];
+        var posts = [nPosts*postRate[0], nPosts*postRate[1]];
+        var items = [
+          {l:'Забор под ключ ('+(p.type==='proflist'?'профлист':p.type==='shtaketnik'?'штакетник':'шахматка')+')',
+           q:L+' п.м. × '+fmt(pk[0]*hMult*tMult)+'–'+fmt(pk[1]*hMult*tMult)+' ₽/м.п.', v:per},
+          {l:'Установка столбов ('+(p.posts==='but'?'бутование':p.posts==='bet'?'бетонирование':'сваи')+')',
+           q:nPosts+' шт × '+fmt(postRate[0])+'–'+fmt(postRate[1])+' ₽', v:posts}
+        ];
+        if(p.kalitka){
+          var kl = pick(c,'kalitka_sht')[t];
+          items.push({l:'Калитка с установкой', q:'1 шт × '+fmt(kl[0])+'–'+fmt(kl[1])+' ₽', v:[kl[0],kl[1]]});
+        }
+        if(p.gates && p.gates!=='none'){
+          var gk = pick(c, p.gates==='auto' ? 'vorota_otkatnye_avtomatika_rub' : 'vorota_otkatnye_pod_klyuch_rub')[t];
+          items.push({l:'Откатные ворота '+(p.gates==='auto'?'с автоматикой':'без автоматики'),
+            q:'1 шт × '+fmt(gk[0])+'–'+fmt(gk[1])+' ₽', v:[gk[0],gk[1]]});
+        }
+        var dv = pick(c,'dostavka_km');
+        var del = p.delivery ? [Math.max(dv.min_charge, dv.economy[0]*p.delivery), Math.max(dv.min_charge, dv.economy[1]*p.delivery)] : [0,0];
+        var sum = sums(items);
+        var res = [sum[0]*.1, sum[1]*.1];
+        return { sections: [
+          {h:'Забор и столбы', items: items.slice(0,2)},
+          {h:'Калитка и ворота', items: items.slice(2)}
+        ], res: res, delivery: del };
+      }
+    }
+  };
+
+  function sums(items){
+    return [items.reduce(function(s,i){return s+i.v[0];},0), items.reduce(function(s,i){return s+i.v[1];},0)];
+  }
+
+  var CALC_NAMES = { repair:'Ремонт в новостройке', ceiling:'Натяжные потолки', fence:'Забор и ворота' };
+  var TIER_LABEL = { economy:'Эконом', optimal:'Оптимальный', reserve:'С запасом' };
+
+  function render(el){
+    var type = el.getAttribute('data-calc');
+    var preset = {};
+    try{ preset = JSON.parse(el.getAttribute('data-preset')||'{}'); }catch(e){}
+    var def = DEFS[type];
+    var state = Object.assign({}, preset);
+    state.perimManual = preset.perimManual || false;
+    if(state.shape === undefined) state.shape = 'room';
+    var html = '';
+    def.inputs().forEach(function(inp){
+      var v = state[inp.k];
+      if(v === undefined){
+        if(inp.t==='toggle') v = false;
+        else if(inp.t==='range') v = inp.min + (inp.max-inp.min)/2;
+        else v = inp.options[1].v;
+      }
+      state[inp.k] = v;
+      if(inp.t==='range'){
+        var ctl = '<div class="ctl">';
+        if(inp.fold && !state.perimManual){
+          ctl += '<button type="button" class="morelink" data-fold="'+inp.k+'" id="pm_'+inp.k+'"></button>'+
+                 '<div id="fold_'+inp.k+'" style="display:none">';
+        }
+        ctl += '<label><span>'+inp.label+'</span><span class="val" id="v_'+inp.k+'">'+v+inp.unit+'</span></label>'+
+          '<input type="range" id="in_'+inp.k+'" min="'+inp.min+'" max="'+inp.max+'" step="'+inp.step+'" value="'+v+'">';
+        if(inp.fold && !state.perimManual) ctl += '</div>';
+        html += ctl + '</div>';
+      } else if(inp.t==='seg'){
+        var btns = inp.options.map(function(o){
+          return '<button type="button" data-k="'+inp.k+'" data-v="'+o.v+'" class="'+(String(v)===String(o.v)?'on':'')+'">'+o.l+'</button>';
+        }).join('');
+        html += '<div class="ctl"><label><span>'+inp.label+'</span></label><div class="seg" id="in_'+inp.k+'">'+btns+'</div></div>';
+      } else if(inp.t==='toggle'){
+        html += '<div class="ctl"><label><span>'+inp.label+'</span><span class="val" id="v_'+inp.k+'">'+(v?'включено':'нет')+'</span></label>'+
+          '<div class="seg" id="in_'+inp.k+'">'+
+          '<button type="button" data-k="'+inp.k+'" data-v="0" class="'+(!v?'on':'')+'">Нет</button>'+
+          '<button type="button" data-k="'+inp.k+'" data-v="1" class="'+(v?'on':'')+'">Включено</button></div></div>';
+      }
+    });
+    el.innerHTML = html;
+
+    var rowsBox = $('#rows_'+type);
+    var totalBox = $('#total_'+type);
+    var lastHigh = false;
+
+    function read(){
+      def.inputs().forEach(function(inp){
+        var el2 = $('#in_'+inp.k, el);
+        if(!el2) return;
+        if(inp.t==='range'){ state[inp.k] = parseFloat(el2.value); }
+      });
+    }
+
+    function paint(){
+      def.inputs().forEach(function(inp){
+        var el2 = $('#in_'+inp.k, el);
+        if(!el2) return;
+        if(inp.t==='range'){
+          var lab = $('#v_'+inp.k);
+          if(lab) lab.textContent = state[inp.k] + inp.unit;
+          var pct = (state[inp.k]-inp.min)/(inp.max-inp.min)*100;
+          el2.style.setProperty('--p', pct.toFixed(1)+'%');
+          if(inp.fold){
+            var pm = $('#pm_'+inp.k);
+            if(pm) pm.textContent = inp.label.replace('(по стенам)','') + ': '+state[inp.k]+' '+inp.unit+' — уточнить вручную';
+          }
+        } else if(inp.t==='seg'){
+          el2.querySelectorAll('button').forEach(function(b){
+            b.classList.toggle('on', String(state[inp.k])===String(b.getAttribute('data-v')));
+          });
+        } else {
+          el2.querySelectorAll('button').forEach(function(b){
+            b.classList.toggle('on', (b.getAttribute('data-v')==='1') === !!state[inp.k]);
+          });
+          var lab = $('#v_'+inp.k);
+          if(lab) lab.textContent = state[inp.k] ? 'включено' : 'нет';
+        }
+      });
+    }
+
+    function calc(){
+      read();
+      if(!state.perimManual){
+        var coef = state.shape==='flat' ? 6.5 : 4;
+        state.perim = Math.round(coef*Math.sqrt(state.area));
+      }
+      paint();
+      var out = def.compute(state);
+      var rows = [];
+      out.sections.forEach(function(sec){
+        rows.push('<tr class="sec"><td colspan="2">'+sec.h+'</td></tr>');
+        sec.items.forEach(function(i){
+          rows.push('<tr><td>'+i.l+'<small>'+i.q+'</small></td><td>'+money(i.v)+'</td></tr>');
+        });
+      });
+      if(out.delivery && out.delivery[1] > 0){
+        rows.push('<tr><td>Доставка<small>'+(state.delivery||0)+' км по тракту</small></td><td>'+money(out.delivery)+'</td></tr>');
+      }
+      rows.push('<tr><td>Резерв на непредвиденное<small>+10% от позиций</small></td><td>'+money(out.res)+'</td></tr>');
+      var tmin = out.res[0] + (out.delivery ? out.delivery[0] : 0);
+      var tmax = out.res[1] + (out.delivery ? out.delivery[1] : 0);
+      out.sections.forEach(function(sec){ sec.items.forEach(function(i){ tmin+=i.v[0]; tmax+=i.v[1]; }); });
+      rows.push('<tr class="sum"><td>Итого</td><td>'+money([rstep(tmin), rstep(tmax)])+'</td></tr>');
+      rowsBox.innerHTML = '<table>'+rows.join('')+'</table>';
+      if(totalBox) totalBox.innerHTML = fmt(rstep(tmin))+' – '+fmt(rstep(tmax))+' ₽<small>'+CALC_NAMES[type]+' · '+TIER_LABEL[state.tier||'optimal']+'</small>';
+      el.setAttribute('data-current', JSON.stringify({params:state, tmin:tmin, tmax:tmax}));
+      var high = tmin > 150000;
+      if(high && !lastHigh && window.ym) ym(window.YM_ID, 'reachGoal', 'calc_high_budget', {calc: type});
+      lastHigh = high;
+    }
+
+    var usedSent = false;
+    function sendUsed(){
+      if(!usedSent && window.ym){ ym(window.YM_ID, 'reachGoal', 'calc_used', {calc: type}); usedSent = true; }
+    }
+    el.addEventListener('input', function(){ calc(); sendUsed(); });
+    el.addEventListener('click', function(e){
+      var fl = e.target.closest('[data-fold]');
+      if(fl){
+        var k = fl.getAttribute('data-fold');
+        state[k+'Manual'] = true;
+        var f = $('#fold_'+k, el);
+        if(f) f.style.display = 'block';
+        fl.style.display = 'none';
+        sendUsed();
+        return;
+      }
+      var b = e.target.closest('button[data-k]');
+      if(!b) return;
+      var v = b.getAttribute('data-v');
+      var k = b.getAttribute('data-k');
+      if(k==='height'||k==='thick') state[k] = parseFloat(v);
+      else if(v==='0'||v==='1') state[k] = (v==='1');
+      else state[k] = v;
+      paint(); calc(); sendUsed();
+    });
+
+    calc();
+
+    // Липкая плашка скрывается, когда блок сметы уже на экране
+    if(totalBox && typeof IntersectionObserver !== 'undefined'){
+      try{
+        new IntersectionObserver(function(en){
+          totalBox.parentElement.classList.toggle('hide', en[0].isIntersecting);
+        },{threshold:.12}).observe(rowsBox);
+      }catch(e){}
+    }
+
+    function buildText(cur){
+      var out = DEFS[type].compute(cur.params);
+      var lines = ['Честный калькулятор 72 · '+CALC_NAMES[type]+' · Тюмень', ''];
+      var pr = cur.params;
+      var pv = def.inputs().filter(function(i){return i.t==='range'||i.t==='seg'||i.t==='toggle';}).map(function(i){
+        var v = pr[i.k];
+        if(i.t==='toggle') return i.label+': '+(v?'да':'нет');
+        if(i.t==='seg'){
+          var o = i.options.filter(function(x){return String(x.v)===String(v);})[0];
+          return i.label+': '+(o?o.l:v);
+        }
+        return i.label+': '+v+i.unit;
+      }).join(' · ');
+      lines.push('Параметры: '+pv);
+      lines.push('');
+      out.sections.forEach(function(sec){
+        lines.push('— '+sec.h+' —');
+        sec.items.forEach(function(i){
+          lines.push('  '+i.l+' ('+i.q+'): '+money(i.v));
+        });
+      });
+      if(out.delivery && out.delivery[1] > 0){
+        lines.push('— Доставка —');
+        lines.push('  По тракту ('+(pr.delivery||0)+' км): '+money(out.delivery));
+      }
+      lines.push('— Резерв —');
+      lines.push('  На непредвиденное (+10%): '+money(out.res));
+      lines.push('');
+      lines.push('ИТОГО: '+fmt(rstep(cur.tmin))+' – '+fmt(rstep(cur.tmax))+' ₽');
+      lines.push('Уровень бюджета: '+TIER_LABEL[pr.tier||'optimal']);
+      lines.push('');
+      lines.push('Расчёт и честные вилки цен: '+location.href);
+      lines.push('Без телефона и звонков — просто вилка.');
+      lines.push('Расчёт справочный, не является офертой.');
+      return lines.join('\n');
+    }
+
+    $('#copy_'+type).addEventListener('click', function(){
+      var cur = JSON.parse(el.getAttribute('data-current'));
+      var text = buildText(cur);
+      var self = this;
+      function done(){ if(window.ym) ym(window.YM_ID,'reachGoal','copy_or_print',{calc:type}); }
+      function fallback(){
+        var ta = document.createElement('textarea'); ta.value = text;
+        document.body.appendChild(ta); ta.select();
+        try{ document.execCommand('copy'); done(); }catch(e){}
+        document.body.removeChild(ta);
+      }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done, fallback);
+      } else fallback();
+      self.textContent = 'Скопировано ✓';
+      setTimeout(function(){ self.textContent = 'Скопировать смету текстом'; }, 2000);
+    });
+    $('#print_'+type).addEventListener('click', function(){
+      if(window.ym) ym(window.YM_ID,'reachGoal','copy_or_print',{calc:type});
+      window.print();
+    });
+    document.addEventListener('click', function(e){
+      var a = e.target.closest('[data-slot]');
+      if(a && window.ym) ym(window.YM_ID,'reachGoal','slot_click',{calc: type, slot: a.getAttribute('data-slot')});
+      var v = e.target.closest('[data-vote]');
+      if(v){
+        var nm = v.getAttribute('data-vote');
+        var seen = null;
+        try{ seen = localStorage.getItem('vote_'+nm); }catch(e2){}
+        if(!seen){
+          try{ localStorage.setItem('vote_'+nm,'1'); }catch(e2){}
+          if(window.ym) ym(window.YM_ID,'reachGoal','vote_soon',{calc: nm});
+          v.textContent = 'Голос учтён ✓';
+          v.classList.add('voted');
+        } else {
+          v.textContent = 'Голос уже учтён ✓';
+          v.classList.add('voted');
+        }
+      }
+    });
+  }
+
+  document.querySelectorAll('[data-calc]').forEach(render);
+})();
