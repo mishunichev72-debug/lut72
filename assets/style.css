@@ -28,7 +28,7 @@ header.site{
   padding:12px 0;
 }
 .brand{font-weight:800;font-size:21px;letter-spacing:-.02em;display:flex;align-items:center;gap:11px}
-.brand::before{content:"±=";width:27px;height:27px;border-radius:9px;flex:0 0 auto;
+.brand::before{content:"\B1\3D";width:27px;height:27px;border-radius:9px;flex:0 0 auto;
   background:linear-gradient(135deg,var(--acc) 0%,#0e8f63 100%);
   box-shadow:0 0 18px rgba(43,211,146,.35);
   display:flex;align-items:center;justify-content:center;
