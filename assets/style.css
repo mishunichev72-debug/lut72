@@ -28,10 +28,16 @@ header.site{
   padding:12px 0;
 }
 .brand{font-weight:800;font-size:21px;letter-spacing:-.02em;display:flex;align-items:center;gap:11px}
-.brand::before{content:"";width:27px;height:27px;border-radius:9px;flex:0 0 auto;
+.brand::before{content:"±=";width:27px;height:27px;border-radius:9px;flex:0 0 auto;
   background:linear-gradient(135deg,var(--acc) 0%,#0e8f63 100%);
-  box-shadow:0 0 18px rgba(43,211,146,.35)}
+  box-shadow:0 0 18px rgba(43,211,146,.35);
+  display:flex;align-items:center;justify-content:center;
+  font-size:10.5px;font-weight:800;color:#06130d;letter-spacing:0}
 .brand .num{color:var(--acc)}
+.nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px;font-size:13px}
+.nav a{color:var(--muted);text-decoration:none;font-weight:600;padding:5px 11px;border-radius:999px;border:1px solid transparent}
+.nav a:hover{color:var(--ink);border-color:var(--line-2)}
+.nav a.on{color:var(--acc);border-color:rgba(43,211,146,.35);background:var(--acc-soft)}
 
 /* ---------- Hero ---------- */
 .hero{padding:30px 0 8px}
@@ -67,10 +73,12 @@ header.site{
 .card .go:hover{background:#3fe6a6;box-shadow:0 6px 20px rgba(43,211,146,.25)}
 .card .go:hover::after{transform:translateX(3px)}
 .card.soon{background:transparent;border-style:dashed;box-shadow:none}
-.card.soon h2{color:var(--ink)}
+.card.soon h2{color:var(--ink);display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 .card.soon .go{background:transparent;color:var(--acc);border:1.5px solid var(--line-2)}
 .card.soon .go::after{content:""}
 .card.soon .go:hover{border-color:var(--acc);box-shadow:none;background:var(--acc-soft)}
+.card.soon .go.voted{background:var(--acc-soft);color:var(--acc);border-color:var(--acc);pointer-events:none}
+.badge.soon-badge{display:block;width:fit-content;margin:0}
 
 /* ---------- Калькулятор ---------- */
 .calc{
@@ -103,8 +111,8 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .seg{display:flex;gap:8px;flex-wrap:wrap}
 .seg button{
   flex:1;min-width:84px;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;
-  padding:12px 6px;font-size:13.5px;font-weight:600;color:var(--muted);cursor:pointer;
-  transition:all .16s ease;
+  padding:10px 5px;font-size:12.5px;font-weight:600;line-height:1.25;white-space:normal;
+  color:var(--muted);cursor:pointer;transition:all .16s ease;
 }
 .seg button:hover{border-color:var(--acc);color:var(--ink)}
 .seg button.on{
@@ -134,6 +142,8 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 }
 .sticky .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;
   padding-top:13px;padding-bottom:13px}
+.sticky{transition:transform .25s ease, opacity .25s ease}
+.sticky.hide{transform:translateY(130%);opacity:0;pointer-events:none}
 .total{font-weight:800;font-size:18.5px;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--acc)}
 .total small{display:block;font-weight:600;color:var(--muted);font-size:11.5px;margin-top:2px}
 .btn{
@@ -154,6 +164,15 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .slot h3{font-size:16.5px;margin-bottom:6px}
 .slot p{font-size:14px;color:var(--muted);margin-bottom:13px}
 .slot .btns{display:flex;gap:10px;flex-wrap:wrap}
+.co-cards{display:grid;gap:10px}
+@media(min-width:560px){.co-cards{grid-template-columns:1fr 1fr}}
+.co-card{background:rgba(12,17,14,.45);border:1px solid var(--line-2);border-radius:var(--radius-sm);padding:13px 15px}
+.co-card b{display:block;margin-bottom:4px;font-size:14.5px}
+.co-card p{font-size:13px;color:var(--muted);margin-bottom:9px}
+.co-card .btn{padding:8px 13px;font-size:13px}
+.morelink{background:none;border:0;border-bottom:1px dashed var(--line-2);color:var(--acc);
+  font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;padding:2px 0;margin:0}
+.morelink:hover{border-bottom-color:var(--acc)}
 
 /* ---------- Накручивания ---------- */
 .traps{margin:28px 0}
@@ -179,7 +198,8 @@ footer.site p{margin:5px 0}
 /* ---------- Печать (светлая версия для PDF) ---------- */
 @media print{
   .sticky,.slot,.noprint,header.site{display:none!important}
-  body{background:#fff!important;background-image:none!important;color:#111;font-size:12.5px}
+  body{background:#fff!important;background-image:none!important;color:#111;font-size:12.5px;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact}
   .hero h1{-webkit-text-fill-color:currentColor;color:#111;background:none}
   .hero p,.disclaimer,.rows td:first-child,.total small{color:#444}
   .hero h1,.rows td:last-child,.rows tr.sum td:last-child,.total,.trap b{color:#111}

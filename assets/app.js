@@ -5,6 +5,7 @@
   function fmt(n){ return Math.round(n).toLocaleString('ru-RU'); }
   function pick(calc, key){ return P.calculators[calc].items[key]; }
   function money(v){ return v[0]===v[1] ? fmt(v[0])+' ₽' : fmt(v[0])+' – '+fmt(v[1])+' ₽'; }
+  function rstep(v){ return v>=100000 ? Math.round(v/1000)*1000 : Math.round(v/500)*500; }
 
   var DEFS = {
 
@@ -78,9 +79,12 @@
       calc: 'ceiling_stretch',
       inputs: function(){ return [
         {t:'range', k:'area', label:'Площадь потолка', min:5, max:80, step:1, unit:' м²'},
-        {t:'range', k:'perim', label:'Периметр (по стенам)', min:8, max:60, step:1, unit:' м.п.'},
+        {t:'seg', k:'shape', label:'Что считаем', options:[
+          {v:'room', l:'Одна комната'},{v:'flat', l:'Вся квартира'}
+        ]},
+        {t:'range', k:'perim', label:'Периметр (по стенам)', min:8, max:60, step:1, unit:' м.п.', fold:true},
         {t:'seg', k:'tier', label:'Уровень полотна', options:[
-          {v:'economy', l:'Стандарт ПВХ'},{v:'optimal', l:'MSD Premium'},{v:'reserve', l:'LumFer/Pongs'}
+          {v:'economy', l:'Стандарт ПВХ'},{v:'optimal', l:'MSD Premium'},{v:'reserve', l:'LumFer / Pongs'}
         ]},
         {t:'range', k:'lights', label:'Точки освещения', min:0, max:20, step:1, unit:' шт'},
         {t:'range', k:'lustra', label:'Люстры', min:0, max:3, step:1, unit:' шт'},
@@ -207,6 +211,8 @@
     try{ preset = JSON.parse(el.getAttribute('data-preset')||'{}'); }catch(e){}
     var def = DEFS[type];
     var state = Object.assign({}, preset);
+    state.perimManual = preset.perimManual || false;
+    if(state.shape === undefined) state.shape = 'room';
     var html = '';
     def.inputs().forEach(function(inp){
       var v = state[inp.k];
@@ -217,8 +223,15 @@
       }
       state[inp.k] = v;
       if(inp.t==='range'){
-        html += '<div class="ctl"><label><span>'+inp.label+'</span><span class="val" id="v_'+inp.k+'">'+v+inp.unit+'</span></label>'+
-          '<input type="range" id="in_'+inp.k+'" min="'+inp.min+'" max="'+inp.max+'" step="'+inp.step+'" value="'+v+'"></div>';
+        var ctl = '<div class="ctl">';
+        if(inp.fold && !state.perimManual){
+          ctl += '<button type="button" class="morelink" data-fold="'+inp.k+'" id="pm_'+inp.k+'"></button>'+
+                 '<div id="fold_'+inp.k+'" style="display:none">';
+        }
+        ctl += '<label><span>'+inp.label+'</span><span class="val" id="v_'+inp.k+'">'+v+inp.unit+'</span></label>'+
+          '<input type="range" id="in_'+inp.k+'" min="'+inp.min+'" max="'+inp.max+'" step="'+inp.step+'" value="'+v+'">';
+        if(inp.fold && !state.perimManual) ctl += '</div>';
+        html += ctl + '</div>';
       } else if(inp.t==='seg'){
         var btns = inp.options.map(function(o){
           return '<button type="button" data-k="'+inp.k+'" data-v="'+o.v+'" class="'+(String(v)===String(o.v)?'on':'')+'">'+o.l+'</button>';
@@ -254,6 +267,10 @@
           if(lab) lab.textContent = state[inp.k] + inp.unit;
           var pct = (state[inp.k]-inp.min)/(inp.max-inp.min)*100;
           el2.style.setProperty('--p', pct.toFixed(1)+'%');
+          if(inp.fold){
+            var pm = $('#pm_'+inp.k);
+            if(pm) pm.textContent = inp.label.replace('(по стенам)','') + ': '+state[inp.k]+' '+inp.unit+' — уточнить вручную';
+          }
         } else if(inp.t==='seg'){
           el2.querySelectorAll('button').forEach(function(b){
             b.classList.toggle('on', String(state[inp.k])===String(b.getAttribute('data-v')));
@@ -269,7 +286,12 @@
     }
 
     function calc(){
-      read(); paint();
+      read();
+      if(!state.perimManual){
+        var coef = state.shape==='flat' ? 6.5 : 4;
+        state.perim = Math.round(coef*Math.sqrt(state.area));
+      }
+      paint();
       var out = def.compute(state);
       var rows = [];
       out.sections.forEach(function(sec){
@@ -285,9 +307,9 @@
       var tmin = out.res[0] + (out.delivery ? out.delivery[0] : 0);
       var tmax = out.res[1] + (out.delivery ? out.delivery[1] : 0);
       out.sections.forEach(function(sec){ sec.items.forEach(function(i){ tmin+=i.v[0]; tmax+=i.v[1]; }); });
-      rows.push('<tr class="sum"><td>Итого</td><td>'+fmt(tmin)+' – '+fmt(tmax)+' ₽</td></tr>');
+      rows.push('<tr class="sum"><td>Итого</td><td>'+money([rstep(tmin), rstep(tmax)])+'</td></tr>');
       rowsBox.innerHTML = '<table>'+rows.join('')+'</table>';
-      if(totalBox) totalBox.innerHTML = fmt(tmin)+' – '+fmt(tmax)+' ₽<small>'+CALC_NAMES[type]+' · '+TIER_LABEL[state.tier||'optimal']+'</small>';
+      if(totalBox) totalBox.innerHTML = fmt(rstep(tmin))+' – '+fmt(rstep(tmax))+' ₽<small>'+CALC_NAMES[type]+' · '+TIER_LABEL[state.tier||'optimal']+'</small>';
       el.setAttribute('data-current', JSON.stringify({params:state, tmin:tmin, tmax:tmax}));
       var high = tmin > 150000;
       if(high && !lastHigh && window.ym) ym(window.YM_ID, 'reachGoal', 'calc_high_budget', {calc: type});
@@ -300,6 +322,16 @@
     }
     el.addEventListener('input', function(){ calc(); sendUsed(); });
     el.addEventListener('click', function(e){
+      var fl = e.target.closest('[data-fold]');
+      if(fl){
+        var k = fl.getAttribute('data-fold');
+        state[k+'Manual'] = true;
+        var f = $('#fold_'+k, el);
+        if(f) f.style.display = 'block';
+        fl.style.display = 'none';
+        sendUsed();
+        return;
+      }
       var b = e.target.closest('button[data-k]');
       if(!b) return;
       var v = b.getAttribute('data-v');
@@ -311,6 +343,15 @@
     });
 
     calc();
+
+    // Липкая плашка скрывается, когда блок сметы уже на экране
+    if(totalBox && typeof IntersectionObserver !== 'undefined'){
+      try{
+        new IntersectionObserver(function(en){
+          totalBox.parentElement.classList.toggle('hide', en[0].isIntersecting);
+        },{threshold:.12}).observe(rowsBox);
+      }catch(e){}
+    }
 
     function buildText(cur){
       var out = DEFS[type].compute(cur.params);
@@ -340,7 +381,7 @@
       lines.push('— Резерв —');
       lines.push('  На непредвиденное (+10%): '+money(out.res));
       lines.push('');
-      lines.push('ИТОГО: '+fmt(cur.tmin)+' – '+fmt(cur.tmax)+' ₽');
+      lines.push('ИТОГО: '+fmt(rstep(cur.tmin))+' – '+fmt(rstep(cur.tmax))+' ₽');
       lines.push('Уровень бюджета: '+TIER_LABEL[pr.tier||'optimal']);
       lines.push('');
       lines.push('Расчёт и честные вилки цен: '+location.href);
@@ -373,6 +414,21 @@
     document.addEventListener('click', function(e){
       var a = e.target.closest('[data-slot]');
       if(a && window.ym) ym(window.YM_ID,'reachGoal','slot_click',{calc: type, slot: a.getAttribute('data-slot')});
+      var v = e.target.closest('[data-vote]');
+      if(v){
+        var nm = v.getAttribute('data-vote');
+        var seen = null;
+        try{ seen = localStorage.getItem('vote_'+nm); }catch(e2){}
+        if(!seen){
+          try{ localStorage.setItem('vote_'+nm,'1'); }catch(e2){}
+          if(window.ym) ym(window.YM_ID,'reachGoal','vote_soon',{calc: nm});
+          v.textContent = 'Голос учтён ✓';
+          v.classList.add('voted');
+        } else {
+          v.textContent = 'Голос уже учтён ✓';
+          v.classList.add('voted');
+        }
+      }
     });
   }
 
