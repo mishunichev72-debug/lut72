@@ -1,5 +1,5 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://smeta72.ru/sitemap.xml
-Host: smeta72.ru
+Sitemap: https://lut72.ru/sitemap.xml
+Host: lut72.ru
