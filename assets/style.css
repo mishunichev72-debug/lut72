@@ -27,7 +27,7 @@ header.site{
   border-bottom:1px solid var(--line);
   padding:12px 0;
 }
-.brand{font-weight:800;font-size:21px;letter-spacing:-.02em;display:flex;align-items:center;gap:11px}
+.brand{font-weight:800;font-size:clamp(17px,5vw,21px);letter-spacing:-.02em;display:flex;align-items:center;gap:11px;white-space:nowrap}
 .brand::before{content:"\B1\3D";width:27px;height:27px;border-radius:9px;flex:0 0 auto;
   background:linear-gradient(135deg,var(--acc) 0%,#0e8f63 100%);
   box-shadow:0 0 18px rgba(43,211,146,.35);
@@ -202,6 +202,9 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 @media (max-width:768px){
   header.site{background:rgba(12,17,14,.94);backdrop-filter:none;-webkit-backdrop-filter:none}
   .sticky{background:rgba(17,23,19,.94);backdrop-filter:none;-webkit-backdrop-filter:none}
+  .nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;gap:4px}
+  .nav::-webkit-scrollbar{display:none}
+  .nav a{flex:0 0 auto;padding:4px 8px;font-size:12px}
 }
 
 /* ---------- Накручивания ---------- */
