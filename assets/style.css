@@ -34,6 +34,10 @@ header.site{
   display:flex;align-items:center;justify-content:center;
   font-size:10.5px;font-weight:800;color:#06130d;letter-spacing:0}
 .brand .num{color:var(--acc)}
+.headwrap{max-width:740px;margin:0 auto;padding:0 16px}
+.brandline{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.allbtn{border:1.5px solid var(--line-2);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:600;cursor:pointer;flex:0 0 auto}
+.allbtn:hover{border-color:var(--acc);color:var(--acc)}
 .nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px;font-size:13px}
 .nav a{color:var(--muted);text-decoration:none;font-weight:600;padding:5px 11px;border-radius:999px;border:1px solid transparent}
 .nav a:hover{color:var(--ink);border-color:var(--line-2)}
@@ -202,10 +206,26 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 @media (max-width:768px){
   header.site{background:rgba(12,17,14,.94);backdrop-filter:none;-webkit-backdrop-filter:none}
   .sticky{background:rgba(17,23,19,.94);backdrop-filter:none;-webkit-backdrop-filter:none}
-  .nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;gap:4px}
+  .nav{display:none}
   .nav::-webkit-scrollbar{display:none}
   .nav a{flex:0 0 auto;padding:4px 8px;font-size:12px}
 }
+
+/* Шторка «Все калькуляторы» */
+.drawer-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .25s ease;z-index:64}
+.drawer-overlay.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;left:0;right:0;bottom:0;z-index:65;background:var(--card);border-top:1px solid var(--line-2);border-radius:20px 20px 0 0;box-shadow:0 -14px 40px rgba(0,0,0,.55);transform:translateY(105%);transition:transform .28s ease;max-height:78vh;overflow-y:auto;padding:16px 18px 28px}
+.drawer.open{transform:translateY(0)}
+.dhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.dclose{border:1.5px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;width:34px;height:34px;font-size:15px;cursor:pointer}
+.dclose:hover{color:var(--ink);border-color:var(--line-2)}
+.dgroup{margin-bottom:14px}
+.dgroup h3{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2);margin:0 0 8px;font-weight:700}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ditem{display:block;padding:11px 13px;border:1px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none;font-size:13px;font-weight:600}
+.ditem:hover{border-color:var(--acc);color:var(--acc)}
+.ditem.cur{border-color:rgba(43,211,146,.5);background:var(--acc-soft);color:var(--acc)}
+@media (max-width:360px){.dgrid{grid-template-columns:1fr}}
 
 /* ---------- Накручивания ---------- */
 .traps{margin:28px 0}

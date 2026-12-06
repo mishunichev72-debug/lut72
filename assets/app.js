@@ -433,4 +433,17 @@
   }
 
   document.querySelectorAll('[data-calc]').forEach(render);
+
+  // Шторка «Все калькуляторы»
+  var dr=document.getElementById('calcDrawer'), ov=document.getElementById('drawerOverlay');
+  if(dr&&ov){
+    var openD=function(){dr.classList.add('open');ov.classList.add('open');document.body.style.overflow='hidden'};
+    var closeD=function(){dr.classList.remove('open');ov.classList.remove('open');document.body.style.overflow=''};
+    var ab=document.getElementById('allbtn');
+    if(ab) ab.addEventListener('click', openD);
+    ov.addEventListener('click', closeD);
+    var dc=document.getElementById('dclose');
+    if(dc) dc.addEventListener('click', closeD);
+    document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeD(); });
+  }
 })();
