@@ -274,7 +274,8 @@ footer.site p{margin:5px 0}
 /* Кнопки +/− у ползунков (микро-калькуляторы) */
 .rangerow{display:flex;align-items:center;gap:10px;margin-top:6px}
 .rangerow input[type=range]{flex:1;margin:0}
-.stepbtn{flex:0 0 44px;height:44px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-size:22px;font-weight:700;color:var(--ink);cursor:pointer;touch-action:manipulation;line-height:1}
+.stepbtn{flex:0 0 44px;height:44px;border:1.5px solid var(--line-2);border-radius:12px;background:var(--card-2);font-size:21px;font-weight:700;color:var(--muted);cursor:pointer;touch-action:manipulation;line-height:1;transition:all .16s ease}
+.stepbtn:hover{border-color:var(--acc);color:var(--acc)}
 .stepbtn:active{border-color:var(--acc);color:var(--acc);background:var(--acc-soft)}
 /* Блок «Не забудьте в соседнем ряду» */
 .tips{margin:14px 0 4px;padding:12px 14px;border:1px dashed var(--line);border-radius:10px;background:var(--card-2)}
