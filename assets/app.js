@@ -833,6 +833,7 @@
   }
 
   var CALC_NAMES = { repair:'Ремонт в новостройке', ceiling:'Натяжные потолки', fence:'Забор и ворота', door:'Межкомнатные двери', oboi:'Обои: рулоны', laminat:'Ламинат: пачки', smesi:'Сухие смеси: мешки', plitka:'Плитка: пачки', kraska:'Краска: набор банок', compare:'Сравнение: ₽/м²', profil:'Профлист: листы', pilomat:'Пиломатериал: штуки ↔ кубы', plintus:'Плинтусы: хлысты и фурнитура', pvh:'ПВХ-панели и профили' };
+  var SHARE_SLUG = { repair:'remont-v-novostroyke-tyumen.html', ceiling:'natyazhnye-potolki-tyumen.html', fence:'kalkulyator-zabora-tyumen.html', door:'mezhkomnatnye-dveri-tyumen.html', oboi:'skolko-oboev-tyumen.html', laminat:'skolko-laminata-tyumen.html', smesi:'sukhie-smesi-tyumen.html', plitka:'skolko-plitki-tyumen.html', kraska:'skolko-kraski-tyumen.html', compare:'vygodnee-na-polke-tyumen.html', profil:'skolko-proflista-tyumen.html', pilomat:'skolko-pilomateriala-tyumen.html', plintus:'skolko-plintusa-tyumen.html', pvh:'skolko-pvh-panelej-tyumen.html' };
   var TIER_LABEL = { economy:'Эконом', optimal:'Оптимальный', reserve:'С запасом' };
 
   function paramsLine(def, pr){
@@ -855,6 +856,20 @@
     var state = Object.assign({}, preset);
     state.perimManual = preset.perimManual || false;
     if(state.shape === undefined) state.shape = 'room';
+    try {
+      if (location.search && location.search.length > 1 && window.URLSearchParams) {
+        var qp = new URLSearchParams(location.search);
+        def.inputs().forEach(function(inp){
+          if (!qp.has(inp.k)) return;
+          if (inp.t==='range' || inp.t==='num'){
+            var nn = parseFloat(String(qp.get(inp.k)).replace(',','.'));
+            if (isFinite(nn)) state[inp.k] = Math.min(inp.max, Math.max(inp.min, nn));
+          } else if (inp.t==='toggle') { state[inp.k] = qp.get(inp.k) === '1'; }
+          else { state[inp.k] = qp.get(inp.k); }
+        });
+        if (qp.get('pm') === '1') state.perimManual = true;
+      }
+    } catch(e){}
     var html = '';
     def.inputs().forEach(function(inp){
       var v = state[inp.k];
@@ -894,9 +909,63 @@
     });
     if(def.tips){
       html += '<div class="tips noprint"><b>Не забудьте в соседнем ряду</b><ul><li>'+def.tips.join('</li><li>')+'</li></ul></div>';
-      html += '<div class="noprint" style="margin:8px 0 2px"><button type="button" class="btn ghost" id="slist_'+type+'">Скопировать список покупок</button></div>';
+      html += '<div class="noprint" style="margin:8px 0 2px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost" id="slist_'+type+'">Скопировать список покупок</button><button type="button" class="btn ghost" id="share_'+type+'">🔗 Поделиться расчётом</button><button type="button" class="btn ghost" id="share2_'+type+'">📤 Поделиться калькулятором</button></div>';
+      html += '<div class="installbar noprint on" id="ib_'+type+'"><button class="installbtn" type="button">📲 Добавить на экран телефона, чтобы не потерять расчёт</button><div class="installhint">На iPhone: нажмите кнопку «Поделиться» внизу экрана → «На экран Домой». На Android: меню браузера (⋮) → «Установить приложение».</div></div>';
+    } else {
+      html += '<div class="noprint" style="margin:8px 0 2px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost" id="share_'+type+'">🔗 Поделиться расчётом</button><button type="button" class="btn ghost" id="share2_'+type+'">📤 Поделиться калькулятором</button></div>';
     }
     el.innerHTML = html;
+
+    var page = SHARE_SLUG[type] || location.pathname.replace(/^\//,'');
+    var shareBtn = function(btn, goal){
+      btn.addEventListener('click', function(){
+        var qs = '';
+        if (goal === 'share_calc') {
+          try {
+            var pr = new URLSearchParams();
+            def.inputs().forEach(function(inp){
+              var vv = state[inp.k];
+              if (typeof vv === 'number' && isFinite(vv)) pr.set(inp.k, String(vv));
+              else if (typeof vv === 'boolean') pr.set(inp.k, vv ? '1' : '0');
+              else if (typeof vv === 'string') pr.set(inp.k, vv);
+            });
+            if (state.perimManual) pr.set('pm', '1');
+            qs = pr.toString();
+          } catch(e){}
+        }
+        var url = location.origin + '/' + page + (qs ? '?' + qs : '');
+        var isCalc = goal === 'share_calc';
+        var label = function(t){ btn.textContent = t; setTimeout(function(){ btn.textContent = isCalc ? '🔗 Поделиться расчётом' : '📤 Поделиться калькулятором'; }, 2500); };
+        if (window.navigator.share){
+          navigator.share({title: document.title, text: CALC_NAMES[type] + (isCalc ? ' — расчёт на lut72.ru' : ' — калькулятор на lut72.ru'), url: url}).then(function(){ label('Поделились ✓'); }).catch(function(){});
+          if(window.ym) ym(window.YM_ID,'reachGoal',goal,{calc:type});
+        } else {
+          var done = false;
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(url).then(function(){ label('Ссылка скопирована ✓'); }, function(){ label('Скопируйте адрес из браузера'); });
+              done = true;
+            }
+          } catch(e){}
+          if (!done) {
+            try {
+              var ta = document.createElement('textarea');
+              ta.value = url;
+              ta.style.position = 'fixed'; ta.style.opacity = '0';
+              document.body.appendChild(ta); ta.focus(); ta.select();
+              done = !!(document.execCommand && document.execCommand('copy'));
+              document.body.removeChild(ta);
+            } catch(e){}
+            label(done ? 'Ссылка скопирована ✓' : 'Скопируйте адрес из браузера');
+          }
+          if(window.ym) ym(window.YM_ID,'reachGoal',goal,{calc:type});
+        }
+      });
+    };
+    var sh = $('#share_'+type, el);
+    if (sh) shareBtn(sh, 'share_calc');
+    var sh2 = $('#share2_'+type, el);
+    if (sh2) shareBtn(sh2, 'share_page');
 
     var rowsBox = $('#rows_'+type);
     var totalBox = $('#total_'+type);
@@ -1157,22 +1226,22 @@
       deferred = e;
       showI();
     });
-    document.querySelectorAll('.installbtn').forEach(function(btn){
-      btn.addEventListener('click', function(ev){
-        ev.preventDefault();
-        if (deferred){
-          deferred.prompt();
-          if (deferred.userChoice && deferred.userChoice.then){
-            deferred.userChoice.then(function(r){
-              if (r && r.outcome === 'accepted') hideI();
-              deferred = null;
-            });
-          } else { deferred = null; }
-        } else if (isIOS){
-          el = btn.parentElement ? btn.parentElement.querySelector('.installhint') : null;
-          if (el) el.classList.toggle('on');
-        }
-      });
+    document.addEventListener('click', function(ev){
+      var btn = ev.target && ev.target.closest ? ev.target.closest('.installbtn') : null;
+      if(!btn) return;
+      ev.preventDefault();
+      if (deferred){
+        deferred.prompt();
+        if (deferred.userChoice && deferred.userChoice.then){
+          deferred.userChoice.then(function(r){
+            if (r && r.outcome === 'accepted') hideI();
+            deferred = null;
+          });
+        } else { deferred = null; }
+      } else {
+        el = btn.parentElement ? btn.parentElement.querySelector('.installhint') : null;
+        if (el) el.classList.toggle('on');
+      }
     });
     window.addEventListener('appinstalled', hideI);
   }
