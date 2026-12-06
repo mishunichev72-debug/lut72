@@ -252,6 +252,46 @@
           {h:'Монтаж и допы', items: works}
         ], res: res, delivery: null };
       }
+    },
+    oboi: {
+      calc: 'micro_materials', qtyMode: true,
+      tips: ['Клей уже в расчёте ниже — берите с запасом на подклейку швов', 'Обойный нож + запасные лезвия и пластиковый шпатель', 'Валик для швов и кисть для клея по краям', 'Все рулоны — с одним номером партии: разные партии отличаются оттенком'],
+      inputs: function(){ return [
+        {t:'range', k:'peri', label:'Периметр оклейки (все стены)', min:5, max:60, step:0.5, unit:' м'},
+        {t:'range', k:'hh', label:'Высота потолков', min:2.2, max:3.5, step:0.1, unit:' м'},
+        {t:'range', k:'vichet', label:'Вычет на окна и двери (по ширине)', min:0, max:4, step:0.5, unit:' м'},
+        {t:'seg', k:'rulon', label:'Ширина рулона (с этикетки)', options:[
+          {v:0.53, l:'0,53 м (стандарт)'},{v:0.70, l:'0,70 м'},{v:1.06, l:'1,06 м (метровые)'}
+        ]},
+        {t:'range', k:'rcm', label:'Раппорт рисунка (с этикетки)', min:0, max:64, step:2, unit:' см'},
+        {t:'seg', k:'draw', label:'Стыковка', options:[
+          {v:'none', l:'Свободная (без подбора)'},{v:'direct', l:'Прямая стыковка'},{v:'offset', l:'Смещённая (64/32)'}
+        ]}
+      ];},
+      compute: function(p){
+        var Pr = Math.max(p.peri - p.vichet, 0), H = p.hh, R = p.rcm, W = p.rulon;
+        var strips = Math.ceil(Pr/W);
+        var effH = H + 0.1;
+        if(p.draw!=='none' && R > 0){
+          var band = Math.ceil(effH/(R/100))*(R/100);
+          if(p.draw==='offset') band += R/200;
+          effH = band;
+        }
+        var perRoll = Math.floor(10.05/effH);
+        if(perRoll < 1) perRoll = 1;
+        var r0 = Math.ceil(strips/perRoll), r1 = r0 + 1;
+        var k0 = Math.ceil(r0/8), k1 = Math.ceil(r1/6);
+        var items = [
+          {l:'Обои, рулон 10,05 × '+String(W).replace('.',',')+' м',
+           qty:(r0===r1?r0+' рулон':r0+'–'+r1+' рулонов'),
+           q:strips+' полос × '+fmt(effH*100)+' см · из рулона '+perRoll+' шт'+(p.draw!=='none'&&R>0?' · раппорт '+R+' см':'')},
+          {l:'Клей для обоев',
+           qty:(k0===k1?k0+' пачка':k0+'–'+k1+' пачки'),
+           q:'1 пачка на 6–8 рулонов · 250 г'}
+        ];
+        var total = (r0===r1?r0:r0+'–'+r1)+' рулонов · '+(k0===k1?k0:k0+'–'+k1)+' пачк. клея';
+        return { sections:[{h:'К покупке', items: items}], total: total, res:[0,0], delivery:null };
+      }
     }
   };
 
@@ -259,7 +299,7 @@
     return [items.reduce(function(s,i){return s+i.v[0];},0), items.reduce(function(s,i){return s+i.v[1];},0)];
   }
 
-  var CALC_NAMES = { repair:'Ремонт в новостройке', ceiling:'Натяжные потолки', fence:'Забор и ворота', door:'Межкомнатные двери' };
+  var CALC_NAMES = { repair:'Ремонт в новостройке', ceiling:'Натяжные потолки', fence:'Забор и ворота', door:'Межкомнатные двери', oboi:'Обои: рулоны' };
   var TIER_LABEL = { economy:'Эконом', optimal:'Оптимальный', reserve:'С запасом' };
 
   function paramsLine(def, pr){
@@ -298,7 +338,9 @@
                  '<div id="fold_'+inp.k+'" style="display:none">';
         }
         ctl += '<label><span>'+inp.label+'</span><span class="val" id="v_'+inp.k+'">'+v+inp.unit+'</span></label>'+
-          '<input type="range" id="in_'+inp.k+'" min="'+inp.min+'" max="'+inp.max+'" step="'+inp.step+'" value="'+v+'">';
+          '<div class="rangerow"><button type="button" class="stepbtn" data-st="'+inp.k+'" data-dir="-1" aria-label="Меньше">−</button>'+
+          '<input type="range" id="in_'+inp.k+'" min="'+inp.min+'" max="'+inp.max+'" step="'+inp.step+'" value="'+v+'">'+
+          '<button type="button" class="stepbtn" data-st="'+inp.k+'" data-dir="1" aria-label="Больше">+</button></div>';
         if(inp.fold && !state.perimManual) ctl += '</div>';
         html += ctl + '</div>';
       } else if(inp.t==='seg'){
@@ -313,6 +355,10 @@
           '<button type="button" data-k="'+inp.k+'" data-v="1" class="'+(v?'on':'')+'">Включено</button></div></div>';
       }
     });
+    if(def.tips){
+      html += '<div class="tips noprint"><b>Не забудьте в соседнем ряду</b><ul><li>'+def.tips.join('</li><li>')+'</li></ul></div>';
+      html += '<div class="noprint" style="margin:8px 0 2px"><button type="button" class="btn ghost" id="slist_'+type+'">Скопировать список покупок</button></div>';
+    }
     el.innerHTML = html;
 
     var rowsBox = $('#rows_'+type);
@@ -356,13 +402,28 @@
 
     function calc(){
       read();
-      if(!state.perimManual){
+      if(!state.perimManual && state.area > 0){
         var coef = state.shape==='flat' ? 6.5 : 4;
         state.perim = Math.round(coef*Math.sqrt(state.area));
       }
       paint();
       var out = def.compute(state);
       var rows = [];
+      if(def.qtyMode){
+        out.sections.forEach(function(sec){
+          rows.push('<tr class="sec"><td colspan="2">'+sec.h+'</td></tr>');
+          sec.items.forEach(function(i){
+            rows.push('<tr><td>'+i.l+'<small>'+i.q+'</small></td><td class="qty">'+i.qty+'</td></tr>');
+          });
+        });
+        rows.push('<tr class="sum"><td>К покупке</td><td class="qty">'+out.total+'</td></tr>');
+        rowsBox.innerHTML = '<table>'+rows.join('')+'</table>';
+        if(totalBox) totalBox.innerHTML = out.total+'<small>'+CALC_NAMES[type]+'</small>';
+        el.setAttribute('data-current', JSON.stringify({params:state, total:out.total}));
+        var pbox2 = document.getElementById('params_'+type);
+        if(pbox2) pbox2.innerHTML = '<b>Параметры расчёта:</b> '+paramsLine(def, state);
+        return;
+      }
       out.sections.forEach(function(sec){
         rows.push('<tr class="sec"><td colspan="2">'+sec.h+'</td></tr>');
         sec.items.forEach(function(i){
@@ -372,14 +433,16 @@
       if(out.delivery && out.delivery[1] > 0){
         rows.push('<tr><td>Доставка<small>'+(state.delivery||0)+' км по тракту</small></td><td>'+money(out.delivery)+'</td></tr>');
       }
-      rows.push('<tr><td>Резерв на непредвиденное<small>+10% от позиций</small></td><td>'+money(out.res)+'</td></tr>');
+      if(out.res[1] > 0){
+        rows.push('<tr><td>Резерв на непредвиденное<small>+10% от позиций</small></td><td>'+money(out.res)+'</td></tr>');
+      }
       var tmin = out.res[0] + (out.delivery ? out.delivery[0] : 0);
       var tmax = out.res[1] + (out.delivery ? out.delivery[1] : 0);
       out.sections.forEach(function(sec){ sec.items.forEach(function(i){ tmin+=i.v[0]; tmax+=i.v[1]; }); });
       rows.push('<tr class="sum"><td>Итого</td><td>'+money([rstep(tmin), rstep(tmax)])+'</td></tr>');
       rowsBox.innerHTML = '<table>'+rows.join('')+'</table>';
       if(totalBox) totalBox.innerHTML = fmt(rstep(tmin))+' – '+fmt(rstep(tmax))+' ₽<small>'+CALC_NAMES[type]+' · '+TIER_LABEL[state.tier||'optimal']+'</small>';
-      el.setAttribute('data-current', JSON.stringify({params:state, tmin:tmin, tmax:tmax}));
+      el.setAttribute('data-current', JSON.stringify({params:state, tmin:tmin, tmax:tmax, total:null}));
       var pbox = document.getElementById('params_'+type);
       if(pbox) pbox.innerHTML = '<b>Параметры расчёта:</b> '+paramsLine(def, state);
       var high = tmin > 150000;
@@ -393,6 +456,20 @@
     }
     el.addEventListener('input', function(){ calc(); sendUsed(); });
     el.addEventListener('click', function(e){
+      var sb = e.target.closest('[data-st]');
+      if(sb){
+        var k2 = sb.getAttribute('data-st'), dir = +sb.getAttribute('data-dir');
+        var inpd = def.inputs().filter(function(x){return x.k===k2;})[0];
+        if(inpd){
+          var nv = state[k2] + dir*inpd.step;
+          if(nv < inpd.min) nv = inpd.min;
+          if(nv > inpd.max) nv = inpd.max;
+          state[k2] = nv;
+          var rng = $('#in_'+k2, el); if(rng) rng.value = nv;
+          calc(); sendUsed();
+        }
+        return;
+      }
       var fl = e.target.closest('[data-fold]');
       if(fl){
         var k = fl.getAttribute('data-fold');
@@ -409,6 +486,7 @@
       var k = b.getAttribute('data-k');
       if(k==='height'||k==='thick') state[k] = parseFloat(v);
       else if(v==='0'||v==='1') state[k] = (v==='1');
+      else if(v!=='' && !isNaN(Number(v))) state[k] = Number(v);
       else state[k] = v;
       paint(); calc(); sendUsed();
     });
@@ -441,8 +519,10 @@
         lines.push('— Доставка —');
         lines.push('  По тракту ('+(pr.delivery||0)+' км): '+money(out.delivery));
       }
-      lines.push('— Резерв —');
-      lines.push('  На непредвиденное (+10%): '+money(out.res));
+      if(out.res[1] > 0){
+        lines.push('— Резерв —');
+        lines.push('  На непредвиденное (+10%): '+money(out.res));
+      }
       lines.push('');
       lines.push('ИТОГО: '+fmt(rstep(cur.tmin))+' – '+fmt(rstep(cur.tmax))+' ₽');
       lines.push('Уровень бюджета: '+TIER_LABEL[pr.tier||'optimal']);
@@ -453,7 +533,8 @@
       return lines.join('\n');
     }
 
-    $('#copy_'+type).addEventListener('click', function(){
+    var copyBtn = $('#copy_'+type);
+    if(copyBtn) copyBtn.addEventListener('click', function(){
       var cur = JSON.parse(el.getAttribute('data-current'));
       var text = buildText(cur);
       var self = this;
@@ -470,7 +551,35 @@
       self.textContent = 'Скопировано ✓';
       setTimeout(function(){ self.textContent = 'Скопировать смету текстом'; }, 2000);
     });
-    $('#print_'+type).addEventListener('click', function(){
+    var sl = $('#slist_'+type);
+    if(sl) sl.addEventListener('click', function(){
+      var cur = JSON.parse(el.getAttribute('data-current'));
+      var out = DEFS[type].compute(cur.params);
+      var lines = ['Список покупок · Честный калькулятор 72 · Тюмень', ''];
+      if(def.qtyMode){
+        out.sections.forEach(function(sec){ sec.items.forEach(function(i){ lines.push('☐ '+i.l+': '+i.qty); }); });
+        lines.push('Итого: '+cur.total);
+      } else {
+        out.sections.forEach(function(sec){ sec.items.forEach(function(i){ lines.push('☐ '+i.l+': '+i.q.split(' · ')[0]+' — '+money(i.v)); }); });
+        lines.push('Итого: '+(cur.tmin===cur.tmax ? fmt(cur.tmin)+' ₽' : fmt(rstep(cur.tmin))+' – '+fmt(rstep(cur.tmax))+' ₽'));
+      }
+      lines.push('');
+      lines.push('Расчёт и честные вилки цен: '+location.href);
+      var text = lines.join('\n');
+      var self2 = this;
+      function done(){ if(window.ym) ym(window.YM_ID,'reachGoal','copy_or_print',{calc:type}); }
+      function fallback(){
+        var ta = document.createElement('textarea'); ta.value = text;
+        document.body.appendChild(ta); ta.select();
+        try{ document.execCommand('copy'); done(); }catch(e2){}
+        document.body.removeChild(ta);
+      }
+      if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+      self2.textContent = 'Скопировано ✓';
+      setTimeout(function(){ self2.textContent = 'Скопировать список покупок'; }, 2000);
+    });
+    var printBtn = $('#print_'+type);
+    if(printBtn) printBtn.addEventListener('click', function(){
       if(window.ym) ym(window.YM_ID,'reachGoal','copy_or_print',{calc:type});
       window.print();
     });
