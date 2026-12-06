@@ -334,18 +334,375 @@
         var total = pq+' · '+(kg0===kg1?kg0:kg0+'–'+kg1)+' кг';
         return { sections:[{h:'К покупке', items: items}], total: total, res:[0,0], delivery:null };
       }
+    },
+    smesi: {
+      calc: 'micro_materials', qtyMode: true,
+      tips: ['Миксер или насадка на дрель — мешать 30 кг вручную тяжело', 'Ёмкость 20–30 л: раствор теряет свойства при повторном замесе', 'Правило и сокол — разглаживать до схватывания', 'Плёнка на пол и скотч — капли смеси тяжело оттирать'],
+      inputs: function(){ return [
+        {t:'range', k:'area', label:'Площадь', min:5, max:100, step:1, unit:' м²'},
+        {t:'range', k:'mm', label:'Толщина слоя', min:10, max:50, step:1, unit:' мм'},
+        {t:'seg', k:'mix', label:'Тип смеси', options:[
+          {v:'shtuk', l:'Гипсовая штукатурка'},{v:'styazhka', l:'Стяжка (цементная)'},{v:'naliv', l:'Наливной пол'}
+        ]},
+        {t:'seg', k:'pack', label:'Фасовка мешка', options:[
+          {v:25, l:'25 кг'},{v:30, l:'30 кг'}
+        ]},
+        {t:'seg', k:'prim', label:'Фасовка канистры грунтовки', options:[
+          {v:5, l:'5 л'},{v:10, l:'10 л'}
+        ]}
+      ];},
+      compute: function(p){
+        var r = p.mix==='shtuk'?[0.8,0.9]:(p.mix==='styazhka'?[1.8,2.0]:[1.5,1.7]);
+        var m0 = Math.ceil(p.area*r[0]*p.mm/p.pack - 1e-9), m1 = Math.ceil(p.area*r[1]*p.mm/p.pack - 1e-9);
+        var c0 = Math.ceil(p.area*0.10/p.prim - 1e-9), c1 = Math.ceil(p.area*0.15/p.prim - 1e-9);
+        var mk = null;
+        if(p.mix==='shtuk') mk = [Math.ceil(p.area/4.5-1e-9), Math.ceil(p.area/3.5-1e-9)];
+        else if(p.mix==='styazhka') mk = [Math.ceil(p.area/7-1e-9), Math.ceil(p.area/5-1e-9)];
+        var primkg = p.prim===10?11:5.5;
+        var kg0 = Math.round(m0*p.pack + c0*primkg + (mk?mk[0]*0.5:0));
+        var kg1 = Math.round(m1*p.pack + c1*primkg + (mk?mk[1]*0.5:0));
+        var mq = (m0===m1?(m0===1?'1 мешок':m0+' '+qty_word(m1,'мешок','мешка','мешков')):m0+'–'+m1+' '+qty_word(m1,'мешок','мешка','мешков'));
+        var cq = (c0===c1?(c0===1?'1 канистра по '+p.prim+' л':c0+' '+qty_word(c1,'канистра','канистры','канистр')+' по '+p.prim+' л'):c0+'–'+c1+' '+qty_word(c1,'канистра','канистры','канистр')+' по '+p.prim+' л');
+        var kgq = (kg0===kg1?kg0:kg0+'–'+kg1)+' кг';
+        var verdict, vq;
+        if(kg1<=90){ verdict='увезёте сами'; vq='легковушка в одну поездку'; }
+        else if(kg1<=240){ verdict='увезёте сами'; vq='2–3 поездки легковой'; }
+        else if(kg1<=400){ verdict='«Газель» или 2–3 рейса легковой'; vq='много мешков — легче один рейс'; }
+        else { verdict='нужна «Газель»'; vq='легковушка не увезёт'; }
+        var items = [
+          {l:(p.mix==='shtuk'?'Штукатурка, мешки':p.mix==='styazhka'?'Стяжка, мешки':'Наливной пол, мешки'),
+           qty:mq,
+           q:'расход '+String(r[0]).replace('.',',')+'–'+String(r[1]).replace('.',',')+' кг/м² на мм слоя · слой '+p.mm+' мм'},
+          {l:'Грунтовка глубокого проникновения',
+           qty:cq,
+           q:'расход 0,1–0,15 л/м² на один слой — до укладки смеси'},
+          (mk?{l:'Маяки 3 м, штуки', qty:(mk[0]===mk[1]?mk[0]+' шт':mk[0]+'–'+mk[1]+' шт'), q:'шаг 1,5–2 м по стенам / 2–3 м по полу'}:{l:'Маяки', qty:'не нужны', q:'наливной растекается сам — контроль по «ласточке» и игольчатому валику'}),
+          {l:'Вес и доставка',
+           qty:verdict,
+           q:'вес '+kgq+' · '+vq}
+        ];
+        var total = mq+' · '+kgq;
+        return { sections:[{h:'К покупке', items: items}], total: total, res:[0,0], delivery:null };
+      }
+    },
+    plitka: {
+      calc: 'micro_materials', qtyMode: true,
+      tips: ['Крестики 2–3 мм — если укладываете без СВП', 'Губка и ведро — затирку смывают до схватывания', 'Насадка-миксер на дрель — замес клея однородный', 'Клинья СВП — многоразовые, продаются отдельно'],
+      inputs: function(){ return [
+        {t:'range', k:'area', label:'Площадь (стены или пол)', min:5, max:100, step:1, unit:' м²'},
+        {t:'seg', k:'pack', label:'Площадь пачки (с этикетки)', options:[
+          {v:1.08, l:'1,08 м²'},{v:1.44, l:'1,44 м²'},{v:2.16, l:'2,16 м²'}
+        ]},
+        {t:'seg', k:'zub', label:'Зубец шпателя (по размеру плитки)', options:[
+          {v:6, l:'6 мм (до 30×30)'},{v:8, l:'8 мм (30×60)'},{v:10, l:'10 мм (от 60×60)'}
+        ]},
+        {t:'seg', k:'seam', label:'Ширина шва', options:[
+          {v:2, l:'2 мм'},{v:4, l:'4 мм'},{v:6, l:'6 мм'}
+        ]},
+        {t:'seg', k:'jar', label:'Фасовка затирки', options:[
+          {v:2, l:'Банка 2 кг'},{v:5, l:'Банка 5 кг'}
+        ]},
+        {t:'seg', k:'svp', label:'Фасовка пачки зажимов СВП', options:[
+          {v:50, l:'50 шт'},{v:100, l:'100 шт'}
+        ]}
+      ];},
+      compute: function(p){
+        var t = Math.ceil(p.area*1.10/p.pack - 1e-9);
+        var zub = p.zub===6?[2.5,3.5]:(p.zub===10?[4.5,5.5]:[3.5,4.5]);
+        var seam = p.seam===4?[0.8,1.0]:(p.seam===6?[1.2,1.5]:[0.4,0.5]);
+        var b0 = Math.ceil(p.area*zub[0]/25 - 1e-9), b1 = Math.ceil(p.area*zub[1]/25 - 1e-9);
+        var j0 = Math.ceil(p.area*seam[0]/p.jar - 1e-9), j1 = Math.ceil(p.area*seam[1]/p.jar - 1e-9);
+        var s0 = Math.ceil(p.area*3.5/p.svp - 1e-9), s1 = Math.ceil(p.area*5/p.svp - 1e-9);
+        var kg0 = Math.round(t*p.pack*15 + b0*25 + j0*p.jar + s0*0.5);
+        var kg1 = Math.round(t*p.pack*22 + b1*25 + j1*p.jar + s1*0.5);
+        var tq = (t===1?'1 пачка':t+' '+pw(t));
+        var bq = (b0===b1?(b0===1?'1 мешок':b0+' '+qty_word(b1,'мешок','мешка','мешков')):b0+'–'+b1+' '+qty_word(b1,'мешок','мешка','мешков'))+' по 25 кг';
+        var jq = (j0===j1?(j0===1?'1 банка по '+p.jar+' кг':j0+' '+qty_word(j1,'банка','банки','банок')+' по '+p.jar+' кг'):j0+'–'+j1+' '+qty_word(j1,'банка','банки','банок')+' по '+p.jar+' кг');
+        var sq = (s0===s1?(s0===1?'1 пачка по '+p.svp+' шт':s0+' '+pw(s1)+' по '+p.svp+' шт'):s0+'–'+s1+' '+pw(s1)+' по '+p.svp+' шт');
+        var kgq = (kg0===kg1?kg0:kg0+'–'+kg1)+' кг';
+        var verdict, vq;
+        if(kg1<=90){ verdict='увезёте сами'; vq='легковушка в одну поездку'; }
+        else if(kg1<=240){ verdict='увезёте сами'; vq='2–3 поездки легковой'; }
+        else if(kg1<=400){ verdict='«Газель» или 2–3 рейса легковой'; vq='много плитки — легче один рейс'; }
+        else { verdict='нужна «Газель»'; vq='легковушка не увезёт'; }
+        var items = [
+          {l:'Плитка (керамогранит), пачки',
+           qty:tq,
+           q:'пачка '+String(p.pack).replace('.',',')+' м² · запас 10% на подрезку · незапечатанную пачку вернёте'},
+          {l:'Клей для плитки, мешки',
+           qty:bq,
+           q:'расход '+String(zub[0]).replace('.',',')+'–'+String(zub[1]).replace('.',',')+' кг/м² при зубце '+p.zub+' мм'},
+          {l:'Затирка для швов',
+           qty:jq,
+           q:'расход '+String(seam[0]).replace('.',',')+'–'+String(seam[1]).replace('.',',')+' кг/м² при шве '+p.seam+' мм'},
+          {l:'Зажимы СВП, пачки',
+           qty:sq,
+           q:'нужно '+Math.round(p.area*3.5)+'–'+Math.round(p.area*5)+' зажимов · клинья отдельно, многоразовые'},
+          {l:'Вес и доставка',
+           qty:verdict,
+           q:'вес '+kgq+' · '+vq}
+        ];
+        var total = tq+' · '+kgq;
+        return { sections:[{h:'К покупке', items: items}], total: total, res:[0,0], delivery:null };
+      }
+    },
+    kraska: {
+      calc: 'micro_materials', qtyMode: true,
+      tips: ['Валик с ворсом 10–12 мм и кювета — слой ровнее кисти', 'Малярный скотч и плёнка — закрыть плинтус и розетки', 'Грунтовка под покраску — снизит расход краски', 'Лоток для валика и плёнка на ведро — не даст схватиться'],
+      inputs: function(){ return [
+        {t:'range', k:'area', label:'Площадь под покраску', min:5, max:100, step:1, unit:' м²'},
+        {t:'seg', k:'coats', label:'Слоёв краски', options:[
+          {v:1, l:'1 слой'},{v:2, l:'2 слоя (стандарт)'},{v:3, l:'3 слоя (тёмные цвета)'}
+        ]}
+      ];},
+      compute: function(p){
+        var v0 = Math.round(p.area*p.coats*0.8), v1 = Math.round(p.area*p.coats*1.1);
+        function pick(V){
+          var best = null;
+          for(var b9=0; b9<=Math.ceil(V/90); b9++){
+            for(var b27=0; b27<=Math.ceil(Math.max(V-90*b9,0)/27); b27++){
+              var rem = V - 90*b9 - 27*b27;
+              var b09 = rem > 0 ? Math.ceil(rem/9 - 1e-9) : 0;
+              var total = 90*b9 + 27*b27 + 9*b09;
+              var exc = total - V, cans = b9+b27+b09;
+              if(!best || exc < best.exc || (exc===best.exc && cans < best.cans))
+                best = {b9:b9, b27:b27, b09:b09, exc:exc, cans:cans, total:total};
+            }
+          }
+          return best;
+        }
+        var pk = pick(v1);
+        var lit = function(x){ return (x%10===0 ? String(x/10) : (x/10).toFixed(1).replace('.',','))+' л'; };
+        var num = function(x){ return (x%10===0 ? String(x/10) : (x/10).toFixed(1).replace('.',',')); };
+        var parts = [];
+        if(pk.b9) parts.push(pk.b9+' '+qty_word(pk.b9,'ведро','ведра','вёдер')+' 9 л');
+        if(pk.b27) parts.push(pk.b27+' '+qty_word(pk.b27,'банка','банки','банок')+' 2,7 л');
+        if(pk.b09) parts.push(pk.b09+' '+qty_word(pk.b09,'банка','банки','банок')+' 0,9 л');
+        var kg0 = Math.round(pk.total*1.2/10), kg1 = Math.round(pk.total*1.5/10);
+        var kgq = (kg0===kg1?kg0:kg0+'–'+kg1)+' кг';
+        var verdict, vq;
+        if(kg1<=90){ verdict='увезёте сами'; vq='легковушка в одну поездку'; }
+        else if(kg1<=240){ verdict='увезёте сами'; vq='2–3 поездки легковой'; }
+        else { verdict='нужна «Газель» или доставка'; vq='много банок — легче один рейс'; }
+        var items = [
+          {l:'Краска, оптимальный набор банок',
+           qty:parts.join(' + '),
+           q:'итого '+lit(pk.total)+' при потребности '+num(v0)+'–'+num(v1)+' л · остаток '+lit(pk.exc)+' — на подкраску и углы'},
+          {l:'Вес и доставка',
+           qty:verdict,
+           q:'вес '+kgq+' · '+vq}
+        ];
+        var total = parts.join(' + ')+' · '+kgq;
+        return { sections:[{h:'К покупке', items: items}], total: total, res:[0,0], delivery:null };
+      }
+    },
+    compare: {
+      calc: 'micro_materials', qtyMode: true,
+      tips: ['Сравнивайте в одной единице: кг с кг/м², л с л/м²', 'Расход берите с этикетки — на фактурной поверхности он выше', 'Учтите целые упаковки: 24,2 мешка — это 25', 'Сверьте вес и объём с этикетки — производители их «сжимают»'],
+      inputs: function(){ return [
+        {t:'range', k:'area', label:'Площадь покрытия', min:5, max:100, step:1, unit:' м²'},
+        {t:'seg', k:'unit', label:'Единица измерения', options:[
+          {v:'kg', l:'Килограммы (смеси)'},{v:'l', l:'Литры (краска, грунт)'}
+        ]},
+        {t:'num', k:'p1', label:'Товар 1: цена упаковки', unit:' ₽'},
+        {t:'num', k:'v1', label:'Товар 1: вес или объём упаковки', unit:''},
+        {t:'num', k:'r1', label:'Товар 1: расход на м² покрытия', unit:''},
+        {t:'num', k:'p2', label:'Товар 2: цена упаковки', unit:' ₽'},
+        {t:'num', k:'v2', label:'Товар 2: вес или объём упаковки', unit:''},
+        {t:'num', k:'r2', label:'Товар 2: расход на м² покрытия', unit:''}
+      ];},
+      compute: function(p){
+        var u = p.unit==='l'?'л':'кг';
+        function side(c, vol, r){
+          if(!(c>0) || !(vol>0) || !(r>0)) return null;
+          var packs = Math.ceil(p.area*r/vol - 1e-9);
+          return {per:c*r/vol, packs:packs, cost:packs*c, rest:packs*vol - p.area*r};
+        }
+        var a = side(p.p1, p.v1, p.r1), b = side(p.p2, p.v2, p.r2);
+        function f1(x){ return (Math.round(x*10)/10).toFixed(1).replace('.',','); }
+        if(!a || !b){
+          return { sections:[{h:'К покупке', items:[{l:'Данные', qty:'—', q:'заполните цену, вес/объём и расход обоих товаров'}]}], total:'Введите данные обоих товаров', res:[0,0], delivery:null };
+        }
+        var m1 = p.v1/p.r1, m2 = p.v2/p.r2;
+        var d = a.cost - b.cost;
+        var win, total;
+        if(Math.abs(a.per - b.per) < 0.05 && Math.abs(d) < 0.5){
+          total = 'Паритет: цена за м² одинакова';
+          win = 0;
+        } else {
+          win = d > 0 ? 2 : 1;
+          total = 'Товар '+win+' выгоднее на '+fmt(Math.round(Math.abs(d)))+' ₽';
+        }
+        var items = [
+          {l:'Товар 1',
+           qty:fmt(a.per)+' ₽/м² · '+f1(m1)+' м² с упаковки',
+           q:a.packs+' уп. на '+p.area+' м² → '+fmt(a.cost)+' ₽ · остаток '+f1(a.rest)+' '+u},
+          {l:'Товар 2',
+           qty:fmt(b.per)+' ₽/м² · '+f1(m2)+' м² с упаковки',
+           q:b.packs+' уп. на '+p.area+' м² → '+fmt(b.cost)+' ₽ · остаток '+f1(b.rest)+' '+u},
+          {l:'Итог сравнения',
+           qty:(win===0?'паритет':(win===2?'Товар 2':'Товар 1'))+(win===0?'':' · выгода '+fmt(Math.round(Math.abs(d)))+' ₽'),
+           q:'цена за м²: '+fmt(win===2?b.per:a.per)+' против '+fmt(win===2?a.per:b.per)+' · упаковок: '+a.packs+' против '+b.packs}
+        ];
+        return { sections:[{h:'Сравнение', items: items}], total: total, res:[0,0], delivery:null };
+      }
+    },
+    profil: {
+      calc: 'micro_materials', qtyMode: true,
+      tips: ['Саморезы кровельные с EPDM-прокладкой — не «дешёвые»', 'Торцевая и стартовая планки — по периметру обшивки', 'Раскрой на плёнке и маркером — не царапать полимерное покрытие', 'Перчатки с обрезиненной ладонью — края листа острые'],
+      inputs: function(){ return [
+        {t:'range', k:'area', label:'Площадь обшивки', min:5, max:200, step:1, unit:' м²'},
+        {t:'seg', k:'profil', label:'Материал (рабочая ширина)', options:[
+          {v:'s8', l:'Профлист С8 (1,15 м)'},{v:'s20', l:'Профлист С20 (1,10 м)'},{v:'s21', l:'Профлист С21 (1,00 м)'},{v:'sayding', l:'Металлосайдинг (0,20 м)'},{v:'vagonka', l:'Вагонка (0,088 м)'}
+        ]},
+        {t:'range', k:'length', label:'Длина листа', min:0.8, max:6, step:0.1, unit:' м'},
+        {t:'seg', k:'pack', label:'Фасовка саморезов', options:[
+          {v:250, l:'Коробка 250 шт'},{v:500, l:'Коробка 500 шт'}
+        ]}
+      ];},
+      compute: function(p){
+        var P = {
+          s8:{w:1.15, kg:[4.2,4.8], u:['лист','листа','листов'], name:'Профлист С8'},
+          s20:{w:1.10, kg:[4.6,5.2], u:['лист','листа','листов'], name:'Профлист С20'},
+          s21:{w:1.00, kg:[5.0,5.7], u:['лист','листа','листов'], name:'Профлист С21'},
+          sayding:{w:0.20, kg:[3.5,4.5], u:['панель','панели','панелей'], name:'Металлосайдинг'},
+          vagonka:{w:0.088, kg:[3.8,4.6], u:['доска','доски','досок'], name:'Вагонка'}
+        }[p.profil];
+        var w = P.w, L = p.length;
+        var n0 = Math.ceil(p.area*1.05/(w*L) - 1e-9), n1 = Math.ceil(p.area*1.10/(w*L) - 1e-9);
+        var s0 = Math.ceil(p.area*6*1.1/p.pack - 1e-9), s1 = Math.ceil(p.area*8*1.1/p.pack - 1e-9);
+        var kg0 = Math.round(n0*w*L*P.kg[0] + s0*p.pack*0.005);
+        var kg1 = Math.round(n1*w*L*P.kg[1] + s1*p.pack*0.005);
+        var lq = (L%1===0 ? L : L.toFixed(1).replace('.',','))+' м';
+        var nq = (n0===n1 ? (n0===1?'1 '+P.u[0] : n0+' '+qty_word(n1,P.u[0],P.u[1],P.u[2])) : n0+'–'+n1+' '+qty_word(n1,P.u[0],P.u[1],P.u[2]));
+        var sq = (s0===s1 ? (s0===1?'1 пачка по '+p.pack+' шт':s0+' '+pw(s1)+' по '+p.pack+' шт') : s0+'–'+s1+' '+pw(s1)+' по '+p.pack+' шт');
+        var kgq = (kg0===kg1?kg0:kg0+'–'+kg1)+' кг';
+        var verdict, vq;
+        if(kg1<=90){ verdict='увезёте сами'; vq='легковушка в одну поездку'; }
+        else if(kg1<=240){ verdict='увезёте сами'; vq='2–3 поездки легковой или «Газель» на 1 рейс'; }
+        else { verdict='нужна «Газель» или доставка металлобазы'; vq='листы тяжёлые — легковушка не увезёт'; }
+        var items = [
+          {l:P.name,
+           qty:nq+' по '+lq,
+           q:'рабочая ширина '+String(w).replace('.',',')+' м · запас 5–10% на подрезку · полную ширину не считайте'},
+          {l:'Саморезы, пачки',
+           qty:sq,
+           q:'нужно '+Math.round(p.area*6*1.1)+'–'+Math.round(p.area*8*1.1)+' шт (6–8 на м², запас 10% включён)'},
+          {l:'Вес и доставка',
+           qty:verdict,
+           q:'вес '+kgq+' · '+vq}
+        ];
+        var total = nq+' · '+kgq;
+        return { sections:[{h:'К покупке', items: items}], total: total, res:[0,0], delivery:null };
+      }
+    },
+    pilomat: {
+      calc: 'micro_materials', qtyMode: true,
+      tips: ['Проверьте счёт: число досок × объём одной = сколько кубов вы платите', 'Сорт и обзол уточняйте до оплаты — по торцам пачки', 'Длину планируйте с отпилом: фактическая 5,9–6,1 м', 'Доставку от 2 м³ многие лесобазы делают бесплатной'],
+      inputs: function(){ return [
+        {t:'range', k:'qty', label:'Количество, штук', min:1, max:200, step:1, unit:' шт'},
+        {t:'seg', k:'board', label:'Сечение', options:[
+          {v:'25x100', l:'Доска 25×100'},{v:'25x150', l:'Доска 25×150'},{v:'40x150', l:'Доска 40×150'},{v:'50x150', l:'Доска 50×150'},{v:'50x200', l:'Доска 50×200'},{v:'100x100', l:'Брус 100×100'}
+        ]},
+        {t:'range', k:'length', label:'Длина доски', min:2, max:6.5, step:0.5, unit:' м'},
+        {t:'num', k:'price', label:'Цена за куб на лесобазе', unit:' ₽/м³'},
+        {t:'seg', k:'wet', label:'Влажность', options:[
+          {v:'dry', l:'Сухая (500–550 кг/м³)'},{v:'est', l:'Естественной влажности (650–750)'}
+        ]}
+      ];},
+      compute: function(p){
+        var mm = String(p.board).split('x');
+        var w = parseInt(mm[0],10)/1000, h = parseInt(mm[1],10)/1000;
+        var vol = w*h*p.length, V = p.qty*vol, pcs = 1/vol;
+        var f1 = function(x){ return (Math.round(x*10)/10).toFixed(1).replace('.',','); };
+        var fV = function(x){ return (x<0.1? x.toFixed(3):x.toFixed(2)).replace('.',','); };
+        var d = p.wet==='dry' ? [500,550] : [650,750];
+        var kg0 = Math.round(V*d[0]), kg1 = Math.round(V*d[1]);
+        var kgq = (kg0===kg1?kg0:kg0+'–'+kg1)+' кг';
+        var bl = String(p.board).replace('x','×');
+        var lq = (p.length%1===0? p.length : p.length.toFixed(1).replace('.',','))+' м';
+        var sw = qty_word(p.qty,'штука','штуки','штук');
+        var pricePer = p.price>0 ? fmt(Math.round(vol*p.price))+' ₽' : '—';
+        var sum = p.price>0 ? fmt(Math.round(V*p.price))+' ₽' : '—';
+        var verdict, vq;
+        if(kg1<=90){ verdict='увезёте сами'; vq='легковушка в одну поездку'; }
+        else if(kg1<=240){ verdict='увезёте сами'; vq='2–3 поездки легковой или «Газель» на 1 рейс'; }
+        else { verdict='нужна «Газель» или доставка лесобазы'; vq='лёгкие рейсы не увезут — заказывайте доставку'; }
+        var items = [
+          {l:'Штук в 1 м³',
+           qty: f1(pcs)+' шт',
+           q:'доска '+bl+'×'+lq+' — '+fV(vol)+' м³'},
+          {l:'Ваш заказ',
+           qty: fV(V)+' м³ · '+pricePer+' за доску',
+           q: p.qty+' '+sw+' → '+sum+' · проверьте счёт: куб × объём доски'},
+          {l:'Вес и доставка',
+           qty: verdict,
+           q: 'вес '+kgq+' · плотность '+d[0]+'–'+d[1]+' кг/м³ · '+vq}
+        ];
+        var total = p.qty+' '+sw+(p.price>0? ' · '+sum : ' · введите цену за куб');
+        return { sections:[{h:'К покупке', items: items}], total: total, res:[0,0], delivery:null };
+      }
+    },
+    plintus: {
+      calc: 'micro_materials', qtyMode: true,
+      tips: ['Монтажный клей или саморезы в пазы — по типу стены', 'Герметик в цвет плинтуса — для щелей на стыках', 'Ножовка с мелким зубом и стусло — ровные резы в углах', 'Промеряйте каждую стену отдельно — периметр «в среднем» подводит'],
+      inputs: function(){ return [
+        {t:'range', k:'perim', label:'Периметр помещения', min:8, max:60, step:1, unit:' м'},
+        {t:'range', k:'doors', label:'Дверных проёмов (вычет 0,9 м)', min:0, max:4, step:1, unit:' шт'},
+        {t:'seg', k:'kl', label:'Длина хлыста', options:[
+          {v:2.2, l:'Хлыст 2,2 м'},{v:2.4, l:'Хлыст 2,4 м'},{v:2.5, l:'Хлыст 2,5 м'}
+        ]},
+        {t:'range', k:'in_ang', label:'Внутренних углов', min:0, max:8, step:1, unit:' шт'},
+        {t:'range', k:'out_ang', label:'Наружных углов', min:0, max:4, step:1, unit:' шт'}
+      ];},
+      compute: function(p){
+        var Pw = Math.max(p.perim - p.doors*0.9, 0), L = p.kl;
+        if(Pw <= 0){
+          return { sections:[{h:'К покупке', items:[{l:'Данные', qty:'—', q:'периметр минус проёмы — укажите размеры'}]}], total:'Укажите периметр и проёмы', res:[0,0], delivery:null };
+        }
+        var k = Math.max(1, p.in_ang);
+        var n = Math.ceil(Pw*1.10/L - 1e-9);
+        var conn = Math.max(0, k*(Math.ceil(Pw/k/L - 1e-9) - 1));
+        var fin = p.in_ang + p.out_ang + conn + p.doors*2;
+        var nq = (n===1?'1 хлыст':n+' '+qty_word(n,'хлыст','хлыста','хлыстов'))+' по '+(L.toFixed(1).replace('.',','))+' м';
+        var dw = (p.doors===1?'1 дверь':p.doors+' дверей');
+        var items = [
+          {l:'Плинтус, хлысты',
+           qty:nq,
+           q:'периметр '+(Math.round(Pw*10)/10).toFixed(1).replace('.',',')+' м после вычета '+dw+'×0,9 м · запас 10% на подрезку'},
+          {l:'Уголки внутренние',
+           qty:p.in_ang+' шт',
+           q:'на каждый внутренний угол; берите в цвет плинтуса'},
+          {l:'Уголки наружные',
+           qty:p.out_ang+' шт',
+           q:'на выступающие углы — эркеры, колонны, ниши'},
+          {l:'Соединители',
+           qty:conn+' шт',
+           q:'стыки хлыстов по прямым участкам; при неровных стенах возьмите на 1–2 больше'},
+          {l:'Заглушки левые',
+           qty:p.doors+' шт',
+           q:'торец плинтуса у двери слева; по дверям — '+dw},
+          {l:'Заглушки правые',
+           qty:p.doors+' шт',
+           q:'торец справа; не уверены в стороне — берите по одной каждой'}
+        ];
+        var total = nq+' · фурнитура '+fin+' шт';
+        return { sections:[{h:'К покупке', items: items}], total: total, res:[0,0], delivery:null };
+      }
     }
   };
+
+  function qty_word(n, one, few, many){ var m=n%10,h=n%100; return (m===1&&h!==11)?one:(m>=2&&m<=4&&(h<12||h>14))?few:many; }
 
   function sums(items){
     return [items.reduce(function(s,i){return s+i.v[0];},0), items.reduce(function(s,i){return s+i.v[1];},0)];
   }
 
-  var CALC_NAMES = { repair:'Ремонт в новостройке', ceiling:'Натяжные потолки', fence:'Забор и ворота', door:'Межкомнатные двери', oboi:'Обои: рулоны', laminat:'Ламинат: пачки' };
+  var CALC_NAMES = { repair:'Ремонт в новостройке', ceiling:'Натяжные потолки', fence:'Забор и ворота', door:'Межкомнатные двери', oboi:'Обои: рулоны', laminat:'Ламинат: пачки', smesi:'Сухие смеси: мешки', plitka:'Плитка: пачки', kraska:'Краска: набор банок', compare:'Сравнение: ₽/м²', profil:'Профлист: листы', pilomat:'Пиломатериал: штуки ↔ кубы', plintus:'Плинтусы: хлысты и фурнитура' };
   var TIER_LABEL = { economy:'Эконом', optimal:'Оптимальный', reserve:'С запасом' };
 
   function paramsLine(def, pr){
-    return def.inputs().filter(function(i){return i.t==='range'||i.t==='seg'||i.t==='toggle';}).map(function(i){
+    return def.inputs().filter(function(i){return i.t==='range'||i.t==='seg'||i.t==='toggle'||i.t==='num';}).map(function(i){
       var v = pr[i.k];
       if(i.t==='toggle') return i.label+': '+(v?'да':'нет');
       if(i.t==='seg'){
@@ -370,6 +727,7 @@
       if(v === undefined){
         if(inp.t==='toggle') v = false;
         else if(inp.t==='range') v = inp.min + (inp.max-inp.min)/2;
+        else if(inp.t==='num') v = (inp.min||0);
         else v = inp.options[1].v;
       }
       state[inp.k] = v;
@@ -385,6 +743,9 @@
           '<button type="button" class="stepbtn" data-st="'+inp.k+'" data-dir="1" aria-label="Больше">+</button></div>';
         if(inp.fold && !state.perimManual) ctl += '</div>';
         html += ctl + '</div>';
+      } else if(inp.t==='num'){
+        html += '<div class="ctl"><label><span>'+inp.label+'</span></label>'+
+          '<input type="text" inputmode="decimal" id="in_'+inp.k+'" class="ninput" value="'+v+'"></div>';
       } else if(inp.t==='seg'){
         var btns = inp.options.map(function(o){
           return '<button type="button" data-k="'+inp.k+'" data-v="'+o.v+'" class="'+(String(v)===String(o.v)?'on':'')+'">'+o.l+'</button>';
@@ -412,6 +773,7 @@
         var el2 = $('#in_'+inp.k, el);
         if(!el2) return;
         if(inp.t==='range'){ state[inp.k] = parseFloat(el2.value); }
+        else if(inp.t==='num'){ var xn = parseFloat(String(el2.value).replace(',','.')); state[inp.k] = isNaN(xn)?0:xn; }
       });
     }
 
