@@ -195,6 +195,63 @@
         if(extra.length) sections.push({h:'Калитка и ворота', items: extra});
         return { sections: sections, res: res, delivery: del };
       }
+    },
+
+    door: {
+      calc: 'door_interior',
+      inputs: function(){ return [
+        {t:'range', k:'qty', label:'Количество дверей', min:1, max:12, step:1, unit:' шт'},
+        {t:'seg', k:'tier', label:'Класс двери', options:[
+          {v:'economy', l:'Эконом: ПВХ/эколайт'},{v:'optimal', l:'Оптимальный: экошпон/шпон'},{v:'reserve', l:'С запасом: эмаль/массив'}
+        ]},
+        {t:'toggle', k:'dobor', label:'Доборы (стена толще коробки)'},
+        {t:'seg', k:'lock', label:'Запирание', options:[
+          {v:'none', l:'Только ручка-защёлка'},{v:'magnit', l:'Магнитная защёлка'},{v:'zamok', l:'Замок в полотно'}
+        ]},
+        {t:'toggle', k:'demontaz', label:'Демонтаж старой двери'},
+        {t:'seg', k:'proem', label:'Проём', options:[
+          {v:'ready', l:'Готовый'},{v:'prep', l:'Нужна подготовка'}
+        ]}
+      ];},
+      compute: function(p){
+        var c = this.calc, t = p.tier, n = p.qty;
+        var dk = pick(c,'door_komplekt_sht')[t];
+        var rk = pick(c,'ruchka_sht')[t];
+        var us = pick(c,'ustanovka_sht')[t];
+        var furn = [
+          {l:'Двери: комплект (полотно+коробка+наличники)', q:n+' шт × '+fmt(dk[0])+'–'+fmt(dk[1])+' ₽', v:[n*dk[0], n*dk[1]]},
+          {l:'Ручки-защёлки', q:n+' шт × '+fmt(rk[0])+'–'+fmt(rk[1])+' ₽', v:[n*rk[0], n*rk[1]]}
+        ];
+        if(p.lock && p.lock!=='none'){
+          var zk = pick(c,'zamok_vrezka_sht')[t];
+          furn.push({l:(p.lock==='magnit'?'Магнитные защёлки':'Замки в полотно')+' с врезкой',
+            q:n+' шт × '+fmt(zk[0])+'–'+fmt(zk[1])+' ₽', v:[n*zk[0], n*zk[1]]});
+        }
+        var works = [
+          {l:'Установка дверей под ключ', q:n+' шт × '+fmt(us[0])+'–'+fmt(us[1])+' ₽', v:[n*us[0], n*us[1]]}
+        ];
+        if(p.dobor){
+          var dm = pick(c,'dobor_mat_kompl')[t], du = pick(c,'dobor_ust_kompl')[t];
+          works.push(
+            {l:'Доборы: материал', q:n+' компл. × '+fmt(dm[0])+'–'+fmt(dm[1])+' ₽', v:[n*dm[0], n*dm[1]]},
+            {l:'Доборы: установка', q:n+' компл. × '+fmt(du[0])+'–'+fmt(du[1])+' ₽', v:[n*du[0], n*du[1]]}
+          );
+        }
+        if(p.demontaz){
+          var dmz = pick(c,'demontaz_sht')[t];
+          works.push({l:'Демонтаж старых дверей', q:n+' шт × '+fmt(dmz[0])+'–'+fmt(dmz[1])+' ₽', v:[n*dmz[0], n*dmz[1]]});
+        }
+        if(p.proem==='prep'){
+          var pr = pick(c,'proem_raboty_rub')[t];
+          works.push({l:'Подготовка проёмов', q:n+' шт × '+fmt(pr[0])+'–'+fmt(pr[1])+' ₽', v:[n*pr[0], n*pr[1]]});
+        }
+        var sum = sums(furn.concat(works));
+        var res = [sum[0]*.1, sum[1]*.1];
+        return { sections: [
+          {h:'Двери и фурнитура', items: furn},
+          {h:'Монтаж и допы', items: works}
+        ], res: res, delivery: null };
+      }
     }
   };
 
@@ -202,7 +259,7 @@
     return [items.reduce(function(s,i){return s+i.v[0];},0), items.reduce(function(s,i){return s+i.v[1];},0)];
   }
 
-  var CALC_NAMES = { repair:'Ремонт в новостройке', ceiling:'Натяжные потолки', fence:'Забор и ворота' };
+  var CALC_NAMES = { repair:'Ремонт в новостройке', ceiling:'Натяжные потолки', fence:'Забор и ворота', door:'Межкомнатные двери' };
   var TIER_LABEL = { economy:'Эконом', optimal:'Оптимальный', reserve:'С запасом' };
 
   function paramsLine(def, pr){
