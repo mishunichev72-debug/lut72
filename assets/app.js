@@ -689,6 +689,140 @@
         var total = nq+' · фурнитура '+fin+' шт';
         return { sections:[{h:'К покупке', items: items}], total: total, res:[0,0], delivery:null };
       }
+    },
+    pvh: {
+      calc: 'micro_materials', qtyMode: true,
+      tips: ['Санитарный силикон (белый/прозрачный, 1 туба) — стыки в ванной', 'Пистолет для герметика/клея — если нет дома', 'Строительный нож с запасными лезвиями (или ножовка по металлу)', 'Уровень и угольник — зарезка галтели под 45°'],
+      inputs: function(){ return [
+        {t:'seg', k:'scope', label:'Что обшиваем', options:[
+          {v:'steny', l:'Только стены'},{v:'oba', l:'Стены + потолок'},{v:'potolok', l:'Только потолок'}
+        ]},
+        {t:'range', k:'len', label:'Длина помещения', min:0.8, max:8, step:0.1, unit:' м'},
+        {t:'range', k:'wid', label:'Ширина помещения', min:0.8, max:8, step:0.1, unit:' м'},
+        {t:'range', k:'hgt', label:'Высота потолка', min:2.2, max:3.2, step:0.05, unit:' м'},
+        {t:'range', k:'drs', label:'Дверей (ширина 0,7 м)', min:0, max:4, step:1, unit:' шт'},
+        {t:'range', k:'wnd', label:'Окон', min:0, max:4, step:1, unit:' шт'},
+        {t:'range', k:'ina', label:'Внутренних углов', min:0, max:12, step:1, unit:' шт'},
+        {t:'range', k:'out', label:'Наружных углов (короб стояка)', min:0, max:6, step:1, unit:' шт'},
+        {t:'seg', k:'pw', label:'Ширина панели', options:[
+          {v:25, l:'25 см (самая ходовая)'},{v:37.5, l:'37,5 см'},{v:50, l:'50 см'},{v:10, l:'10 см (вагонка)'}
+        ]},
+        {t:'seg', k:'pl', label:'Длина панели', options:[{v:2.7, l:'2,7 м'},{v:3, l:'3,0 м'}]},
+        {t:'seg', k:'mnt', label:'Способ монтажа', options:[
+          {v:'glue', l:'На клей (жидкие гвозди)'},{v:'latte', l:'На обрешётку (брусок/профиль)'},{v:'clips', l:'На ПВХ-рейку с клипсами'}
+        ]},
+        {t:'toggle', k:'plinth', label:'Под панелями будет напольный плинтус'}
+      ];},
+      compute: function(p){
+        var Wp = p.pw/100, Pl = p.pl;
+        var Pper = 2*(p.len + p.wid), H = p.hgt;
+        var Lst = Math.max(Pper - p.drs*0.7, 0);
+        var walls = (p.scope !== 'potolok');
+        var ceilr = (p.scope !== 'steny');
+        var lenLong = Math.max(p.len, p.wid), lenShort = Math.min(p.len, p.wid);
+        var items = [], warn = null;
+        var pan = [], prof = [], supp = [];
+        if (walls && H > Pl + 1e-9){
+          warn = {l:'⚠ Панель '+Pl+' м короче высоты стен '+H+' м',
+            qty:'нужна панель 3,0 м',
+            q:'иначе каждую полосу придётся стыковать через H-профиль — стыков больше, а вида меньше'};
+        }
+        var nSt = 0, nBase = 0;
+        if (walls){
+          nBase = Math.ceil(Lst/Wp - 1e-9);
+          if (p.drs > 0 && H > 2.3) nBase += p.drs;
+          nSt = Math.max(Math.ceil(nBase*1.1 - 1e-9), nBase + 1);
+          pan.push({l:'Панели на стены',
+            qty:nSt+' шт по '+String(Pl).replace('.',',')+' м',
+            q:'полос '+nBase+' · ширина полосы '+String(Wp).replace('.',',')+' м · вычет дверей '+p.drs+'×0,7 м · запас 10% на подрезку'+(p.drs>0&&H>2.3?', +1 на наддверный участок':'')});
+        }
+        var nCe = 0, strips = 0, perPanel = 0;
+        if (ceilr){
+          strips = Math.ceil(lenShort/Wp - 1e-9);
+          if (lenLong <= Pl){
+            perPanel = Math.max(Math.floor(Pl/lenLong - 1e-9), 1);
+            nCe = Math.ceil(strips/perPanel - 1e-9);
+          } else {
+            nCe = strips * Math.ceil(lenLong/Pl - 1e-9);
+          }
+          pan.push({l:'Панели на потолок',
+            qty:nCe+' шт по '+String(Pl).replace('.',',')+' м',
+            q:'полос '+strips+' × '+(perPanel>=1?String(perPanel)+' полосы с панели — кроем вдоль стены '+String(lenLong).replace('.',',')+' м':'стыковка по длине — ')+String(lenShort).replace('.',',')+' м поперёк'});
+        }
+        // Профили, хлысты по 3,0 м
+        var galt = Math.ceil(Pper*1.1/3.0 - 1e-9);
+        var start = 0, fprof = 0, hprof = 0;
+        if (walls){
+          start = p.plinth ? Math.ceil(p.drs*5.0/3.0 - 1e-9) : Math.ceil((Lst + p.drs*5.0)/3.0 - 1e-9);
+          fprof = 2*p.drs + 2*p.wnd;
+          if (H > Pl) hprof += nBase;
+        }
+        if (ceilr && lenLong > Pl) hprof += strips * (Math.ceil(lenLong/Pl - 1e-9) - 1);
+        prof.push({l:'Внутренний угол', qty:p.ina+' шт', q:'1 хлыст на угол при высоте до 3 м'});
+        prof.push({l:'Наружный угол', qty:p.out+' шт', q:'короб стояка, выступы, откосы'});
+        prof.push({l:'Потолочный плинтус (галтель)',
+          qty:galt+' шт по 3,0 м',
+          q:'периметр '+String(Pper).replace('.',',')+' м × 1,1 — запас на зарезку углов под 45°'});
+        if (start) prof.push({l:'Стартовый (П-профиль)',
+          qty:start+' шт по 3,0 м',
+          q:(p.plinth?'только вокруг проёмов: '+p.drs+'×5 м':'низ стен '+String(Lst).replace('.',',')+' м + двери '+p.drs+'×5 м')+' · с напольным плинтусом старт не нужен'});
+        if (fprof) prof.push({l:'F-профиль (финишный)',
+          qty:fprof+' шт по 3,0 м',
+          q:'2 хлыста на дверь и 2 на окно: стойки по 2 м + верх'});
+        if (hprof) prof.push({l:'Соединительный (H-профиль)',
+          qty:hprof+' шт по 3,0 м',
+          q:warn?'высота больше длины панели — стыковка каждой полосы':'стыки панелей по длине — берите в цвет панели'});
+        prof.push({l:'Проверьте на полке', qty:'толщина профиля',
+          q:'должна совпадать с панелью — обычно 8 или 10 мм; несовпадение = щели на стыках'});
+        // Сопутствующие по способу монтажа
+        var Sst = walls ? Lst*H : 0, Spot = ceilr ? p.len*p.wid : 0, S = Sst + Spot;
+        if (p.mnt === 'glue'){
+          var tubs = Math.max(1, Math.ceil(S/3.5 - 1e-9));
+          var prim = Math.max(1, Math.ceil(S/30 - 1e-9));
+          supp.push({l:'Жидкие гвозди (300 мл)',
+            qty:tubs+' '+qty_word(tubs,'туба','тубы','туб'),
+            q:'1 туба на 3,5 м² · берите клей без растворителей (для ПВХ), иначе пластик поведёт'});
+          supp.push({l:'Грунтовка глубокого проникновения',
+            qty:prim+' '+qty_word(prim,'канистра','канистры','канистр')+' по 5 л',
+            q:'до 30 м² с канистры — перед монтажом на клей'});
+        } else {
+          var rowsW = walls ? Math.floor(H/0.5) + 1 : 0;
+          var rowsC = ceilr ? Math.floor(lenShort/0.5) + 1 : 0;
+          var mtr = (walls ? Pper*rowsW : 0) + (ceilr ? lenLong*rowsC : 0);
+          mtr = mtr*1.1;
+          var kh = Math.ceil(mtr/3.0 - 1e-9);
+          var dyl = Math.round(mtr*2);
+          var isClips = p.mnt === 'clips';
+          var kr = Math.round((nSt*rowsW + nCe*rowsC)*(isClips?0:6));
+          var clips = isClips ? Math.ceil((nSt*rowsW + nCe*rowsC)*1.15 - 1e-9) : 0;
+          supp.push({l:(isClips?'ПВХ-рейка, хлысты 3,0 м':'Обрешётка, хлысты 3,0 м'),
+            qty:kh+' шт',
+            q:'ряды через 0,5 м: стен '+(walls?rowsW:0)+', потолок '+(ceilr?rowsC:0)+' · метраж '+Math.round(mtr)+' м с запасом 10%'});
+          supp.push({l:'Дюбель-гвозди 6×40/6×60',
+            qty:dyl+' шт',
+            q:'шаг крепления рейки к стене 50 см — 2 шт на метр'});
+          if (isClips){
+            supp.push({l:'Монтажные клипсы (кляймеры)',
+              qty:clips+' шт · '+Math.ceil(clips/100 - 1e-9)+' '+pw(Math.ceil(clips/100))+' по 100',
+              q:'панели × ряды с запасом 15% — пачками по 50 и 100 шт'});
+          } else {
+            supp.push({l:'Саморезы «клопы» (или скобы 8–10 мм)',
+              qty:kr+' шт · '+Math.ceil(kr/500 - 1e-9)+' '+pw(Math.ceil(kr/500))+' по 500',
+              q:'~6 шт на панель на каждый ряд — пачки 250–500 шт на весь санузел'});
+          }
+        }
+        supp.push({l:'Логистика', qty:'не влезет в седан',
+          q:'длина панелей '+String(Pl).replace('.',',')+' м и профилей 3,0 м — нужен универсал, багажник на крышу или доставка магазина'});
+        var tPan = nSt + nCe;
+        var tProf = p.ina + p.out + galt + start + fprof + hprof;
+        var total = 'Панелей: '+tPan+' · профилей: '+tProf+' шт';
+        var secPan = []; if (warn) secPan.push(warn); secPan = secPan.concat(pan);
+        return { sections:[
+          {h:'Панели', items: secPan},
+          {h:'Профили — хлысты 3,0 м', items: prof},
+          {h:'Сопутствующие материалы', items: supp}
+        ], total: total, res:[0,0], delivery:null };
+      }
     }
   };
 
@@ -698,7 +832,7 @@
     return [items.reduce(function(s,i){return s+i.v[0];},0), items.reduce(function(s,i){return s+i.v[1];},0)];
   }
 
-  var CALC_NAMES = { repair:'Ремонт в новостройке', ceiling:'Натяжные потолки', fence:'Забор и ворота', door:'Межкомнатные двери', oboi:'Обои: рулоны', laminat:'Ламинат: пачки', smesi:'Сухие смеси: мешки', plitka:'Плитка: пачки', kraska:'Краска: набор банок', compare:'Сравнение: ₽/м²', profil:'Профлист: листы', pilomat:'Пиломатериал: штуки ↔ кубы', plintus:'Плинтусы: хлысты и фурнитура' };
+  var CALC_NAMES = { repair:'Ремонт в новостройке', ceiling:'Натяжные потолки', fence:'Забор и ворота', door:'Межкомнатные двери', oboi:'Обои: рулоны', laminat:'Ламинат: пачки', smesi:'Сухие смеси: мешки', plitka:'Плитка: пачки', kraska:'Краска: набор банок', compare:'Сравнение: ₽/м²', profil:'Профлист: листы', pilomat:'Пиломатериал: штуки ↔ кубы', plintus:'Плинтусы: хлысты и фурнитура', pvh:'ПВХ-панели и профили' };
   var TIER_LABEL = { economy:'Эконом', optimal:'Оптимальный', reserve:'С запасом' };
 
   function paramsLine(def, pr){
