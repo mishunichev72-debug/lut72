@@ -6,6 +6,8 @@
   function pick(calc, key){ return P.calculators[calc].items[key]; }
   function money(v){ return v[0]===v[1] ? fmt(v[0])+' ₽' : fmt(v[0])+' – '+fmt(v[1])+' ₽'; }
   function rstep(v){ return v>=100000 ? Math.round(v/1000)*1000 : Math.round(v/500)*500; }
+  function pw(n){ var m=n%10,h=n%100; return (m===1&&h!==11)?'пачка':(m>=2&&m<=4&&(h<12||h>14))?'пачки':'пачек'; }
+  function rw(n){ var m=n%10,h=n%100; return (m===1&&h!==11)?'рулон':(m>=2&&m<=4&&(h<12||h>14))?'рулона':'рулонов'; }
 
   var DEFS = {
 
@@ -292,6 +294,46 @@
         var total = (r0===r1?(r0===1?'1 рулон':r0+' рулона'):r0+'–'+r1)+' рулонов · '+(k0===k1?k0:k0+'–'+k1)+' пачк. клея';
         return { sections:[{h:'К покупке', items: items}], total: total, res:[0,0], delivery:null };
       }
+    },
+    laminat: {
+      calc: 'micro_materials', qtyMode: true,
+      tips: ['Клинья для зазора 8–10 мм по периметру — без них пол упрётся в стену', 'Подбивочный брусок и молоток — подбивать замки без сколов', 'Плинтус и порожки считайте по периметру, а не по площади', 'Скотч для стыков подложки — чтобы не расходились'],
+      inputs: function(){ return [
+        {t:'range', k:'area', label:'Площадь комнаты', min:5, max:60, step:0.5, unit:' м²'},
+        {t:'seg', k:'pack', label:'Площадь пачки (с этикетки)', options:[
+          {v:1.48, l:'1,48 м²'},{v:1.89, l:'1,89 м²'},{v:2.13, l:'2,13 м²'}
+        ]},
+        {t:'seg', k:'lay', label:'Способ укладки', options:[
+          {v:'direct', l:'Прямая (+5–7%)'},{v:'diag', l:'По диагонали (+10–15%)'},{v:'herring', l:'Ёлочка (+15–20%)'}
+        ]},
+        {t:'seg', k:'kind', label:'Материал', options:[
+          {v:'lam', l:'Ламинат 8 мм'},{v:'qvk', l:'Кварцвинил'}
+        ]},
+        {t:'seg', k:'pod', label:'Фасовка рулона подложки', options:[
+          {v:10, l:'10 м²'},{v:15, l:'15 м²'},{v:33, l:'33 м²'}
+        ]}
+      ];},
+      compute: function(p){
+        var lay = p.lay==='diag'?[1.10,1.15]:(p.lay==='herring'?[1.15,1.20]:[1.05,1.07]);
+        var p0 = Math.ceil(p.area*lay[0]/p.pack - 1e-9), p1 = Math.ceil(p.area*lay[1]/p.pack - 1e-9);
+        var pod = Math.ceil(p.area*1.05/p.pod - 1e-9);
+        var kgm = p.kind==='lam'?[7.2,7.8]:[9.5,10.5];
+        var kg0 = Math.round(p0*p.pack*kgm[0]), kg1 = Math.round(p1*p.pack*kgm[1]);
+        var pq = (p0===p1?(p0===1?'1 пачка':p0+' '+pw(p0)):p0+'–'+p1+' '+pw(p1));
+        var items = [
+          {l:(p.kind==='lam'?'Ламинат, пачки':'Кварцвинил, пачки'),
+           qty:pq,
+           q:'пачка '+String(p.pack).replace('.',',')+' м² · запас '+Math.round((lay[0]-1)*100)+'–'+Math.round((lay[1]-1)*100)+'%'},
+          {l:'Подложка под покрытие',
+           qty:(pod===1?'1 рулон по '+p.pod+' м²':pod+' '+rw(pod)+' по '+p.pod+' м²'),
+           q:'с запасом 5% на стыки и подрезку'},
+          {l:'Общий вес груза',
+           qty:(kg0===kg1?kg0:kg0+'–'+kg1)+' кг',
+           q:'легковушка просядет: «Газель» или доставка магазина'}
+        ];
+        var total = pq+' · '+(kg0===kg1?kg0:kg0+'–'+kg1)+' кг';
+        return { sections:[{h:'К покупке', items: items}], total: total, res:[0,0], delivery:null };
+      }
     }
   };
 
@@ -299,7 +341,7 @@
     return [items.reduce(function(s,i){return s+i.v[0];},0), items.reduce(function(s,i){return s+i.v[1];},0)];
   }
 
-  var CALC_NAMES = { repair:'Ремонт в новостройке', ceiling:'Натяжные потолки', fence:'Забор и ворота', door:'Межкомнатные двери', oboi:'Обои: рулоны' };
+  var CALC_NAMES = { repair:'Ремонт в новостройке', ceiling:'Натяжные потолки', fence:'Забор и ворота', door:'Межкомнатные двери', oboi:'Обои: рулоны', laminat:'Ламинат: пачки' };
   var TIER_LABEL = { economy:'Эконом', optimal:'Оптимальный', reserve:'С запасом' };
 
   function paramsLine(def, pr){
