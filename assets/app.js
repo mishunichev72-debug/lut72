@@ -190,10 +190,10 @@
         var del = p.delivery ? [Math.max(dv.min_charge, dv.economy[0]*p.delivery), Math.max(dv.min_charge, dv.economy[1]*p.delivery)] : [0,0];
         var sum = sums(items);
         var res = [sum[0]*.1, sum[1]*.1];
-        return { sections: [
-          {h:'Забор и столбы', items: items.slice(0,2)},
-          {h:'Калитка и ворота', items: items.slice(2)}
-        ], res: res, delivery: del };
+        var extra = items.slice(2);
+        var sections = [{h:'Забор и столбы', items: items.slice(0,2)}];
+        if(extra.length) sections.push({h:'Калитка и ворота', items: extra});
+        return { sections: sections, res: res, delivery: del };
       }
     }
   };
