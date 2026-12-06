@@ -11,6 +11,7 @@
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{
   font-family:var(--font);color:var(--ink);background:var(--bg);line-height:1.6;font-size:16px;
+  overflow-wrap:break-word;
   background-image:
     radial-gradient(900px 420px at 85% -10%, rgba(43,211,146,.09), transparent 60%),
     radial-gradient(700px 380px at -10% 12%, rgba(43,211,146,.05), transparent 55%);
@@ -130,7 +131,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .rows table{width:100%;border-collapse:collapse;font-size:15.5px}
 .rows td{padding:13px 0;border-bottom:1px dashed var(--line)}
 .rows td:first-child{color:var(--muted)}
-.rows td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+.rows td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700;overflow-wrap:break-word}
 .rows td small{display:block;font-weight:500;color:var(--muted-2);font-size:12px;margin-top:3px;white-space:normal}
 .rows tr.sec td{padding:16px 0 6px;border-bottom:0;font-size:12px;font-weight:800;
   text-transform:uppercase;letter-spacing:.07em;color:var(--acc)}
@@ -202,7 +203,9 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .counter img{display:block}
 
 @media (max-width:360px){
-  .seg button{font-size:11.5px;padding:9px 3px}
+  .seg button{font-size:11.5px;padding:9px 4px}
+  .allbtn{padding:7px 10px;font-size:11.5px}
+  .brand{gap:8px}
 }
 @media (max-width:768px){
   header.site{background:rgba(12,17,14,.94);backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -271,6 +274,32 @@ footer.site p{margin:5px 0}
   html{scroll-behavior:auto}
 }
 
+/* ---------- Мобильная вёрстка: всё влезает в экран ---------- */
+@media (max-width:520px){
+  .wrap{padding:0 16px}
+  .calc{padding:6px 16px 14px}
+  .hero{padding:24px 0 4px}
+  .hero h1{font-size:clamp(24px,7.6vw,30px)}
+  .hero p{font-size:15px}
+  .card{padding:16px}
+  .seg button{white-space:normal;padding:10px 6px;line-height:1.25}
+  .rows td{padding:11px 0}
+  .rows td:last-child{white-space:normal;text-align:right}
+  .rows tr.sum td:last-child{font-size:19px}
+  .total{font-size:16.5px}
+  .sticky .wrap{flex-direction:column;align-items:stretch;gap:8px;padding-top:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+  .sticky .btn{width:100%;text-align:center;padding:11px 12px}
+  .ptable table{font-size:12px}
+  .ptable th,.ptable td{padding:7px 9px}
+  .ptable th:first-child,.ptable td:first-child{min-width:150px}
+  footer.site{margin:26px 0 160px;padding:20px 16px}
+}
+@media (max-width:380px){
+  .brand{font-size:15px;gap:7px}
+  .brand::before{width:24px;height:24px}
+  .allbtn{padding:6px 9px;font-size:11.5px}
+}
+
 /* Кнопки +/− у ползунков (микро-калькуляторы) */
 .rangerow{display:flex;align-items:center;gap:10px;margin-top:6px}
 .rangerow input[type=range]{flex:1;margin:0}
@@ -291,6 +320,6 @@ footer.site p{margin:5px 0}
 .tips li{font-size:13.5px;line-height:1.55;color:var(--muted);margin:3px 0}
 @media print{.tips{display:none}}
 /* Колонка количества в микро-калькуляторах (без цен) */
-td.qty{font-weight:700;white-space:nowrap;color:var(--acc);text-align:right;font-size:15px}
+td.qty{font-weight:700;white-space:normal;color:var(--acc);text-align:right;font-size:15px;overflow-wrap:break-word}
 .ptable ul{margin:10px 0 0;padding-left:18px}
 .ptable li{margin:7px 0;font-size:14.5px;line-height:1.5;color:var(--muted)}
