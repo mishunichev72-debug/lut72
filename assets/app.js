@@ -1008,6 +1008,42 @@
     });
   }
 
+  // Кнопка «Добавить на экран телефона» (PWA)
+  var deferred = null;
+  var isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  var isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) && !window.MSStream;
+  var el;
+  function showI(){ document.querySelectorAll('.installbar,.dfoot,.installlink').forEach(function(e2){ e2.classList.add('on'); }); }
+  function hideI(){ document.querySelectorAll('.installbar,.dfoot,.installlink').forEach(function(e2){ e2.classList.remove('on'); }); }
+  if (isStandalone){ hideI(); }
+  else {
+    if (isIOS) showI();
+    window.addEventListener('beforeinstallprompt', function(e){
+      e.preventDefault();
+      deferred = e;
+      showI();
+    });
+    document.querySelectorAll('.installbtn').forEach(function(btn){
+      btn.addEventListener('click', function(ev){
+        ev.preventDefault();
+        if (deferred){
+          deferred.prompt();
+          if (deferred.userChoice && deferred.userChoice.then){
+            deferred.userChoice.then(function(r){
+              if (r && r.outcome === 'accepted') hideI();
+              deferred = null;
+            });
+          } else { deferred = null; }
+        } else if (isIOS){
+          el = btn.parentElement ? btn.parentElement.querySelector('.installhint') : null;
+          if (el) el.classList.toggle('on');
+        }
+      });
+    });
+    window.addEventListener('appinstalled', hideI);
+  }
+  if ('serviceWorker' in navigator){ try { navigator.serviceWorker.register('assets/sw.js'); } catch(e){} }
+
   document.querySelectorAll('[data-calc]').forEach(render);
 
   // Шторка «Все калькуляторы»

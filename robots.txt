@@ -2,4 +2,3 @@ User-agent: *
 Allow: /
 
 Sitemap: https://lut72.ru/sitemap.xml
-Host: lut72.ru
