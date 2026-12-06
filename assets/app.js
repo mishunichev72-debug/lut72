@@ -205,6 +205,18 @@
   var CALC_NAMES = { repair:'Ремонт в новостройке', ceiling:'Натяжные потолки', fence:'Забор и ворота' };
   var TIER_LABEL = { economy:'Эконом', optimal:'Оптимальный', reserve:'С запасом' };
 
+  function paramsLine(def, pr){
+    return def.inputs().filter(function(i){return i.t==='range'||i.t==='seg'||i.t==='toggle';}).map(function(i){
+      var v = pr[i.k];
+      if(i.t==='toggle') return i.label+': '+(v?'да':'нет');
+      if(i.t==='seg'){
+        var o = i.options.filter(function(x){return String(x.v)===String(v);})[0];
+        return i.label+': '+(o?o.l:v);
+      }
+      return i.label+': '+v+i.unit;
+    }).join(' · ');
+  }
+
   function render(el){
     var type = el.getAttribute('data-calc');
     var preset = {};
@@ -311,6 +323,8 @@
       rowsBox.innerHTML = '<table>'+rows.join('')+'</table>';
       if(totalBox) totalBox.innerHTML = fmt(rstep(tmin))+' – '+fmt(rstep(tmax))+' ₽<small>'+CALC_NAMES[type]+' · '+TIER_LABEL[state.tier||'optimal']+'</small>';
       el.setAttribute('data-current', JSON.stringify({params:state, tmin:tmin, tmax:tmax}));
+      var pbox = document.getElementById('params_'+type);
+      if(pbox) pbox.innerHTML = '<b>Параметры расчёта:</b> '+paramsLine(def, state);
       var high = tmin > 150000;
       if(high && !lastHigh && window.ym) ym(window.YM_ID, 'reachGoal', 'calc_high_budget', {calc: type});
       lastHigh = high;
@@ -357,15 +371,7 @@
       var out = DEFS[type].compute(cur.params);
       var lines = ['Честный калькулятор 72 · '+CALC_NAMES[type]+' · Тюмень', ''];
       var pr = cur.params;
-      var pv = def.inputs().filter(function(i){return i.t==='range'||i.t==='seg'||i.t==='toggle';}).map(function(i){
-        var v = pr[i.k];
-        if(i.t==='toggle') return i.label+': '+(v?'да':'нет');
-        if(i.t==='seg'){
-          var o = i.options.filter(function(x){return String(x.v)===String(v);})[0];
-          return i.label+': '+(o?o.l:v);
-        }
-        return i.label+': '+v+i.unit;
-      }).join(' · ');
+      var pv = paramsLine(def, pr);
       lines.push('Параметры: '+pv);
       lines.push('');
       out.sections.forEach(function(sec){

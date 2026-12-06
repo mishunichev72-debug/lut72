@@ -248,16 +248,18 @@ footer.site{
 }
 footer.site b{color:var(--ink)}
 footer.site p{margin:5px 0}
+.print-params{display:none}
 
 /* ---------- Печать (светлая версия для PDF) ---------- */
 @media print{
-  .sticky,.slot,.noprint,header.site{display:none!important}
+  .sticky,.slot,.noprint,header.site,.calc,.ctl,.ptable,.cross,footer.site{display:none!important}
+  .print-params{display:block!important;margin:10px 0;font-size:13px;color:#333;border:1px solid #ccc;border-radius:8px;padding:8px 10px}
   body{background:#fff!important;background-image:none!important;color:#111;font-size:12.5px;
     -webkit-print-color-adjust:exact;print-color-adjust:exact}
   .hero h1{-webkit-text-fill-color:currentColor;color:#111;background:none}
   .hero p,.disclaimer,.rows td:first-child,.total small{color:#444}
   .hero h1,.rows td:last-child,.rows tr.sum td:last-child,.total,.trap b{color:#111}
-  .rows td,.trap,.calc,.card{border:1px solid #ccc!important;box-shadow:none!important;background:#fff!important}
+  .rows td,.trap,.card{border:1px solid #ccc!important;box-shadow:none!important;background:#fff!important}
   .rows td small{color:#666}
   .rows tr.sec td{color:#555}
   .total{color:#111}
