@@ -74,6 +74,7 @@ header.site{
   padding:11px 18px;font-size:14.5px;transition:background .15s ease, box-shadow .15s ease;
 }
 .card .go::after{content:"→";transition:transform .15s ease}
+button.go{border:0;font-family:inherit;font-size:inherit;width:100%;text-align:left}
 .card .go:hover{background:#3fe6a6;box-shadow:0 6px 20px rgba(43,211,146,.25)}
 .card .go:hover::after{transform:translateX(3px)}
 .card.soon{background:transparent;border-style:dashed;box-shadow:none}
