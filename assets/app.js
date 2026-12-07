@@ -909,36 +909,33 @@
     });
     if(def.tips){
       html += '<div class="tips noprint"><b>Не забудьте в соседнем ряду</b><ul><li>'+def.tips.join('</li><li>')+'</li></ul></div>';
-      html += '<div class="noprint" style="margin:8px 0 2px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost" id="slist_'+type+'">Скопировать список покупок</button><button type="button" class="btn ghost" id="share_'+type+'">🔗 Поделиться расчётом</button><button type="button" class="btn ghost" id="share2_'+type+'">📤 Поделиться калькулятором</button></div>';
+      html += '<div class="noprint" style="margin:8px 0 2px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost" id="slist_'+type+'">Скопировать список покупок</button><button type="button" class="btn ghost" id="share_'+type+'">Поделиться расчётом</button></div>';
       html += '<div class="installbar noprint on" id="ib_'+type+'"><button class="installbtn" type="button">📲 Добавить на экран телефона, чтобы не потерять расчёт</button><div class="installhint">На iPhone: нажмите кнопку «Поделиться» внизу экрана → «На экран Домой». На Android: меню браузера (⋮) → «Установить приложение».</div></div>';
     } else {
-      html += '<div class="noprint" style="margin:8px 0 2px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost" id="share_'+type+'">🔗 Поделиться расчётом</button><button type="button" class="btn ghost" id="share2_'+type+'">📤 Поделиться калькулятором</button></div>';
+      html += '<div class="noprint" style="margin:8px 0 2px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost" id="share_'+type+'">Поделиться расчётом</button></div>';
     }
     el.innerHTML = html;
 
     var page = SHARE_SLUG[type] || location.pathname.replace(/^\//,'');
-    var shareBtn = function(btn, goal){
+    var shareBtn = function(btn){
       btn.addEventListener('click', function(){
         var qs = '';
-        if (goal === 'share_calc') {
-          try {
-            var pr = new URLSearchParams();
-            def.inputs().forEach(function(inp){
-              var vv = state[inp.k];
-              if (typeof vv === 'number' && isFinite(vv)) pr.set(inp.k, String(vv));
-              else if (typeof vv === 'boolean') pr.set(inp.k, vv ? '1' : '0');
-              else if (typeof vv === 'string') pr.set(inp.k, vv);
-            });
-            if (state.perimManual) pr.set('pm', '1');
-            qs = pr.toString();
-          } catch(e){}
-        }
+        try {
+          var pr = new URLSearchParams();
+          def.inputs().forEach(function(inp){
+            var vv = state[inp.k];
+            if (typeof vv === 'number' && isFinite(vv)) pr.set(inp.k, String(vv));
+            else if (typeof vv === 'boolean') pr.set(inp.k, vv ? '1' : '0');
+            else if (typeof vv === 'string') pr.set(inp.k, vv);
+          });
+          if (state.perimManual) pr.set('pm', '1');
+          qs = pr.toString();
+        } catch(e){}
         var url = location.origin + '/' + page + (qs ? '?' + qs : '');
-        var isCalc = goal === 'share_calc';
-        var label = function(t){ btn.textContent = t; setTimeout(function(){ btn.textContent = isCalc ? '🔗 Поделиться расчётом' : '📤 Поделиться калькулятором'; }, 2500); };
+        var label = function(t){ btn.textContent = t; setTimeout(function(){ btn.textContent = 'Поделиться расчётом'; }, 2500); };
         if (window.navigator.share){
-          navigator.share({title: document.title, text: CALC_NAMES[type] + (isCalc ? ' — расчёт на lut72.ru' : ' — калькулятор на lut72.ru'), url: url}).then(function(){ label('Поделились ✓'); }).catch(function(){});
-          if(window.ym) ym(window.YM_ID,'reachGoal',goal,{calc:type});
+          navigator.share({title: document.title, text: CALC_NAMES[type] + ' — расчёт на lut72.ru', url: url}).then(function(){ label('Поделились ✓'); }).catch(function(){});
+          if(window.ym) ym(window.YM_ID,'reachGoal','share_calc',{calc:type});
         } else {
           var done = false;
           try {
@@ -958,14 +955,12 @@
             } catch(e){}
             label(done ? 'Ссылка скопирована ✓' : 'Скопируйте адрес из браузера');
           }
-          if(window.ym) ym(window.YM_ID,'reachGoal',goal,{calc:type});
+          if(window.ym) ym(window.YM_ID,'reachGoal','share_calc',{calc:type});
         }
       });
     };
     var sh = $('#share_'+type, el);
-    if (sh) shareBtn(sh, 'share_calc');
-    var sh2 = $('#share2_'+type, el);
-    if (sh2) shareBtn(sh2, 'share_page');
+    if (sh) shareBtn(sh);
 
     var rowsBox = $('#rows_'+type);
     var totalBox = $('#total_'+type);
