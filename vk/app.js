@@ -1240,7 +1240,7 @@
     });
     window.addEventListener('appinstalled', hideI);
   }
-  if ('serviceWorker' in navigator){ try { navigator.serviceWorker.register('assets/sw.js'); } catch(e){} }
+  
 
   document.querySelectorAll('[data-calc]').forEach(render);
 
