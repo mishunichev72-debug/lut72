@@ -1261,4 +1261,73 @@
     if(dc) dc.addEventListener('click', closeD);
     document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeD(); });
   }
+
+  // ---------- Избранное (localStorage, без сервера) ----------
+  var FAV_KEY='lut72_favorites', FAV_HINT='lut72_fav_pwa_hidden';
+  function favGet(){
+    try{ var v=JSON.parse(localStorage.getItem(FAV_KEY)||'[]'); return Array.isArray(v)?v.filter(function(x){return CALC_NAMES[x];}):[]; }catch(e){ return []; }
+  }
+  function favSet(a){ try{ localStorage.setItem(FAV_KEY, JSON.stringify(a)); }catch(e){} }
+  var favToastT=null;
+  function favToast(msg){
+    var t=document.getElementById('favtoast');
+    if(!t){ t=document.createElement('div'); t.id='favtoast'; t.className='favtoast'; document.body.appendChild(t); }
+    t.textContent=msg; t.classList.add('on');
+    if(favToastT) clearTimeout(favToastT);
+    favToastT=setTimeout(function(){ t.classList.remove('on'); }, 2000);
+  }
+  function updateStars(){
+    var f=favGet();
+    document.querySelectorAll('[data-fav]').forEach(function(b){
+      var on=f.indexOf(b.getAttribute('data-fav'))>=0;
+      b.classList.toggle('faved', on);
+      b.textContent = on ? '\u2605' : '\u2606';
+      b.setAttribute('aria-label', on ? 'Убрать из избранного' : 'В избранное');
+    });
+  }
+  function renderFavBar(){
+    var bar=document.getElementById('favbar');
+    if(!bar) return;
+    var f=favGet();
+    if(!f.length){ bar.style.display='none'; bar.innerHTML=''; return; }
+    var chips=f.map(function(id){
+      return '<span class="favchip"><a href="/'+SHARE_SLUG[id]+'">'+CALC_NAMES[id]+'</a><button type="button" class="x" data-unfav="'+id+'" aria-label="Убрать из избранного">\u00d7</button></span>';
+    }).join('');
+    var pwa='';
+    var standalone = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches;
+    if(f.length<=2 && !standalone){
+      var hidden=false; try{ hidden = localStorage.getItem(FAV_HINT)==='1'; }catch(e){}
+      if(!hidden) pwa='<div class="favpwa"><span>Добавьте lut72.ru на главный экран телефона, чтобы открывать избранные расчёты в одно касание.</span><a href="install.html">Установить →</a><button type="button" class="x" data-favpwa-hide="1" aria-label="Скрыть подсказку">\u00d7</button></div>';
+    }
+    bar.style.display='';
+    bar.innerHTML='<div class="favtitle">\u2605 Избранное</div><div class="favchips">'+chips+'</div>'+pwa;
+  }
+  document.addEventListener('click', function(e){
+    if(!e.target.closest) return;
+    var add=e.target.closest('[data-fav]');
+    if(add){
+      var id=add.getAttribute('data-fav');
+      if(!CALC_NAMES[id]) return;
+      var f=favGet(), i=f.indexOf(id);
+      if(i>=0){ f.splice(i,1); favToast('Убрано из избранного'); }
+      else { f.unshift(id); favToast('Добавлено в избранное на этом устройстве'); }
+      favSet(f); updateStars(); renderFavBar();
+      if(window.ym) ym(window.YM_ID,'reachGoal', i>=0 ? 'fav_remove' : 'fav_add', {calc:id});
+      return;
+    }
+    var rm=e.target.closest('[data-unfav]');
+    if(rm){
+      var id2=rm.getAttribute('data-unfav');
+      var f2=favGet(), j=f2.indexOf(id2);
+      if(j>=0) f2.splice(j,1);
+      favSet(f2); favToast('Убрано из избранного'); updateStars(); renderFavBar();
+      return;
+    }
+    if(e.target.closest('[data-favpwa-hide]')){
+      try{ localStorage.setItem(FAV_HINT,'1'); }catch(err){}
+      renderFavBar();
+      return;
+    }
+  });
+  updateStars(); renderFavBar();
 })();
