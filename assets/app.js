@@ -255,6 +255,102 @@
         ], res: res, delivery: null };
       }
     },
+    window: {
+      calc: 'window_pvc',
+      inputs: function(){ return [
+        {t:'range', k:'qty', label:'Количество окон', min:1, max:12, step:1, unit:' шт'},
+        {t:'range', k:'width', label:'Ширина окна', min:70, max:220, step:5, unit:' см'},
+        {t:'range', k:'height', label:'Высота окна', min:80, max:260, step:5, unit:' см'},
+        {t:'seg', k:'pak', label:'Стеклопакет', options:[
+          {v:'1kam', l:'Однокамерный 24 мм (дача/лето)'},{v:'2kam', l:'Двухкамерный 32 мм (квартира)'},{v:'multif', l:'Мультифункциональный'}
+        ]},
+        {t:'seg', k:'tier', label:'Уровень профиля', options:[
+          {v:'economy', l:'Эконом: 58–60 мм'},{v:'optimal', l:'Стандарт: 70 мм'},{v:'reserve', l:'Премиум: 82 мм'}
+        ]},
+        {t:'seg', k:'stvorki', label:'Открывающиеся створки (на окно)', options:[
+          {v:1, l:'1 открывающаяся'},{v:2, l:'2 открывающиеся'},{v:3, l:'3 открывающиеся'}
+        ]},
+        {t:'toggle', k:'demontaz', label:'Демонтаж старого окна'},
+        {t:'toggle', k:'podokonnik', label:'Подоконник ПВХ с установкой'},
+        {t:'toggle', k:'otliv', label:'Отлив с установкой'},
+        {t:'toggle', k:'otkosy', label:'Откосы сэндвич-панель (2 стороны)'}
+      ];},
+      compute: function(p){
+        var c = this.calc, t = p.tier, n = p.qty;
+        var key = p.pak==='1kam' ? 'okno_m2_1kam' : (p.pak==='multif' ? 'okno_m2_multif' : 'okno_m2_2kam');
+        var rate = pick(c, key)[t];
+        var S = n * p.width * p.height / 10000;
+        var items = [
+          {l:'Конструкция окна ('+(p.pak==='1kam'?'однокамерный 24 мм':(p.pak==='multif'?'мультифункциональный':'двухкамерный 32 мм'))+')',
+           q:(Math.round(S*100)/100)+' м² × '+fmt(rate[0])+'–'+fmt(rate[1])+' ₽/м²', v:[S*rate[0], S*rate[1]]}
+        ];
+        if(p.stvorki > 1){
+          var ds = pick(c,'dop_stvorka_sht')[t];
+          var k2 = (p.stvorki-1)*n;
+          items.push({l:'Дополнительные открывающиеся створки', q:k2+' шт × '+fmt(ds[0])+'–'+fmt(ds[1])+' ₽', v:[k2*ds[0], k2*ds[1]]});
+        }
+        var works = [];
+        var mz = pick(c,'montaz_okna_sht')[t];
+        works.push({l:'Монтаж по ГОСТ (ПСУЛ, пароизоляция)', q:n+' шт × '+fmt(mz[0])+'–'+fmt(mz[1])+' ₽', v:[n*mz[0], n*mz[1]]});
+        if(p.demontaz){ var dz = pick(c,'demontaz_staro_okna_sht')[t]; works.push({l:'Демонтаж старых окон', q:n+' шт × '+fmt(dz[0])+'–'+fmt(dz[1])+' ₽', v:[n*dz[0], n*dz[1]]}); }
+        if(p.podokonnik){ var pk = pick(c,'podokonnik_pvh_sht')[t]; works.push({l:'Подоконники ПВХ с установкой', q:n+' шт × '+fmt(pk[0])+'–'+fmt(pk[1])+' ₽', v:[n*pk[0], n*pk[1]]}); }
+        if(p.otliv){ var ol = pick(c,'otliv_sht')[t]; works.push({l:'Отливы с установкой', q:n+' шт × '+fmt(ol[0])+'–'+fmt(ol[1])+' ₽', v:[n*ol[0], n*ol[1]]}); }
+        if(p.otkosy){ var os = pick(c,'otkosy_sandwich_okno_sht')[t]; works.push({l:'Откосы сэндвич-панель', q:n+' шт × '+fmt(os[0])+'–'+fmt(os[1])+' ₽', v:[n*os[0], n*os[1]]}); }
+        var sum = sums(items.concat(works));
+        var res = [sum[0]*.1, sum[1]*.1];
+        return { sections: [
+          {h:'Конструкция', items: items},
+          {h:'Монтаж и отделка проёма', items: works}
+        ], res: res, delivery: null };
+      }
+    },
+
+    balcony: {
+      calc: 'balcony_glazing',
+      inputs: function(){ return [
+        {t:'range', k:'len', label:'Длина балкона/лоджии', min:1.5, max:8, step:0.5, unit:' м'},
+        {t:'range', k:'hh', label:'Высота остекления', min:0.8, max:2.4, step:0.1, unit:' м'},
+        {t:'seg', k:'type', label:'Тип остекления', options:[
+          {v:'holod', l:'Холодное: алюминий, раздвижное'},{v:'teplo', l:'Тёплое: ПВХ, распашное'}
+        ]},
+        {t:'seg', k:'tier', label:'Уровень бюджета', options:[
+          {v:'economy', l:'Эконом'},{v:'optimal', l:'Оптимальный'},{v:'reserve', l:'С запасом'}
+        ]},
+        {t:'seg', k:'vynos', label:'Вынос по подоконнику', options:[
+          {v:'none', l:'Нет'},{v:'sill', l:'До 30 см'}
+        ]},
+        {t:'seg', k:'out', label:'Наружная отделка парапета', options:[
+          {v:'none', l:'Не нужна'},{v:'proflist', l:'Профлист'},{v:'saiding', l:'Сайдинг'}
+        ]},
+        {t:'toggle', k:'usilenie', label:'Усиление парапета'},
+        {t:'toggle', k:'krysha', label:'Крыша / козырёк'},
+        {t:'toggle', k:'demontaz', label:'Демонтаж старого остекления'},
+        {t:'toggle', k:'otdelka', label:'Внутренняя отделка ПВХ-панелями'}
+      ];},
+      compute: function(p){
+        var c = this.calc, t = p.tier, L = p.len;
+        var rate = pick(c, p.type==='teplo' ? 'osteklenie_teploe_m2' : 'osteklenie_holodnoe_m2')[t];
+        var S = L * p.hh;
+        var items = [
+          {l:(p.type==='teplo'?'Тёплое остекление (ПВХ, распашное)':'Холодное остекление (алюминий, раздвижное)'),
+           q:(Math.round(S*100)/100)+' м² × '+fmt(rate[0])+'–'+fmt(rate[1])+' ₽/м²', v:[S*rate[0], S*rate[1]]}
+        ];
+        var extras = [];
+        if(p.vynos==='sill'){ var vn = pick(c,'vynos_mpm')[t]; extras.push({l:'Вынос по подоконнику', q:L+' м.п. × '+fmt(vn[0])+'–'+fmt(vn[1])+' ₽/м.п.', v:[L*vn[0], L*vn[1]]}); }
+        if(p.usilenie){ var us = pick(c,'usilenie_parapeta_mpm')[t]; extras.push({l:'Усиление парапета', q:L+' м.п. × '+fmt(us[0])+'–'+fmt(us[1])+' ₽/м.п.', v:[L*us[0], L*us[1]]}); }
+        if(p.out!=='none'){ var so = L*0.6; var kk = pick(c, p.out==='saiding' ? 'parapet_saiding_m2' : 'parapet_proflist_m2')[t]; extras.push({l:'Наружная отделка парапета: '+(p.out==='saiding'?'сайдинг':'профлист'), q:(Math.round(so*100)/100)+' м² × '+fmt(kk[0])+'–'+fmt(kk[1])+' ₽/м²', v:[so*kk[0], so*kk[1]]}); }
+        if(p.krysha){ var kr = pick(c,'krysha_mpm')[t]; extras.push({l:'Крыша / козырёк', q:L+' м.п. × '+fmt(kr[0])+'–'+fmt(kr[1])+' ₽/м.п.', v:[L*kr[0], L*kr[1]]}); }
+        if(p.demontaz){ var dm = pick(c,'demontaz_ostekleniya_sht')[t]; extras.push({l:'Демонтаж старого остекления', q:'1 шт × '+fmt(dm[0])+'–'+fmt(dm[1])+' ₽', v:dm}); }
+        if(p.otdelka){ var od = pick(c,'otdelka_pvh_m2')[t]; extras.push({l:'Внутренняя отделка ПВХ-панелями', q:(Math.round(S*100)/100)+' м² × '+fmt(od[0])+'–'+fmt(od[1])+' ₽/м²', v:[S*od[0], S*od[1]]}); }
+        var sum = sums(items.concat(extras));
+        var res = [sum[0]*.1, sum[1]*.1];
+        return { sections: [
+          {h:'Остекление', items: items},
+          {h:'Допы и отделка', items: extras}
+        ], res: res, delivery: null };
+      }
+    },
+
     oboi: {
       calc: 'micro_materials', qtyMode: true,
       tips: ['Клей уже в расчёте ниже — берите с запасом на подклейку швов', 'Обойный нож + запасные лезвия и пластиковый шпатель', 'Валик для швов и кисть для клея по краям', 'Все рулоны — с одним номером партии: разные партии отличаются оттенком'],
@@ -832,8 +928,8 @@
     return [items.reduce(function(s,i){return s+i.v[0];},0), items.reduce(function(s,i){return s+i.v[1];},0)];
   }
 
-  var CALC_NAMES = { repair:'Ремонт в новостройке', ceiling:'Натяжные потолки', fence:'Забор и ворота', door:'Межкомнатные двери', oboi:'Обои: рулоны', laminat:'Ламинат: пачки', smesi:'Сухие смеси: мешки', plitka:'Плитка: пачки', kraska:'Краска: набор банок', compare:'Сравнение: ₽/м²', profil:'Профлист: листы', pilomat:'Пиломатериал: штуки ↔ кубы', plintus:'Плинтусы: хлысты и фурнитура', pvh:'ПВХ-панели и профили' };
-  var SHARE_SLUG = { repair:'remont-v-novostroyke-tyumen.html', ceiling:'natyazhnye-potolki-tyumen.html', fence:'kalkulyator-zabora-tyumen.html', door:'mezhkomnatnye-dveri-tyumen.html', oboi:'skolko-oboev-tyumen.html', laminat:'skolko-laminata-tyumen.html', smesi:'sukhie-smesi-tyumen.html', plitka:'skolko-plitki-tyumen.html', kraska:'skolko-kraski-tyumen.html', compare:'vygodnee-na-polke-tyumen.html', profil:'skolko-proflista-tyumen.html', pilomat:'skolko-pilomateriala-tyumen.html', plintus:'skolko-plintusa-tyumen.html', pvh:'skolko-pvh-panelej-tyumen.html' };
+  var CALC_NAMES = { repair:'Ремонт в новостройке', ceiling:'Натяжные потолки', fence:'Забор и ворота', door:'Межкомнатные двери', oboi:'Обои: рулоны', laminat:'Ламинат: пачки', smesi:'Сухие смеси: мешки', plitka:'Плитка: пачки', kraska:'Краска: набор банок', compare:'Сравнение: ₽/м²', profil:'Профлист: листы', pilomat:'Пиломатериал: штуки ↔ кубы', plintus:'Плинтусы: хлысты и фурнитура', pvh:'ПВХ-панели и профили', window:'Окна ПВХ', balcony:'Остекление балкона' };
+  var SHARE_SLUG = { repair:'remont-v-novostroyke-tyumen.html', ceiling:'natyazhnye-potolki-tyumen.html', fence:'kalkulyator-zabora-tyumen.html', door:'mezhkomnatnye-dveri-tyumen.html', oboi:'skolko-oboev-tyumen.html', laminat:'skolko-laminata-tyumen.html', smesi:'sukhie-smesi-tyumen.html', plitka:'skolko-plitki-tyumen.html', kraska:'skolko-kraski-tyumen.html', compare:'vygodnee-na-polke-tyumen.html', profil:'skolko-proflista-tyumen.html', pilomat:'skolko-pilomateriala-tyumen.html', plintus:'skolko-plintusa-tyumen.html', pvh:'skolko-pvh-panelej-tyumen.html', window:'okna-pvh-tyumen.html', balcony:'osteklenie-balkona-tyumen.html' };
   var TIER_LABEL = { economy:'Эконом', optimal:'Оптимальный', reserve:'С запасом' };
 
   function paramsLine(def, pr){
