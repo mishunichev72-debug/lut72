@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Что выгоднее на полке — сравнитель цен за м² · Честный калькулятор 72</title>
+<link rel="stylesheet" href="style.css?v=20261206k">
+<style>.vkcard{margin:14px 0 6px;padding:14px;border:1.5px solid var(--line-2);border-radius:var(--radius);background:var(--card);text-align:center}.vkcard .btn{width:100%;margin:2px 0 6px}.vkbrand{color:var(--acc);font-size:13.5px;padding:2px 0}.vkfoot{color:var(--muted);font-size:12.5px;text-align:center;margin:10px 0 4px}</style>
+</head><body>
+<div class="wrap">
+<header class="site"><div class="headwrap"><div class="brandline"><div class="brand" id="brandtitle">Честный калькулятор 72</div></div>
+<nav class="nav noprint"><a href="index.html">Все калькуляторы</a></nav></div></header>
+<div class="hero"><button class="favbtn favhero noprint" data-fav="compare" aria-label="В избранное">☆</button><h1>Что выгоднее на полке: сравнитель цен</h1><p>Производители играют с весом и объёмом: задайте факты с этикеток — покажем цену за м² готового покрытия и итоговую выгоду.</p>
+<span class="badge">Сравнение · цены задаёте вы · без звонков</span></div>
+<div class="calc" data-calc="compare" data-preset='{"area": 42, "unit": "kg", "p1": 490, "v1": 25, "r1": 14.4, "p2": 570, "v2": 30, "r2": 14.4}' id="calc_compare"></div>
+<div class="print-params" id="params_compare"></div>
+<div class="rows" id="rows_compare"></div>
+
+<div class="vkcard noprint"><button class="btn" type="button" id="vkadd">➕ Добавить калькуляторы в мою группу</button><div class="vkbrand" id="vkbrand"></div></div>
+<p class="disclaimer">Расчёт носит справочно-информационный характер и не является публичной офертой.</p>
+<p class="vkfoot">© 2026 Честный калькулятор 72 · работает без регистрации</p>
+</div>
+<script src="bridge.min.js"></script>
+<script src="boot.js"></script>
+<script src="prices.js"></script>
+<script src="tenants.js"></script>
+<script src="app.js?v=20261206s"></script>
+<script>
+(function(){
+  var b = window.vkBridge || window.vkbridge;
+  var ab = document.getElementById('vkadd');
+  if (ab) ab.addEventListener('click', function(){
+    try { if (b && b.send) b.send('VKWebAppAddToCommunity', {}); } catch(e){}
+  });
+  try { if (!(b && b.isEmbedded && b.isEmbedded()) && ab) ab.style.display = 'none'; } catch(e){}
+})();
+</script>
+</body></html>
