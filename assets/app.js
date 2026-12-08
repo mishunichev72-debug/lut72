@@ -1431,6 +1431,11 @@
     function gsave(s){ try{ localStorage.setItem(GKEY, JSON.stringify(s)); }catch(e){} }
     function gload(){ try{ var s = JSON.parse(localStorage.getItem(GKEY)||'null'); return (s && typeof s.step === 'number') ? s : null; }catch(e){ return null; } }
     function gclear(){ try{ localStorage.removeItem(GKEY); }catch(e){} }
+    function gTrack(el){
+      if(!el || !el.style) return;
+      var min = parseFloat(el.min)||20, max = parseFloat(el.max)||100, v = parseFloat(el.value)||min;
+      el.style.setProperty('--p', ((v-min)/(max-min)*100).toFixed(1)+'%');
+    }
     function ggoal(n, p){ if(window.ym){ try{ ym(window.YM_ID,'reachGoal',n,p||{}); }catch(e){} } }
 
     var G_TYPES = [
@@ -1537,7 +1542,7 @@
       html += '<div class="grow gtotal"><span>Итого по учтённым этапам</span><b>'+money(tot)+'</b></div>';
       html += '<div class="grow"><span>+ резерв на непредвиденное (10%)</span><b>'+money([tot[0]*0.1, tot[1]*0.1])+'</b></div>';
       html += '<p class="gsub">Не учтено (считается по количеству, без цены): смеси, ламинат, краска, плитка и панели, плинтус — их калькуляторы ниже.</p>';
-      html += '<p class="gnav"><button type="button" class="btn" data-gshow="1">Показать весь маршрут</button> <button type="button" class="btn ghost" data-gshare="1">Поделиться</button> <button type="button" class="btn ghost" data-greset="1">Начать сначала</button></p>';
+      html += '<p class="gnav"><button type="button" class="btn" data-gshow="1">Показать весь маршрут</button> <button type="button" class="btn ghost" data-gback="1">← Изменить ответы</button> <button type="button" class="btn ghost" data-gshare="1">Поделиться</button> <button type="button" class="btn ghost" data-greset="1">Начать сначала</button></p>';
       return html;
     }
 
@@ -1552,19 +1557,22 @@
           + '<p class="gnav"><button type="button" class="btn" data-gnext="1">Начать</button></p>';
       } else if(s.step === 1){
         html = '<p class="gqno">Вопрос 1 из 3</p><h2 class="gtitle">Что за объект?</h2><div class="gopts">'
-          + G_TYPES.map(function(o){ return '<button type="button" class="gopt" data-gv="'+o.v+'"><b>'+o.t+'</b><span>'+o.d+'</span></button>'; }).join('') + '</div>';
+          + G_TYPES.map(function(o){ return '<button type="button" class="gopt" data-gv="'+o.v+'"><b>'+o.t+'</b><span>'+o.d+'</span></button>'; }).join('') + '</div>'
+          + '<p class="gnav"><button type="button" class="btn ghost" data-gback="1">← Назад</button></p>';
       } else if(s.step === 2){
         html = '<p class="gqno">Вопрос 2 из 3</p><h2 class="gtitle">Площадь квартиры</h2>'
           + '<div class="garea"><button type="button" class="stepbtn" data-garea="-5" aria-label="Меньше">−</button><span class="gval">'+s.area+' м²</span><button type="button" class="stepbtn" data-garea="5" aria-label="Больше">+</button></div>'
           + '<input type="range" min="20" max="100" step="1" value="'+s.area+'" data-grange="area" aria-label="Площадь квартиры">'
-          + '<p class="gnav"><button type="button" class="btn" data-gnext="3">Дальше</button></p>';
+          + '<p class="gnav"><button type="button" class="btn ghost" data-gback="1">← Назад</button> <button type="button" class="btn" data-gnext="3">Дальше</button></p>';
       } else if(s.step === 3){
         html = '<p class="gqno">Вопрос 3 из 3</p><h2 class="gtitle">Уровень бюджета</h2><div class="gopts">'
-          + G_TIERS.map(function(o){ return '<button type="button" class="gopt" data-gv="'+o.v+'"><b>'+o.t+'</b><span>'+o.d+'</span></button>'; }).join('') + '</div>';
+          + G_TIERS.map(function(o){ return '<button type="button" class="gopt" data-gv="'+o.v+'"><b>'+o.t+'</b><span>'+o.d+'</span></button>'; }).join('') + '</div>'
+          + '<p class="gnav"><button type="button" class="btn ghost" data-gback="1">← Назад</button></p>';
       } else {
         html = gResult();
       }
       gq.innerHTML = html;
+      gTrack(gq.querySelector('[data-grange]'));
     }
 
     function applyRoute(){
@@ -1589,7 +1597,7 @@
     }
 
     gq.addEventListener('click', function(e){
-      var b = e.target && e.target.closest ? e.target.closest('[data-gv],[data-gnext],[data-garea],[data-gshow],[data-gshare],[data-greset]') : null;
+      var b = e.target && e.target.closest ? e.target.closest('[data-gv],[data-gnext],[data-gback],[data-garea],[data-gshow],[data-gshare],[data-greset]') : null;
       if(!b) return;
       if(b.hasAttribute('data-gv')){
         var val = b.getAttribute('data-gv');
@@ -1602,12 +1610,17 @@
         if(G.step === 1) ggoal('guide_start');
         gRender(); return;
       }
+      if(b.hasAttribute('data-gback')){
+        G.step = Math.max(0, G.step - (parseInt(b.getAttribute('data-gback'), 10) || 1));
+        gsave(G);
+        gRender(); return;
+      }
       if(b.hasAttribute('data-garea')){
         G.area = Math.min(100, Math.max(20, G.area + parseInt(b.getAttribute('data-garea'), 10)));
         gsave(G);
         gq.querySelector('.gval').textContent = G.area+' м²';
         var rg = gq.querySelector('[data-grange]');
-        if(rg) rg.value = G.area;
+        if(rg){ rg.value = G.area; gTrack(rg); }
         return;
       }
       if(b.hasAttribute('data-grange')) return;
@@ -1626,6 +1639,7 @@
       if(!e.target.matches || !e.target.matches('[data-grange]')) return;
       G.area = parseInt(e.target.value, 10) || 50;
       gsave(G);
+      gTrack(e.target);
       gq.querySelector('.gval').textContent = G.area+' м²';
     });
     document.addEventListener('click', function(e){
