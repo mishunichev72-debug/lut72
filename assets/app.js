@@ -1650,5 +1650,6 @@
     });
     G = gload() || {step:0};
     gRender();
+    if(location.hash === '#gquiz' && G.step === 4 && gq.scrollIntoView) gq.scrollIntoView({behavior:'smooth', block:'start'});
   }
 })();
