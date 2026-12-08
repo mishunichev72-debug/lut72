@@ -391,6 +391,12 @@ td.qty{font-weight:700;white-space:normal;color:var(--acc);text-align:right;font
 .badge.gbtn:hover{background:#3fe6a6;box-shadow:0 6px 20px rgba(43,211,146,.25);color:#06130d;text-decoration:none}
 .badge.gbtn:hover::after{transform:translateX(3px)}
 .gquiz{margin:18px 0;padding:20px 18px;scroll-margin-top:84px}
+/* Страницы советов по этапам */
+.sovet-sec h2{font-size:19px;margin:22px 0 10px;letter-spacing:-.01em}
+.sovet-list{margin:0;padding-left:20px}
+.sovet-list li{margin:9px 0;font-size:15px;line-height:1.55}
+.sovet-list li b{color:var(--ink)}
+.sovet-nav{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
 .gqno{font-size:12.5px;color:var(--acc);letter-spacing:.04em;text-transform:uppercase;margin:0 0 6px}
 .gquiz .gtitle{font-size:21px;margin:0 0 8px}
 .gsub{color:#c3d1c9;font-size:14.5px;margin:0 0 12px;line-height:1.5}

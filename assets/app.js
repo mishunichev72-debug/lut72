@@ -1454,6 +1454,7 @@
       vtorichka: 'Вторичка',
       economy: 'Эконом', optimal: 'Оптимальный', reserve: 'С запасом'
     };
+    var GS_TIPS = {1:'sovety-plan-i-zamery-tyumen',2:'sovety-demontaz-vyvoz-musora-tyumen',3:'sovety-elektrika-razvodka-tyumen',4:'sovety-shtukaturka-styazhka-pol-tyumen',5:'sovety-okna-pvh-tyumen',6:'sovety-natyazhnye-potolki-tyumen',7:'sovety-oboi-kraska-tyumen',8:'sovety-laminat-pol-tyumen',9:'sovety-sanuzel-plitka-tyumen',10:'sovety-dveri-plintus-tyumen',11:'sovety-svet-rozetki-tyumen',12:'sovety-priyomka-remonta-tyumen'};
 
     var G;
     function gnormalize(s){
@@ -1497,14 +1498,14 @@
       if(st === 'vtorichka'){
         var dm = gi(c,'musor_vyvoz')[t];
         var pd = gi(c,'podyem_chas')[t];
-        rows.push({l:'Демонтаж и вывоз мусора (+ подъём 4 ч)', v:[dm[0]+pd[0]*4, dm[1]+pd[1]*4], c:'repair'});
+        rows.push({l:'Демонтаж и вывоз мусора (+ подъём 4 ч)', v:[dm[0]+pd[0]*4, dm[1]+pd[1]*4], c:'repair', t:2});
       }
       var chern = st === 'chernovaya';
       var w = gi(c, chern ? 'work_chernovaya_m2' : 'work_chistovaya_m2')[t];
       var m = gi(c, chern ? 'materials_chernovye_m2' : 'materials_chistovye_m2')[t];
-      rows.push({l:(chern ? 'Черновые работы' : 'Отделка «под ключ», работы')+': '+S+' м² × '+fmt(w[0])+'–'+fmt(w[1])+' ₽/м²', v:gmul(w, S), c:'repair'});
-      rows.push({l:(chern ? 'Черновые материалы' : 'Чистовые материалы')+': '+S+' м² × '+fmt(m[0])+'–'+fmt(m[1])+' ₽/м²', v:gmul(m, S), c:'repair'});
-      rows.push({l:'Электрика: точки ('+d.pts+' шт)', v:gmul(gi(c,'elektro_tochka')[t], d.pts), c:'repair'});
+      rows.push({l:(chern ? 'Черновые работы' : 'Отделка «под ключ», работы')+': '+S+' м² × '+fmt(w[0])+'–'+fmt(w[1])+' ₽/м²', v:gmul(w, S), c:'repair', t:4});
+      rows.push({l:(chern ? 'Черновые материалы' : 'Чистовые материалы')+': '+S+' м² × '+fmt(m[0])+'–'+fmt(m[1])+' ₽/м²', v:gmul(m, S), c:'repair', t:4});
+      rows.push({l:'Электрика: точки ('+d.pts+' шт)', v:gmul(gi(c,'elektro_tochka')[t], d.pts), c:'repair', t:3});
       var aw = 1.3*1.4;
       var o1 = gi('window_pvc','okno_m2_2kam')[t], o2 = gi('window_pvc','montaz_okna_sht')[t], o3 = gi('window_pvc','podokonnik_pvh_sht')[t], o4 = gi('window_pvc','otliv_sht')[t];
       var wv = [(o1[0]*aw + o2[0] + o3[0] + o4[0])*d.qwin, (o1[1]*aw + o2[1] + o3[1] + o4[1])*d.qwin];
@@ -1512,19 +1513,19 @@
         var wd = gi('window_pvc','demontaz_staro_okna_sht')[t];
         wv = [wv[0]+wd[0]*d.qwin, wv[1]+wd[1]*d.qwin];
       }
-      rows.push({l:'Окна ПВХ: '+d.qwin+' шт (2-кам, под ключ)', v:wv, c:'window'});
+      rows.push({l:'Окна ПВХ: '+d.qwin+' шт (2-кам, под ключ)', v:wv, c:'window', t:5});
       var pol = t === 'economy' ? gi('ceiling_stretch','polotno_m2_standard')[t] : t === 'optimal' ? gi('ceiling_stretch','polotno_m2_premium_msdp')[t] : gi('ceiling_stretch','polotno_m2_premium')[t];
       var cl = gi('ceiling_stretch','tochka_sveta_sht')[t], lu = gi('ceiling_stretch','montaz_lyustry_sht')[t];
-      rows.push({l:'Потолки: полотно, точки ('+d.lights+' шт), люстра', v:[pol[0]*S + cl[0]*d.lights + lu[0], pol[1]*S + cl[1]*d.lights + lu[1]], c:'ceiling'});
+      rows.push({l:'Потолки: полотно, точки ('+d.lights+' шт), люстра', v:[pol[0]*S + cl[0]*d.lights + lu[0], pol[1]*S + cl[1]*d.lights + lu[1]], c:'ceiling', t:6});
       var obi = gi('micro_materials','oboi_rulon')[t];
       var strips = Math.ceil(d.peri/0.53), perRoll = Math.floor(10.05/(2.7+0.1));
       var rn = Math.ceil(strips/perRoll) + 1;
-      rows.push({l:'Обои: '+rn+' рулонов (периметр '+d.peri+' м)', v:gmul(obi, rn), c:'oboi'});
+      rows.push({l:'Обои: '+rn+' рулонов (периметр '+d.peri+' м)', v:gmul(obi, rn), c:'oboi', t:7});
       var dk = gi('door_interior','door_komplekt_sht')[t], du = gi('door_interior','ustanovka_sht')[t], do1 = gi('door_interior','dobor_mat_kompl')[t], do2 = gi('door_interior','dobor_ust_kompl')[t], dz = gi('door_interior','zamok_vrezka_sht')[t];
-      rows.push({l:'Двери: '+d.dqty+' шт (с доборами и замками)', v:[(dk[0]+du[0]+do1[0]+do2[0]+dz[0])*d.dqty, (dk[1]+du[1]+do1[1]+do2[1]+dz[1])*d.dqty], c:'door'});
-      rows.push({l:'Плитка в санузле: работа ('+d.bath+' м²)', v:gmul(gi(c,'santehnik_plitka_m2')[t], d.bath), c:'plitka'});
+      rows.push({l:'Двери: '+d.dqty+' шт (с доборами и замками)', v:[(dk[0]+du[0]+do1[0]+do2[0]+dz[0])*d.dqty, (dk[1]+du[1]+do1[1]+do2[1]+dz[1])*d.dqty], c:'door', t:10});
+      rows.push({l:'Плитка в санузле: работа ('+d.bath+' м²)', v:gmul(gi(c,'santehnik_plitka_m2')[t], d.bath), c:'plitka', t:9});
       var su = [gi(c,'santehnik_vanna_sht')[t], gi(c,'santehnik_unitaz_sht')[t], gi(c,'santehnik_rakovina_sht')[t]];
-      rows.push({l:'Сантехника под ключ: ванна, унитаз, раковина', v:[su[0][0]+su[1][0]+su[2][0], su[0][1]+su[1][1]+su[2][1]], c:'repair'});
+      rows.push({l:'Сантехника под ключ: ванна, унитаз, раковина', v:[su[0][0]+su[1][0]+su[2][0], su[0][1]+su[1][1]+su[2][1]], c:'repair', t:9});
       return rows;
     }
 
@@ -1534,14 +1535,14 @@
       var tot = [0,0];
       var items = rows.map(function(r){
         tot[0] += r.v[0]; tot[1] += r.v[1];
-        return '<div class="grow"><span>'+r.l+'<a class="glink noprint" data-cta="'+r.c+'" href="'+SHARE_SLUG[r.c]+'.html?'+gqp(r.c, s, d)+'">Посчитать →</a></span><b>'+money(r.v)+'</b></div>';
+        return '<div class="grow"><span>'+r.l+'<a class="glink noprint" data-cta="tips" href="'+GS_TIPS[r.t]+'.html">Полезные советы →</a></span><b>'+money(r.v)+'</b></div>';
       }).join('');
       var html = '<h2 class="gtitle">Ваш маршрут: '+G_NAME[s.state]+', '+s.area+' м², «'+G_NAME[s.tier]+'»</h2>';
       html += '<p class="gsub">Ориентир по этапам — оценка по средним вилкам Тюмени (декабрь 2026), не оферта.</p>';
       html += '<div class="grows">'+items+'</div>';
       html += '<div class="grow gtotal"><span>Итого по учтённым этапам</span><b>'+money(tot)+'</b></div>';
       html += '<div class="grow"><span>+ резерв на непредвиденное (10%)</span><b>'+money([tot[0]*0.1, tot[1]*0.1])+'</b></div>';
-      html += '<p class="gsub">Не учтено (считается по количеству, без цены): смеси, ламинат, краска, плитка и панели, плинтус — их калькуляторы ниже.</p>';
+      html += '<p class="gsub">Не учтено (считается по количеству, без цены): смеси, ламинат, краска, плитка и панели, плинтус — расход этих материалов считает страница «Калькуляторы материалов».</p>';
       html += '<p class="gnav"><button type="button" class="btn" data-gshow="1">Показать весь маршрут</button> <button type="button" class="btn ghost" data-gshare="1">Поделиться</button> <button type="button" class="btn ghost" data-greset="1">Начать сначала</button></p>';
       return html;
     }
@@ -1553,7 +1554,7 @@
       if(s.step === 0){
         html = '<h2 class="gtitle">Путеводитель по ремонту</h2>'
           + '<p class="gsub">Ответьте на 3 вопроса — покажем порядок работ, подводные камни и вилку бюджета для вашей квартиры.</p>'
-          + '<ul class="gpoints"><li>12 этапов в правильном порядке</li><li>Ориентир по деньгам на каждом шаге</li><li>Кнопки «посчитать» ведут сразу в нужный калькулятор</li></ul>'
+          + '<ul class="gpoints"><li>12 этапов в правильном порядке</li><li>Ориентир по деньгам на каждом шаге</li><li>Кнопки «советы» открывают подробный разбор этапа: материалы и где сэкономить</li></ul>'
           + '<p class="gnav"><button type="button" class="btn" data-gnext="1">Начать</button></p>';
       } else if(s.step === 1){
         html = '<p class="gqno">Вопрос 1 из 3</p><h2 class="gtitle">Что за объект?</h2><div class="gopts">'
