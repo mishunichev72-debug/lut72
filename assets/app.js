@@ -1652,4 +1652,241 @@
     gRender();
     if(location.hash === '#gquiz' && G.step === 4 && gq.scrollIntoView) gq.scrollIntoView({behavior:'smooth', block:'start'});
   }
+
+  // ---------- Мой ремонт: трекер этапов (moy-remont.html) + отметки в путеводителе и советах ----------
+  var TKEY = 'lut72_track';
+  var TR = null;
+  var T_NAMES = {
+    1:'План и замеры', 2:'Демонтаж и вывоз мусора', 3:'Электрика и сантехника',
+    4:'Штукатурка и пол', 5:'Окна и входная дверь', 6:'Потолки',
+    7:'Стены: обои или краска', 8:'Пол: ламинат', 9:'Санузел: плитка',
+    10:'Двери и плинтус', 11:'Свет, розетки и чистовая', 12:'Приёмка и контроль'
+  };
+  function tload(){
+    try{
+      var s = JSON.parse(localStorage.getItem(TKEY) || 'null');
+      if(s && s.steps && s.notes) return s;
+    }catch(e){}
+    return { steps:{}, notes:{} };
+  }
+  function tsave(){ try{ localStorage.setItem(TKEY, JSON.stringify(TR)); }catch(e){} }
+  function tgoal(n, p){ if(window.ym){ try{ ym(window.YM_ID,'reachGoal',n,p||{}); }catch(e){} } }
+  function tdate(ts){
+    var d = new Date(ts);
+    return ('0'+d.getDate()).slice(-2)+'.'+('0'+(d.getMonth()+1)).slice(-2);
+  }
+  function tguides(){
+    try{
+      var s = JSON.parse(localStorage.getItem('lut72_guide') || 'null');
+      if(s && s.step === 4 && s.area) return s;
+    }catch(e){}
+    return null;
+  }
+  function tderive(s){
+    var a = s.area, pts = Math.max(20, Math.round(a*1.2));
+    return {
+      pts: pts, bath: a > 60 ? 8 : 5,
+      peri: Math.round(4*Math.sqrt(a)),
+      lights: Math.max(4, Math.round(pts/3)),
+      qwin: Math.max(1, Math.round(a/17)),
+      dqty: Math.min(4, Math.max(2, Math.round(a/18)))
+    };
+  }
+  function tqp(calc, s, d){
+    if(calc === 'remont-v-novostroyke-tyumen') return 'area='+s.area+'&state='+(s.state==='chernovaya'?'chernovaya':'predchistovaya')+'&tier='+s.tier+'&points='+d.pts+'&bath='+d.bath+'&san=1&lift=1';
+    if(calc === 'okna-pvh-tyumen') return 'qty='+d.qwin+'&width=130&height=140&pak=2kam&tier='+s.tier;
+    if(calc === 'natyazhnye-potolki-tyumen') return 'area='+s.area+'&shape=room&tier='+s.tier+'&lights='+d.lights+'&lustra=1';
+    if(calc === 'skolko-oboev-tyumen') return 'peri='+d.peri+'&hh=2.7&rulon=0.53&draw=direct';
+    if(calc === 'skolko-laminata-tyumen') return 'area='+s.area+'&lay=direct';
+    if(calc === 'skolko-plitki-tyumen') return 'area='+d.bath;
+    if(calc === 'mezhkomnatnye-dveri-tyumen') return 'qty='+d.dqty+'&dobor=1&tier='+s.tier;
+    if(calc === 'skolko-plintusa-tyumen') return 'perim='+d.peri+'&doors='+d.dqty;
+    if(calc === 'sukhie-smesi-tyumen') return 'area='+s.area;
+    return '';
+  }
+  var BOXES = [].slice.call(document.querySelectorAll('.tstage'));
+  var GREET = document.getElementById('tgreet');
+  var TOGGLERS = [].slice.call(document.querySelectorAll('button[data-tgl]'));
+  function tdoneCount(){ var c=0; for(var k in TR.steps){ if(TR.steps[k]) c++; } return c; }
+  function tfirstOpen(){
+    for(var i=0;i<BOXES.length;i++){ var n=+BOXES[i].getAttribute('data-n'); if(!TR.steps[n]) return n; }
+    return 0;
+  }
+  function tsummary(){
+    var lines = ['МОЙ РЕМОНТ — lut72.ru', ''];
+    var dn = 0;
+    for(var i=0;i<BOXES.length;i++){
+      var n = +BOXES[i].getAttribute('data-n');
+      var t = BOXES[i].getAttribute('data-title') || (T_NAMES[n] || ('Этап '+n));
+      var done = TR.steps[n];
+      if(done) dn++;
+      var mark = done ? ('выполнен '+tdate(done)) : (n === tfirstOpen() ? 'СЕЙЧАС' : 'впереди');
+      lines.push('Этап '+n+' · '+t+' — '+mark + (TR.notes[n] ? ('\n  заметка: '+TR.notes[n]) : ''));
+    }
+    lines.push('');
+    lines.push('Пройдено '+dn+' из 12 · https://lut72.ru/moy-remont.html');
+    return lines.join('\n');
+  }
+  function tshare(){
+    if(!BOXES.length) return;
+    var txt = tsummary();
+    if(navigator.share){ navigator.share({title:'Мой ремонт — lut72.ru', text:txt}).catch(function(){}); tgoal('track_copy'); }
+    else if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){ if(typeof favToast === 'function') favToast('Список этапов скопирован'); }).catch(function(){});
+      tgoal('track_copy');
+    } else { tgoal('track_copy'); }
+  }
+  function renderGreet(){
+    if(!GREET) return;
+    var dn = tdoneCount(), fo = tfirstOpen();
+    var pct = Math.round(dn/12*100);
+    var html = '<div class="tprogwrap">'
+      + '<div class="tprog"><div class="tprog-fill" style="width:'+pct+'%"></div></div>'
+      + '<p class="tcount">Пройдено '+dn+' из 12 этапов'+(pct ? ' · '+pct+'%' : '')+'</p></div>';
+    if(dn === 12){
+      html += '<h2 class="tgr">Ремонт завершён 🎉</h2>'
+        + '<p class="gsub">Все 12 этапов отмечены. Сохраните итог — список с заметками пригодится при следующем ремонте или приёмке у подрядчика.</p>'
+        + '<p class="tga"><button type="button" class="btn" data-tcopy="1">📋 Скопировать мой ремонт</button>'
+        + '<button type="button" class="btn ghost" data-treset="1">Начать новый ремонт</button></p>';
+    } else if(dn === 0){
+      html += '<h2 class="tgr">Отметьте первый этап</h2>'
+        + '<p class="gsub">Начните с плана и замеров или пройдите путеводитель — получите маршрут и бюджет под свою квартиру. Этапы можно отмечать здесь или прямо в путеводителе.</p>'
+        + '<p class="tga"><a class="btn" href="putevoditel-po-remontu-tyumen.html#gquiz">Пройти путеводитель</a>'
+        + '<button type="button" class="btn ghost" data-tcopy="1">📋 Скопировать мой ремонт</button></p>';
+    } else {
+      var nm = T_NAMES[fo] || ('этап '+fo);
+      var left = 12-dn;
+      html += '<h2 class="tgr">Продолжить с этапа '+fo+': '+nm+'</h2>'
+        + '<p class="gsub">Осталось '+left+(left === 1 ? ' этап' : ' этапа')+'. Отметки и заметки сохраняются в браузере — возвращайтесь в любой момент.</p>'
+        + '<p class="tga"><button type="button" class="btn" data-tgo="'+fo+'">Перейти к этапу '+fo+'</button>'
+        + '<button type="button" class="btn ghost" data-tcopy="1">📋 Скопировать мой ремонт</button></p>';
+    }
+    var gs = tguides();
+    if(gs){
+      var GN = {chernovaya:'Новостройка, черновая', predchistovaya:'Новостройка, «белая»', vtorichka:'Вторичка', economy:'Эконом', optimal:'Оптимальный', reserve:'С запасом'};
+      html += '<p class="tchip">Ваш маршрут: '+(GN[gs.state] || gs.state)+' · '+gs.area+' м² · «'+(GN[gs.tier] || gs.tier)+'» <a class="glink" href="putevoditel-po-remontu-tyumen.html#gquiz">открыть →</a></p>';
+    }
+    GREET.innerHTML = html;
+  }
+  function renderStage(box, cur){
+    var n = +box.getAttribute('data-n');
+    var done = !!TR.steps[n];
+    box.classList.toggle('isdone', done);
+    box.classList.toggle('cur', !!cur);
+    var st = box.querySelector('.tstate');
+    if(st){
+      st.textContent = done ? '✓ '+tdate(TR.steps[n]) : '';
+      st.style.display = done ? 'inline-block' : 'none';
+    }
+    var btn = box.querySelector('.tdone');
+    if(btn){
+      btn.textContent = done ? '✓ Завершён' : 'Отметить выполненным';
+      btn.title = done ? 'Нажмите, чтобы снять отметку' : 'Сохранить как выполненный';
+      btn.classList.toggle('ghost', done);
+      btn.classList.toggle('tdone-on', done);
+    }
+    var ta = box.querySelector('.tnote');
+    if(ta && document.activeElement !== ta) ta.value = TR.notes[n] || '';
+  }
+  function renderAll(){
+    if(!BOXES.length) return;
+    renderGreet();
+    var fo = tfirstOpen();
+    for(var i=0;i<BOXES.length;i++){
+      var n = +BOXES[i].getAttribute('data-n');
+      var cur = !TR.steps[n] && n === fo && tdoneCount() > 0;
+      renderStage(BOXES[i], cur);
+    }
+  }
+  function renderChips(){
+    for(var i=0;i<TOGGLERS.length;i++){
+      var b = TOGGLERS[i], n = +b.getAttribute('data-tgl');
+      var done = !!TR.steps[n];
+      b.textContent = done ? ('✓ Выполнен · '+tdate(TR.steps[n])) : 'Отметить выполненным';
+      b.classList.toggle('ghost', !done);
+      b.classList.toggle('tdone-on', done);
+      b.title = done ? 'Нажмите, чтобы снять отметку' : 'Сохранить как выполненный';
+    }
+  }
+  if (BOXES.length || GREET){
+    TR = tload();
+    var gState = tguides();
+    if(gState){
+      var gd = tderive(gState);
+      BOXES.forEach(function(box){
+        [].slice.call(box.querySelectorAll('[data-tcalc]')).forEach(function(a){
+          var q = tqp(a.getAttribute('data-tcalc'), gState, gd);
+          if(q) a.setAttribute('href', a.getAttribute('href') + '?' + q);
+        });
+      });
+    }
+    renderAll();
+    tgoal('track_open', {open: tfirstOpen()});
+  }
+  if (TOGGLERS.length){
+    if(!TR) TR = tload();
+    renderChips();
+  }
+  var GST = [].slice.call(document.querySelectorAll('.gstage'));
+  if(GST.length && !BOXES.length){
+    if(!TR) TR = tload();
+    GST.forEach(function(sec){
+      var m = (sec.getAttribute('id') || '').replace('gs', '');
+      if(!/^\d+$/.test(m)) return;
+      var wrap = sec.querySelector('.gbtns');
+      if(!wrap) return;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn ghost tgdone';
+      b.setAttribute('data-tgl', m);
+      wrap.appendChild(b);
+      TOGGLERS.push(b);
+    });
+    renderChips();
+  }
+  BOXES.forEach(function(box){
+    var ta = box.querySelector('.tnote');
+    if(ta) ta.addEventListener('input', function(){
+      var n = +box.getAttribute('data-n');
+      TR.notes[n] = ta.value.replace(/^\s+|\s+$/g, '');
+      tsave();
+      if(!TR.noteSent){ TR.noteSent = true; tgoal('track_note'); tsave(); }
+    });
+  });
+  document.addEventListener('click', function(e){
+    if(!e.target.closest) return;
+    var b = e.target.closest('[data-done],[data-tgo],[data-tcopy],[data-treset],[data-tgl]');
+    if(!b) return;
+    if(!TR) TR = tload();
+    if(b.hasAttribute('data-done')){
+      var n = +b.getAttribute('data-done');
+      if(TR.steps[n]){ delete TR.steps[n]; tgoal('track_undone', {stage:n}); }
+      else { TR.steps[n] = Date.now(); tgoal('track_done', {stage:n}); }
+      tsave(); renderAll();
+      return;
+    }
+    if(b.hasAttribute('data-tgo')){
+      var box = document.querySelector('.tstage[data-n="'+b.getAttribute('data-tgo')+'"]');
+      if(box && box.scrollIntoView) box.scrollIntoView({behavior:'smooth', block:'center'});
+      return;
+    }
+    if(b.hasAttribute('data-tcopy')){ tshare(); return; }
+    if(b.hasAttribute('data-treset')){
+      if(window.confirm && !confirm('Начать новый ремонт? Отметки и заметки будут удалены.')) return;
+      TR = { steps:{}, notes:{} }; tsave(); renderAll(); tgoal('track_reset');
+      return;
+    }
+    if(b.hasAttribute('data-tgl')){
+      var n2 = +b.getAttribute('data-tgl');
+      if(TR.steps[n2]){ delete TR.steps[n2]; tgoal('track_undone', {stage:n2}); }
+      else { TR.steps[n2] = Date.now(); tgoal('track_done', {stage:n2}); }
+      tsave();
+      var done2 = !!TR.steps[n2];
+      b.textContent = done2 ? ('✓ Выполнен · '+tdate(TR.steps[n2])) : 'Отметить выполненным';
+      b.classList.toggle('ghost', !done2);
+      b.classList.toggle('tdone-on', done2);
+      b.title = done2 ? 'Нажмите, чтобы снять отметку' : 'Сохранить как выполненный';
+      return;
+    }
+  });
 })();
