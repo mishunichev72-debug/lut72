@@ -43,6 +43,8 @@ header.site{
 .nav a{color:var(--muted);text-decoration:none;font-weight:600;padding:5px 11px;border-radius:999px;border:1px solid transparent}
 .nav a:hover{color:var(--ink);border-color:var(--line-2)}
 .nav a.on{color:var(--acc);border-color:rgba(43,211,146,.35);background:var(--acc-soft)}
+.homebtn{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;background:var(--acc);color:#06130d;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:700;text-decoration:none;white-space:nowrap}
+.homebtn:hover{filter:brightness(1.08)}
 
 /* ---------- Hero ---------- */
 .hero{padding:30px 0 8px}
@@ -205,6 +207,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 @media (max-width:360px){
   .seg button{font-size:11.5px;padding:9px 4px}
   .allbtn{padding:7px 10px;font-size:11.5px}
+  .homebtn{padding:6px 10px;font-size:11.5px}
   .brand{gap:8px}
 }
 @media (max-width:768px){
@@ -298,6 +301,8 @@ footer.site p{margin:5px 0}
   .brand{font-size:15px;gap:7px}
   .brand::before{width:24px;height:24px}
   .allbtn{padding:6px 9px;font-size:11.5px}
+  .hbtxt{display:none}
+  .homebtn{padding:7px 10px}
 }
 
 /* Кнопки +/− у ползунков (микро-калькуляторы) */
