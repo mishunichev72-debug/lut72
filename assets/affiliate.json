@@ -61,6 +61,16 @@
         {"n": "Пена монтажная профессиональная", "q": "пена монтажная профессиональная", "cat": "https://market.yandex.ru/category/montazhnaya-pena", "u": ""},
         {"n": "Органайзер для хранения на балконе", "q": "органайзер для хранения балкон", "cat": "https://market.yandex.ru/category/organayzery-dlya-khraneniya", "u": ""}
       ]
+    },
+    "door": {
+      "title": "Что пригодится при установке двери",
+      "sub": "Расходники и инструмент с доставкой в Тюмень — заберите в ПВЗ у дома",
+      "items": [
+        {"n": "Пена монтажная профессиональная", "q": "пена монтажная профессиональная", "cat": "https://market.yandex.ru/category/montazhnaya-pena", "u": ""},
+        {"n": "Клинья монтажные для установки дверей", "q": "клинья монтажные для установки дверей", "cat": "https://market.yandex.ru/category/klinya-dlya-montazha-dverey", "u": ""},
+        {"n": "Уровень пузырьковый 60 см", "q": "уровень пузырьковый 60 см", "cat": "https://market.yandex.ru/category/urovni-stroitelnyye-60-sm", "u": ""},
+        {"n": "Стамеска плоская для врезки замка", "q": "стамеска по дереву плоская 20 мм", "cat": "https://market.yandex.ru/category/stameski-po-derevu", "u": ""}
+      ]
     }
   }
 }

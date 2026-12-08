@@ -1421,4 +1421,219 @@
     }
   });
   updateStars(); renderFavBar();
+
+  // ---------- Путеводитель по ремонту: квиз + сводка + маршрутизация ----------
+  var GKEY = 'lut72_guide';
+  var gq = document.getElementById('gquiz');
+  if (gq){
+    function gi(calc, key){ return P.calculators[calc].items[key]; }
+    function gmul(v, n){ return [v[0]*n, v[1]*n]; }
+    function gsave(s){ try{ localStorage.setItem(GKEY, JSON.stringify(s)); }catch(e){} }
+    function gload(){ try{ var s = JSON.parse(localStorage.getItem(GKEY)||'null'); return (s && typeof s.step === 'number') ? s : null; }catch(e){ return null; } }
+    function gclear(){ try{ localStorage.removeItem(GKEY); }catch(e){} }
+    function ggoal(n, p){ if(window.ym){ try{ ym(window.YM_ID,'reachGoal',n,p||{}); }catch(e){} } }
+
+    var G_TYPES = [
+      {v:'chernovaya', t:'Новостройка — черновая', d:'Стены и пол «серые», разводка электрики и сантехники сделана застройщиком. Полный цикл работ.'},
+      {v:'predchistovaya', t:'Новостройка — предчистовая («белая»)', d:'Штукатурка и стяжка уже сделаны застройщиком. Сразу чистовая отделка.'},
+      {v:'vtorichka', t:'Вторичка', d:'Жильё с историей: добавляем демонтаж и вывоз мусора, пакет работ — «под ключ».'}
+    ];
+    var G_TIERS = [
+      {v:'economy', t:'Эконом', d:'Минимум: простые материалы и разумный объём работ.'},
+      {v:'optimal', t:'Оптимальный', d:'Качественный уровень — середина вилок. Наша рекомендация.'},
+      {v:'reserve', t:'С запасом', d:'Материалы дороже и полный набор работ без компромиссов.'}
+    ];
+    var G_NAME = {
+      chernovaya: 'Новостройка, черновая',
+      predchistovaya: 'Новостройка, «белая»',
+      vtorichka: 'Вторичка',
+      economy: 'Эконом', optimal: 'Оптимальный', reserve: 'С запасом'
+    };
+
+    var G;
+    function gnormalize(s){
+      s = s || {};
+      s.area = Math.min(100, Math.max(20, Math.round(+s.area) || 50));
+      if(['chernovaya','predchistovaya','vtorichka'].indexOf(s.state) < 0) s.state = null;
+      if(['economy','optimal','reserve'].indexOf(s.tier) < 0) s.tier = null;
+      if(typeof s.step !== 'number' || s.step < 0 || s.step > 4) s.step = 0;
+      if(s.step === 4 && (!s.state || !s.tier)) s.step = 0;
+      return s;
+    }
+    function gDerive(s){
+      var a = s.area;
+      var pts = Math.max(20, Math.round(a*1.2));
+      return {
+        area: a,
+        pts: pts,
+        bath: a > 60 ? 8 : 5,
+        peri: Math.round(4*Math.sqrt(a)),
+        lights: Math.max(4, Math.round(pts/3)),
+        qwin: Math.max(1, Math.round(a/17)),
+        dqty: Math.min(4, Math.max(2, Math.round(a/18)))
+      };
+    }
+    function gqp(calc, s, d){
+      if(calc === 'repair') return 'area='+s.area+'&state='+(s.state==='chernovaya'?'chernovaya':'predchistovaya')+'&tier='+s.tier+'&points='+d.pts+'&bath='+d.bath+'&san=1&lift=1';
+      if(calc === 'window') return 'qty='+d.qwin+'&width=130&height=140&pak=2kam&tier='+s.tier;
+      if(calc === 'ceiling') return 'area='+s.area+'&shape=room&tier='+s.tier+'&lights='+d.lights+'&lustra=1';
+      if(calc === 'oboi') return 'peri='+d.peri+'&hh=2.7&rulon=0.53&draw=direct';
+      if(calc === 'kraska') return 'area='+s.area+'&coats=2';
+      if(calc === 'laminat') return 'area='+s.area+'&lay=direct';
+      if(calc === 'plitka') return 'area='+d.bath;
+      if(calc === 'door') return 'qty='+d.dqty+'&dobor=1&tier='+s.tier;
+      if(calc === 'plintus') return 'perim='+d.peri+'&doors='+d.dqty;
+      return 'area='+s.area;
+    }
+
+    function gRows(s, d){
+      var t = s.tier, st = s.state, S = s.area, c = 'repair_novostroyka';
+      var rows = [];
+      if(st === 'vtorichka'){
+        var dm = gi(c,'musor_vyvoz')[t];
+        var pd = gi(c,'podyem_chas')[t];
+        rows.push({l:'Демонтаж и вывоз мусора (+ подъём 4 ч)', v:[dm[0]+pd[0]*4, dm[1]+pd[1]*4], c:'repair'});
+      }
+      var chern = st === 'chernovaya';
+      var w = gi(c, chern ? 'work_chernovaya_m2' : 'work_chistovaya_m2')[t];
+      var m = gi(c, chern ? 'materials_chernovye_m2' : 'materials_chistovye_m2')[t];
+      rows.push({l:(chern ? 'Черновые работы' : 'Отделка «под ключ», работы')+': '+S+' м² × '+fmt(w[0])+'–'+fmt(w[1])+' ₽/м²', v:gmul(w, S), c:'repair'});
+      rows.push({l:(chern ? 'Черновые материалы' : 'Чистовые материалы')+': '+S+' м² × '+fmt(m[0])+'–'+fmt(m[1])+' ₽/м²', v:gmul(m, S), c:'repair'});
+      rows.push({l:'Электрика: точки ('+d.pts+' шт)', v:gmul(gi(c,'elektro_tochka')[t], d.pts), c:'repair'});
+      var aw = 1.3*1.4;
+      var o1 = gi('window_pvc','okno_m2_2kam')[t], o2 = gi('window_pvc','montaz_okna_sht')[t], o3 = gi('window_pvc','podokonnik_pvh_sht')[t], o4 = gi('window_pvc','otliv_sht')[t];
+      var wv = [(o1[0]*aw + o2[0] + o3[0] + o4[0])*d.qwin, (o1[1]*aw + o2[1] + o3[1] + o4[1])*d.qwin];
+      if(st === 'vtorichka'){
+        var wd = gi('window_pvc','demontaz_staro_okna_sht')[t];
+        wv = [wv[0]+wd[0]*d.qwin, wv[1]+wd[1]*d.qwin];
+      }
+      rows.push({l:'Окна ПВХ: '+d.qwin+' шт (2-кам, под ключ)', v:wv, c:'window'});
+      var pol = t === 'economy' ? gi('ceiling_stretch','polotno_m2_standard')[t] : t === 'optimal' ? gi('ceiling_stretch','polotno_m2_premium_msdp')[t] : gi('ceiling_stretch','polotno_m2_premium')[t];
+      var cl = gi('ceiling_stretch','tochka_sveta_sht')[t], lu = gi('ceiling_stretch','montaz_lyustry_sht')[t];
+      rows.push({l:'Потолки: полотно, точки ('+d.lights+' шт), люстра', v:[pol[0]*S + cl[0]*d.lights + lu[0], pol[1]*S + cl[1]*d.lights + lu[1]], c:'ceiling'});
+      var obi = gi('micro_materials','oboi_rulon')[t];
+      var strips = Math.ceil(d.peri/0.53), perRoll = Math.floor(10.05/(2.7+0.1));
+      var rn = Math.ceil(strips/perRoll) + 1;
+      rows.push({l:'Обои: '+rn+' рулонов (периметр '+d.peri+' м)', v:gmul(obi, rn), c:'oboi'});
+      var dk = gi('door_interior','door_komplekt_sht')[t], du = gi('door_interior','ustanovka_sht')[t], do1 = gi('door_interior','dobor_mat_kompl')[t], do2 = gi('door_interior','dobor_ust_kompl')[t], dz = gi('door_interior','zamok_vrezka_sht')[t];
+      rows.push({l:'Двери: '+d.dqty+' шт (с доборами и замками)', v:[(dk[0]+du[0]+do1[0]+do2[0]+dz[0])*d.dqty, (dk[1]+du[1]+do1[1]+do2[1]+dz[1])*d.dqty], c:'door'});
+      rows.push({l:'Плитка в санузле: работа ('+d.bath+' м²)', v:gmul(gi(c,'santehnik_plitka_m2')[t], d.bath), c:'plitka'});
+      var su = [gi(c,'santehnik_vanna_sht')[t], gi(c,'santehnik_unitaz_sht')[t], gi(c,'santehnik_rakovina_sht')[t]];
+      rows.push({l:'Сантехника под ключ: ванна, унитаз, раковина', v:[su[0][0]+su[1][0]+su[2][0], su[0][1]+su[1][1]+su[2][1]], c:'repair'});
+      return rows;
+    }
+
+    function gResult(){
+      var s = gnormalize(G), d = gDerive(s);
+      var rows = gRows(s, d);
+      var tot = [0,0];
+      var items = rows.map(function(r){
+        tot[0] += r.v[0]; tot[1] += r.v[1];
+        return '<div class="grow"><span>'+r.l+'<a class="glink noprint" data-cta="'+r.c+'" href="'+SHARE_SLUG[r.c]+'.html?'+gqp(r.c, s, d)+'">Посчитать →</a></span><b>'+money(r.v)+'</b></div>';
+      }).join('');
+      var html = '<h2 class="gtitle">Ваш маршрут: '+G_NAME[s.state]+', '+s.area+' м², «'+G_NAME[s.tier]+'»</h2>';
+      html += '<p class="gsub">Ориентир по этапам — оценка по средним вилкам Тюмени (декабрь 2026), не оферта.</p>';
+      html += '<div class="grows">'+items+'</div>';
+      html += '<div class="grow gtotal"><span>Итого по учтённым этапам</span><b>'+money(tot)+'</b></div>';
+      html += '<div class="grow"><span>+ резерв на непредвиденное (10%)</span><b>'+money([tot[0]*0.1, tot[1]*0.1])+'</b></div>';
+      html += '<p class="gsub">Не учтено (считается по количеству, без цены): смеси, ламинат, краска, плитка и панели, плинтус — их калькуляторы ниже.</p>';
+      html += '<p class="gnav"><button type="button" class="btn" data-gshow="1">Показать весь маршрут</button> <button type="button" class="btn ghost" data-gshare="1">Поделиться</button> <button type="button" class="btn ghost" data-greset="1">Начать сначала</button></p>';
+      return html;
+    }
+
+    function gRender(){
+      var s = gnormalize(G);
+      G = s;
+      var html = '';
+      if(s.step === 0){
+        html = '<h2 class="gtitle">Путеводитель по ремонту</h2>'
+          + '<p class="gsub">Ответьте на 3 вопроса — покажем порядок работ, подводные камни и вилку бюджета для вашей квартиры.</p>'
+          + '<ul class="gpoints"><li>12 этапов в правильном порядке</li><li>Ориентир по деньгам на каждом шаге</li><li>Кнопки «посчитать» ведут сразу в нужный калькулятор</li></ul>'
+          + '<p class="gnav"><button type="button" class="btn" data-gnext="1">Начать</button></p>';
+      } else if(s.step === 1){
+        html = '<p class="gqno">Вопрос 1 из 3</p><h2 class="gtitle">Что за объект?</h2><div class="gopts">'
+          + G_TYPES.map(function(o){ return '<button type="button" class="gopt" data-gv="'+o.v+'"><b>'+o.t+'</b><span>'+o.d+'</span></button>'; }).join('') + '</div>';
+      } else if(s.step === 2){
+        html = '<p class="gqno">Вопрос 2 из 3</p><h2 class="gtitle">Площадь квартиры</h2>'
+          + '<div class="garea"><button type="button" class="stepbtn" data-garea="-5" aria-label="Меньше">−</button><span class="gval">'+s.area+' м²</span><button type="button" class="stepbtn" data-garea="5" aria-label="Больше">+</button></div>'
+          + '<input type="range" min="20" max="100" step="1" value="'+s.area+'" data-grange="area" aria-label="Площадь квартиры">'
+          + '<p class="gnav"><button type="button" class="btn" data-gnext="3">Дальше</button></p>';
+      } else if(s.step === 3){
+        html = '<p class="gqno">Вопрос 3 из 3</p><h2 class="gtitle">Уровень бюджета</h2><div class="gopts">'
+          + G_TIERS.map(function(o){ return '<button type="button" class="gopt" data-gv="'+o.v+'"><b>'+o.t+'</b><span>'+o.d+'</span></button>'; }).join('') + '</div>';
+      } else {
+        html = gResult();
+      }
+      gq.innerHTML = html;
+    }
+
+    function applyRoute(){
+      var s = gnormalize(G), d = gDerive(s);
+      document.querySelectorAll('.gstage').forEach(function(sec){
+        var b = sec.getAttribute('data-b');
+        if(b === 'v' && s.state !== 'vtorichka'){ sec.classList.add('gskip'); return; }
+        sec.classList.add('grouted');
+        if(sec.hasAttribute('data-pc') && s.state === 'predchistovaya'){
+          sec.classList.add('gdone');
+          var note = sec.querySelector('.gpc');
+          if(note) note.hidden = false;
+        }
+        sec.querySelectorAll('.gcta').forEach(function(a){
+          var c = a.getAttribute('data-cta');
+          if(!c || c === 'none') return;
+          a.setAttribute('href', a.getAttribute('href') + '?' + gqp(c, s, d));
+        });
+      });
+      var el = document.getElementById('gs1');
+      if(el && el.scrollIntoView) el.scrollIntoView({behavior:'smooth', block:'start'});
+    }
+
+    gq.addEventListener('click', function(e){
+      var b = e.target && e.target.closest ? e.target.closest('[data-gv],[data-gnext],[data-garea],[data-gshow],[data-gshare],[data-greset]') : null;
+      if(!b) return;
+      if(b.hasAttribute('data-gv')){
+        var val = b.getAttribute('data-gv');
+        if(G.step === 1){ G.state = val; G.step = 2; ggoal('guide_step', {q:1, v:val}); }
+        else if(G.step === 3){ G.tier = val; G.step = 4; gsave(G); ggoal('guide_finish', {type:G.state, tier:G.tier, area:G.area}); }
+        gRender(); return;
+      }
+      if(b.hasAttribute('data-gnext')){
+        G.step = parseInt(b.getAttribute('data-gnext'), 10);
+        if(G.step === 1) ggoal('guide_start');
+        gRender(); return;
+      }
+      if(b.hasAttribute('data-garea')){
+        G.area = Math.min(100, Math.max(20, G.area + parseInt(b.getAttribute('data-garea'), 10)));
+        gsave(G);
+        gq.querySelector('.gval').textContent = G.area+' м²';
+        var rg = gq.querySelector('[data-grange]');
+        if(rg) rg.value = G.area;
+        return;
+      }
+      if(b.hasAttribute('data-grange')) return;
+      if(b.hasAttribute('data-gshow')){ applyRoute(); return; }
+      if(b.hasAttribute('data-gshare')){
+        var s2 = gnormalize(G);
+        var txt = 'Маршрут ремонта в Тюмени: '+G_NAME[s2.state]+', '+s2.area+' м², «'+G_NAME[s2.tier]+'». Этапы, подводные камни и вилка бюджета: https://lut72.ru/putevoditel-po-remontu-tyumen.html';
+        if(navigator.share){ navigator.share({title:'Путеводитель по ремонту — Тюмень', text:txt}).catch(function(){}); ggoal('guide_share'); }
+        else if(navigator.clipboard){ navigator.clipboard.writeText(txt).then(function(){ favToast('Ссылка на маршрут скопирована'); }).catch(function(){}); ggoal('guide_share'); }
+        else { location.href = 'https://t.me/share/url?url=' + encodeURIComponent('https://lut72.ru/putevoditel-po-remontu-tyumen.html') + '&text=' + encodeURIComponent(txt); ggoal('guide_share'); }
+        return;
+      }
+      if(b.hasAttribute('data-greset')){ gclear(); G = {step:0}; gRender(); ggoal('guide_reset'); return; }
+    });
+    gq.addEventListener('input', function(e){
+      if(!e.target.matches || !e.target.matches('[data-grange]')) return;
+      G.area = parseInt(e.target.value, 10) || 50;
+      gsave(G);
+      gq.querySelector('.gval').textContent = G.area+' м²';
+    });
+    document.addEventListener('click', function(e){
+      if(!e.target.closest) return;
+      var a = e.target.closest('.gcta, .glink');
+      if(a) ggoal('guide_to_calc', {to: a.getAttribute('data-cta')||''});
+    });
+    G = gload() || {step:0};
+    gRender();
+  }
 })();
