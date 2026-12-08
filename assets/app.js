@@ -1542,7 +1542,7 @@
       html += '<div class="grow gtotal"><span>Итого по учтённым этапам</span><b>'+money(tot)+'</b></div>';
       html += '<div class="grow"><span>+ резерв на непредвиденное (10%)</span><b>'+money([tot[0]*0.1, tot[1]*0.1])+'</b></div>';
       html += '<p class="gsub">Не учтено (считается по количеству, без цены): смеси, ламинат, краска, плитка и панели, плинтус — их калькуляторы ниже.</p>';
-      html += '<p class="gnav"><button type="button" class="btn" data-gshow="1">Показать весь маршрут</button> <button type="button" class="btn ghost" data-gback="1">← Изменить ответы</button> <button type="button" class="btn ghost" data-gshare="1">Поделиться</button> <button type="button" class="btn ghost" data-greset="1">Начать сначала</button></p>';
+      html += '<p class="gnav"><button type="button" class="btn" data-gshow="1">Показать весь маршрут</button> <button type="button" class="btn ghost" data-gshare="1">Поделиться</button> <button type="button" class="btn ghost" data-greset="1">Начать сначала</button></p>';
       return html;
     }
 
@@ -1633,7 +1633,7 @@
         else { location.href = 'https://t.me/share/url?url=' + encodeURIComponent('https://lut72.ru/putevoditel-po-remontu-tyumen.html') + '&text=' + encodeURIComponent(txt); ggoal('guide_share'); }
         return;
       }
-      if(b.hasAttribute('data-greset')){ gclear(); G = {step:0}; gRender(); ggoal('guide_reset'); return; }
+      if(b.hasAttribute('data-greset')){ gclear(); G = {step:0}; gRender(); if(gq.scrollIntoView) gq.scrollIntoView({behavior:'smooth', block:'start'}); ggoal('guide_reset'); return; }
     });
     gq.addEventListener('input', function(e){
       if(!e.target.matches || !e.target.matches('[data-grange]')) return;

@@ -385,9 +385,12 @@ td.qty{font-weight:700;white-space:normal;color:var(--acc);text-align:right;font
 @media print{.favbar,.favbtn,.favtoast{display:none!important}}
 
 /* ---------- Путеводитель по ремонту ---------- */
-.badge.gbtn{margin-left:8px;cursor:pointer;background:rgba(43,211,146,.10);border:1.5px solid var(--acc);color:var(--ink)}
-.badge.gbtn:hover{background:var(--acc);color:#fff;text-decoration:none}
-.gquiz{margin:18px 0;padding:20px 18px}
+.badge.gbtn{margin:16px 0 0;display:flex;width:max-content;align-items:center;gap:6px;cursor:pointer;background:var(--acc);border:0;color:#06130d;text-decoration:none;font-weight:700;font-size:14.5px;border-radius:12px;padding:11px 18px;transition:background .15s ease, box-shadow .15s ease}
+.badge.gbtn::before{display:none}
+.badge.gbtn::after{content:"→";transition:transform .15s ease}
+.badge.gbtn:hover{background:#3fe6a6;box-shadow:0 6px 20px rgba(43,211,146,.25);color:#06130d;text-decoration:none}
+.badge.gbtn:hover::after{transform:translateX(3px)}
+.gquiz{margin:18px 0;padding:20px 18px;scroll-margin-top:84px}
 .gqno{font-size:12.5px;color:var(--acc);letter-spacing:.04em;text-transform:uppercase;margin:0 0 6px}
 .gquiz .gtitle{font-size:21px;margin:0 0 8px}
 .gsub{color:#c3d1c9;font-size:14.5px;margin:0 0 12px;line-height:1.5}
