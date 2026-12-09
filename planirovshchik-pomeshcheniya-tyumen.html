@@ -1,0 +1,2045 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Планировщик помещения онлайн — план квартиры, расчёт ремонта</title>
+<meta name="description" content="Нарисуйте план своей квартиры или выберите типовую планировку: сайт посчитает площадь и периметр и передаст цифры в калькулятор ремонта. Тюмень, без звонков и регистрации.">
+<meta name="robots" content="all">
+<link rel="canonical" href="https://lut72.ru/planirovshchik-pomeshcheniya-tyumen.html">
+<link rel="icon" type="image/svg+xml" href="https://lut72.ru/assets/favicon.svg">
+<link rel="apple-touch-icon" href="https://lut72.ru/assets/apple-touch-icon.png">
+<meta name="theme-color" content="#0c110e">
+<meta property="og:title" content="Планировщик помещения онлайн — Честный калькулятор 72">
+<meta property="og:description" content="Нарисуйте план квартиры или выберите типовую планировку: сайт посчитает площадь и передаст цифры в калькулятор ремонта. Тюмень, без звонков и регистрации.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://lut72.ru/planirovshchik-pomeshcheniya-tyumen.html">
+<meta property="og:image" content="https://lut72.ru/assets/og.png">
+<style>
+  :root{
+    --ink:#f3f7f5; --bg:#0c110e; --card:#151c18; --card2:#1a231e; --line:#263129; --line2:#314038;
+    --green:#2bd392; --bright:#2bd392; --blue:#1565c0; --orange:#f2a25c; --muted:#93a49b; --muted2:#6f7f77;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scrollbar-gutter:stable}
+  body{font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif; background:var(--bg); color:var(--ink); line-height:1.45; touch-action:manipulation; overflow-anchor:none}
+  .wrap{max-width:1240px; margin:0 auto; padding:0 14px}
+  .banner{background:#0b4a37; color:#fff; padding:20px 0 16px}
+  .banner h1{font-size:23px; font-weight:800}
+  .banner p{margin-top:4px; color:#cfe9df; font-size:14px}
+  .badge{display:inline-block; margin-top:9px; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.3); border-radius:20px; padding:4px 12px; font-size:12px}
+  .layout{display:flex; gap:16px; margin:18px 0 40px; flex-wrap:wrap}
+  .panel{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; width:330px; flex:0 0 330px}
+  .stage{flex:1 1 560px; min-width:320px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px; overflow:hidden; position:relative}
+  .floatbar{position:absolute; z-index:3; display:flex; flex-direction:column; gap:6px; top:12px; max-height:calc(100% - 24px); overflow:auto}
+  .floatbar.left{left:12px}
+  .floatbar.right{right:12px}
+  .fbtn{border:1px solid var(--line); background:rgba(255,255,255,.95); border-radius:10px; padding:9px 11px; font-size:13px; cursor:pointer; color:var(--ink); box-shadow:0 2px 8px rgba(22,33,28,.12); text-align:left; white-space:nowrap; min-width:112px}
+  .fbtn b{font-size:13px}
+  .fbtn .sub{display:block; font-size:11px; font-weight:400; opacity:.72; margin-top:1px}
+  .fbtn:hover{border-color:var(--green)}
+  .fbtn.active{background:var(--green); border-color:var(--green); color:#fff}
+  .fbtn.active .sub{opacity:.9}
+  .stage:fullscreen{background:#fff; display:flex; flex-direction:column; height:100%; padding:10px; overflow-y:auto; border-radius:0}
+  /* в полном экране редактор и кнопки — НАД ползунком масштаба */
+  .stage:fullscreen canvas{order:0}
+  .stage:fullscreen #editor{order:1}
+  .stage:fullscreen .actions{order:2}
+  .stage:fullscreen .zoomrow{order:3}
+  .stage:fullscreen canvas{flex:1 1 auto; min-height:220px; width:100%}
+  .stage:fullscreen .actions, .stage:fullscreen .zoomrow, .stage:fullscreen #editor{flex:0 0 auto}
+  .zoomrow{display:flex; align-items:center; gap:10px; margin-top:8px; font-size:13px; color:var(--muted)}
+  .actions{display:flex; gap:8px; margin-top:8px; flex-wrap:wrap}
+  .actions .btn{flex:1 1 96px; min-width:0}
+  .zoomrow input[type=range]{flex:1}
+  .actions{display:flex; gap:8px; margin-top:8px; flex-wrap:wrap}
+  .stage:fullscreen .zoomrow{flex:0 0 auto; padding-top:8px}
+  .stage:fullscreen .rooms{display:none}
+  h2{font-size:15px; margin:0 0 10px}
+  .tools{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px}
+  .tool{border:1px solid var(--line); background:#fff; border-radius:10px; padding:8px 12px; font-size:13px; cursor:pointer; color:var(--ink)}
+  .tool.active{background:var(--green); border-color:var(--green); color:#fff}
+  .row{display:flex; gap:8px; align-items:center; margin:8px 0; flex-wrap:wrap}
+  label{font-size:13px; color:var(--muted)}
+  select,input[type=number]{border:1px solid var(--line); border-radius:8px; padding:7px 9px; font-size:13px; background:#fff; color:var(--ink)}
+  .btn{display:inline-block; background:var(--green); color:#fff; border:none; border-radius:10px; padding:11px 16px; font-size:14px; font-weight:700; cursor:pointer; text-decoration:none; text-align:center}
+  .btn.ghost{background:#fff; color:var(--green); border:1.5px solid var(--green)}
+  .btn.mini{padding:7px 10px; font-size:12px; font-weight:600}
+  .btn.on{background:#e8792b; border-color:#e8792b; color:#fff}
+  .btn:disabled{opacity:.45; cursor:default}
+  .btnrow{display:flex; gap:8px; flex-wrap:wrap; margin-top:4px}
+  .totals{margin-top:14px; border-top:1px dashed var(--line); padding-top:10px; font-size:14px}
+  .totals .big{font-size:20px; font-weight:800; margin:2px 0 8px}
+  .hint{font-size:12px; color:var(--muted); margin-top:10px}
+  canvas{display:block; width:100%; height:auto; border:1px solid var(--line); border-radius:10px; background:#fff; touch-action:none; cursor:crosshair}
+  .rooms{margin-top:10px; font-size:13px}
+  .rooms li{display:flex; justify-content:space-between; gap:8px; padding:3px 0; border-bottom:1px dotted var(--line); list-style:none; cursor:pointer}
+  .rooms li.sel{font-weight:700}
+  .del{color:#c0392b; cursor:pointer; font-size:12px; white-space:nowrap}
+  #editor{margin-top:8px; border:1px solid var(--line); border-radius:10px; padding:10px; display:none}
+  .stage:fullscreen #editor{flex:0 0 auto}
+  #editor h3{font-size:13px; margin-bottom:8px}
+  .erow{display:flex; gap:8px; align-items:center; margin:6px 0}
+  .erow label{flex:0 0 auto; white-space:nowrap}
+  .erow select{flex:1; min-width:0; width:0}
+  .erow input[type=number]{flex:1; min-width:0; width:0}
+  #editor .btn{width:100%; margin-top:4px}
+  #walled{margin-top:8px; border:1px solid var(--line); border-radius:10px; padding:10px; display:none}
+  #walled h3{font-size:13px; margin-bottom:8px}
+  #walled .btn{width:100%; margin-top:4px}
+  .stage:fullscreen #walled{order:1; flex:0 0 auto}
+  footer{border-top:1px solid var(--line); padding:16px 0 30px; font-size:13px; color:var(--muted)}
+  footer a{color:var(--green)}
+  .disclaimer{font-size:12px; color:var(--muted); padding:8px 0 26px}
+  @media(max-width:820px){
+    .panel{width:100%; flex:0 0 auto}
+    /* в колонке flex-basis — это высота: без сброса блок сцены зажат в 560px и обрезает редактор */
+    .stage{flex:1 1 auto}
+    /* мобильная раскладка: холст первым, ленты инструментов горизонтальные, ничего не перекрывает сетку */
+    .layout{flex-direction:column}
+    .stage{order:-1; margin-bottom:16px}
+    .floatbar{position:static; flex-direction:row; flex-wrap:wrap; max-height:none; overflow:visible; gap:5px; margin-bottom:7px}
+    .floatbar.left, .floatbar.right{left:auto; right:auto; top:auto}
+    .fbtn{min-width:0; padding:8px 10px; font-size:12.5px}
+    .fbtn .sub{display:none}
+    /* на телефоне панель настроек над итогами убрана, но высоту потолков оставляем — иначе её не задать */
+    .panel .setup{display:none}
+    .panel #ceilrow{display:flex}
+    select,input[type=number]{font-size:16px}
+    canvas{height:auto !important}
+  }
+
+  /* ================= Тема lut72.ru (тёмная) ================= */
+  :root{--accSoft:rgba(43,211,146,.12)}
+  html{color-scheme:dark}
+  body{background-color:var(--bg);
+    background-image:
+      radial-gradient(900px 420px at 85% -10%, rgba(43,211,146,.09), transparent 60%),
+      radial-gradient(700px 380px at -10% 12%, rgba(43,211,146,.05), transparent 55%);
+    background-repeat:no-repeat; line-height:1.6}
+  a{color:var(--bright)}
+  ::selection{background:rgba(43,211,146,.25)}
+  /* шапка — как hero на сайте, без зелёной плашки */
+  .banner{background:transparent; color:var(--ink); padding:30px 0 6px}
+  .banner h1{font-size:clamp(26px,5.4vw,38px); letter-spacing:-.03em; line-height:1.12;
+    background:linear-gradient(92deg,#f3f7f5 55%,#7fe8bd 100%);
+    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; color:transparent}
+  .banner p{color:var(--muted); font-size:15px; max-width:640px; margin-top:10px}
+  .banner .badge{margin-top:14px; display:inline-flex; align-items:center; gap:7px;
+    background:var(--accSoft); color:var(--bright);
+    border:1px solid rgba(43,211,146,.25); border-radius:999px; padding:6px 13px;
+    font-size:12.5px; font-weight:600}
+  .banner .badge::before{content:""; width:7px; height:7px; border-radius:50%; background:var(--bright);
+    box-shadow:0 0 8px rgba(43,211,146,.8)}
+  /* карточки — как .card на сайте */
+  .panel,.stage{border-radius:20px; border-color:var(--line);
+    background:linear-gradient(180deg,var(--card2),var(--card));
+    box-shadow:0 1px 0 rgba(255,255,255,.03) inset, 0 10px 30px rgba(0,0,0,.35)}
+  /* холст — «лист бумаги» на тёмной карточке */
+  canvas{background:#f7faf7; border:1px solid var(--line2); border-radius:12px;
+    box-shadow:0 4px 18px rgba(0,0,0,.22)}
+  /* ленты инструментов поверх холста */
+  .fbtn{background:rgba(21,28,24,.92); border:1px solid var(--line2); color:var(--ink);
+    box-shadow:0 6px 20px rgba(0,0,0,.45); border-radius:10px}
+  .fbtn .sub{color:var(--muted)}
+  .fbtn:hover{border-color:var(--bright)}
+  .fbtn.active{background:var(--bright); border-color:var(--bright); color:#06130d;
+    box-shadow:0 4px 18px rgba(43,211,146,.3)}
+  .fbtn.active .sub{color:rgba(6,19,13,.75); opacity:1}
+  .tool{background:var(--card2); border:1px solid var(--line2); color:var(--ink)}
+  .tool.active{background:var(--bright); border-color:var(--bright); color:#06130d}
+  /* поля ввода */
+  select,input[type=number]{background:var(--card2); border:1.5px solid var(--line2); color:var(--ink); border-radius:10px}
+  select:focus,input[type=number]:focus{outline:none; border-color:var(--bright)}
+  select{appearance:none; -webkit-appearance:none; padding-right:26px;
+    background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+    background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;
+    background-size:5px 5px; background-repeat:no-repeat}
+  label{color:var(--muted)}
+  /* кнопки — как .btn на сайте: зелёные с тёмным текстом */
+  .btn{background:var(--bright); color:#06130d; border:none; border-radius:12px; font-weight:700}
+  .btn:hover{background:#3fe6a6; box-shadow:0 6px 20px rgba(43,211,146,.25)}
+  .btn.ghost{background:transparent; color:var(--bright); border:1.5px solid var(--line2)}
+  .btn.ghost:hover{border-color:var(--bright); background:var(--accSoft); box-shadow:none}
+  .btn.on{background:var(--orange); border-color:var(--orange); color:#06130d}
+  .btn:disabled{opacity:.45}
+  /* итоги и панели */
+  .totals .big{color:var(--bright); letter-spacing:-.02em}
+  #editor,#walled{background:var(--card2); border:1px solid var(--line2); border-radius:12px}
+  .rooms li{border-bottom-color:var(--line)}
+  .rooms li.sel{color:var(--bright)}
+  .del{color:var(--orange)}
+  .zoomrow{color:var(--muted)}
+  .zoomrow input[type=range]{accent-color:#2bd392}
+  footer a{color:var(--bright)}
+  .stage:fullscreen{background:var(--bg)}
+  .hint{color:var(--muted)}
+  h2{color:var(--ink)}
+  .disclaimer{color:var(--muted2)}
+  .totals{border-top-color:var(--line2)}
+  /* зелёная ссылка на расчёт — в стиле .go с сайта (используется .btn) */
+</style>
+</head>
+<body>
+<div class="banner">
+  <div class="wrap">
+    <h1>Планировщик помещения</h1>
+    <p>Выберите типовую планировку или нарисуйте свою: стены примагничиваются друг к другу, сайт считает площадь и передаёт цифры в калькулятор ремонта</p>
+    <span class="badge">Тюмень · работает в браузере, ничего не отправляет</span>
+  </div>
+</div>
+<div class="wrap">
+  <div class="layout">
+    <div class="panel">
+      <h2 class="setup">Быстрый старт</h2>
+      <div class="row setup">
+        <select id="tpl" style="flex:1">
+          <option value="">— выберите шаблон —</option>
+          <option value="one">Однушка ~34 м²</option>
+          <option value="two">Двушка ~49 м²</option>
+          <option value="studio">Студия ~28 м²</option>
+        </select>
+        <button class="btn mini ghost" id="tplGo">Открыть</button>
+      </div>
+      <div class="hint setup" style="margin-top:0">Шаблон — это готовый план: двигайте и меняйте комнаты под свою квартиру.</div>
+
+      <h2 class="setup" style="margin-top:14px">Параметры</h2>
+      <div class="row setup">
+        <label>Тип помещения</label>
+        <select id="rtype">
+          <option value="Жилая">Жилая комната</option>
+          <option value="Кухня">Кухня</option>
+          <option value="Санузел">Санузел</option>
+          <option value="Коридор">Коридор</option>
+          <option value="Балкон">Балкон</option>
+        </select>
+      </div>
+      <div class="row setup">
+        <label>Ширина двери/окна, м</label>
+        <input type="number" id="ow" value="0.9" min="0.3" max="4" step="0.01" style="width:72px">
+      </div>
+      <div class="row setup" id="ceilrow">
+        <label>Высота потолков, м</label>
+        <input type="number" id="ch" value="2.7" min="2.0" max="4.0" step="0.01" style="width:72px">
+      </div>
+      <div class="totals">
+        <div>Общая площадь (без балкона)</div>
+        <div class="big" id="tArea">0,0 м²</div>
+        <div id="tRows"></div>
+      </div>
+      <div style="margin-top:14px">
+        <a class="btn" id="calcLink" href="https://lut72.ru/remont-odnushki-tyumen.html?area=38&state=chernovaya&tier=optimal&points=46&bath=5&san=1&lift=1">Рассчитать ремонт по плану →</a>
+        <div class="hint">Кнопка подставит площадь, точки электрики и санузлы из вашего плана в калькулятор ремонта.</div>
+      </div>
+      <div class="hint" id="hintMsg">Курсором: зажмите и растяните прямоугольник комнаты. Стены сами примагнитятся к соседним.</div>
+    </div>
+    <div class="stage" id="stageBox">
+      <div class="floatbar left">
+        <button class="fbtn tool active" data-tool="room">🧱 Комната<span class="sub">зажмите и тяните по сетке</span></button>
+        <button class="fbtn tool" data-tool="door">🚪 Дверь<span class="sub">кликните по стене</span></button>
+        <button class="fbtn tool" data-tool="window">🪟 Окно<span class="sub">кликните по стене</span></button>
+        <button class="fbtn tool" data-tool="wall">✂ Стена<span class="sub">убрать общую стену двух комнат</span></button>
+        <button class="fbtn tool" data-tool="select">✋ Рука<span class="sub">двигать, тянуть за углы и стены</span></button>
+      </div>
+      <div class="floatbar right">
+        <button class="fbtn" id="save">💾 Сохранить<span class="sub">план останется тут</span></button>
+        <button class="fbtn" id="png">📄 PDF<span class="sub">план со всеми размерами</span></button>
+        <button class="fbtn" id="fs">⛶ На весь экран</button>
+      </div>
+      <canvas id="cv" width="980" height="660"></canvas>
+      <div id="walled">
+        <h3><span id="wtitle">Стена</span><span id="wsub" style="font-weight:400; color:#5d6a63; font-size:12px"></span></h3>
+        <div class="erow">
+          <label id="wlab">Длина, м</label><input type="number" id="wl" min="0.3" step="0.01">
+        </div>
+        <div class="erow" id="wrowH" style="display:none">
+          <label id="whlab">Высота проёма, м</label><input type="number" id="wh" min="0.3" step="0.01">
+        </div>
+        <div class="erow" id="wrowS" style="display:none">
+          <label>От пола до окна, м</label><input type="number" id="ws" min="0" step="0.01">
+        </div>
+        <div class="erow" id="wrowD" style="display:none">
+          <label>Толщина стены, м</label><input type="number" id="wt" min="0.1" max="0.64" step="0.01">
+        </div>
+        <button class="btn mini ghost" id="wdone">✓ Готово</button>
+        <button class="btn mini ghost" id="wswing" style="display:none">⟲ Открывание</button>
+        <button class="btn mini ghost" id="wentry" style="display:none">🚪 Сделать входной</button>
+        <button class="btn mini ghost" id="wout" style="display:none">↗ Наружу</button>
+      </div>
+      <div class="zoomrow"><span>🔍 Масштаб</span><input type="range" id="zoom" min="14" max="400" value="30"></div>
+      <div class="actions">
+        <button class="btn mini ghost" id="undo">↩ Отменить</button>
+        <button class="btn mini ghost" id="fit">⤢ Подогнать</button>
+        <button class="btn mini ghost" id="clear">🗑 Очистить</button>
+      </div>
+      <div id="editor">
+        <h3>Выбранная комната</h3>
+        <div class="erow">
+          <label>Тип</label>
+          <select id="etype">
+            <option value="Жилая">Жилая комната</option>
+            <option value="Кухня">Кухня</option>
+            <option value="Санузел">Санузел</option>
+            <option value="Коридор">Коридор</option>
+            <option value="Балкон">Балкон</option>
+          </select>
+        </div>
+        <div class="erow">
+          <label>Ширина, м</label><input type="number" id="ew" min="0.3" step="0.01">
+          <label>Длина, м</label><input type="number" id="ed" min="0.3" step="0.01">
+        </div>
+        <button class="btn mini ghost" id="edel">🗑 Удалить</button>
+        </div>
+      <ul class="rooms" id="roomList"></ul>
+      </div>
+    </div>
+  </div>
+  <p class="disclaimer">Планировщик — вспомогательный инструмент: чертёж схематичный, точность 1 см. Перед ремонтом сверяйте размеры с обмером. Вилки цен на сайте — оценка, не оферта.</p>
+  <footer>
+    <div class="wrap">
+      <b>Честный калькулятор 72</b> · Почём в Тюмени: ремонт, потолки, заборы, материалы.<br>
+      <a href="https://lut72.ru/">Главная</a> · <a href="https://lut72.ru/remont-odnushki-tyumen.html">Калькулятор ремонта</a> · <a href="https://lut72.ru/putevoditel-po-remontu-tyumen.html">Путеводитель по ремонту</a>
+    </div>
+  </footer>
+</div>
+<script>
+(function(){
+  'use strict';
+  var cv = document.getElementById('cv');
+  var ctx = null;
+  try { ctx = cv.getContext && cv.getContext('2d'); } catch(e) { ctx = null; }
+  if (!ctx) return; /* среда без canvas: чертёж не активируется, страница остаётся читаемой */
+  var CW = cv.width, CH = cv.height;
+  var SCALE = 30, GRID = 0.5, SNAP = 0.01, MAGNET = 0.25;
+  var view = { x: 0, y: 0 };   /* мировые координаты левого-верхнего угла окна просмотра, м */
+  var pointers = {};           /* активные указатели: два пальца = панорама */
+  function pidOf(e){ return (e.pointerId !== undefined && e.pointerId !== null) ? e.pointerId : 'pointer'; }
+  var state = { rooms: [], ops: [], gaps: [], nextId: 1 };
+  var tool = 'room', drag = { mode: null }, selId = null, hover = null, wallHover = null, wallSel = null, msgTimer = null;
+  var RTYPES = {
+    'Жилая':  { fill:'rgba(43,211,146,.16)', line:'#0e6b4f' },
+    'Кухня':  { fill:'rgba(21,101,192,.12)', line:'#1565c0' },
+    'Санузел':{ fill:'rgba(21,101,192,.24)', line:'#1565c0' },
+    'Коридор':{ fill:'rgba(22,33,28,.08)',  line:'#5d6a63' },
+    'Балкон': { fill:'rgba(242,162,92,.18)', line:'#f2a25c' }
+  };
+  var TEMPLATES = {
+    one: { name:'Однушка ~34 м²', rooms:[
+      ['Жилая',0,0,5,3.4],['Санузел',5,0,7,2],['Кухня',5,2,8,5],['Коридор',0,3.4,2.5,5],['Балкон',0,5,1.2,8.4]]},
+    two: { name:'Двушка ~49 м²', rooms:[
+      ['Жилая',0,0,5.5,3.4],['Жилая',5.5,0,9.5,3.4],['Кухня',0,3.4,3,6.4],['Санузел',3,3.4,5,5.4],['Коридор',5,3.4,6.8,5.4],['Балкон',9.5,0,10.7,3.4]]},
+    studio: { name:'Студия ~28 м²', rooms:[
+      ['Жилая',0,0,5.5,4],['Кухня',5.5,0,7.5,3],['Санузел',5.5,3,7.5,4],['Балкон',0,4,1.2,6.6]]}
+  };
+  function byId(id){ for (var i=0;i<state.rooms.length;i++) if (state.rooms[i].id===id) return state.rooms[i]; return null; }
+  function r2(v){ return Math.round(v*100)/100; } /* точность до сантиметра */
+  function cm(v){ return Math.round(v*100)/100; } /* то же, для краёв проёмов и участков */
+  function fmt(v){ return v.toFixed(2).replace('.',','); }
+  function snap(v){ return r2(Math.round(v/SNAP)*SNAP); }
+  function px(m){ return m*SCALE; }
+  function norm(r){ return { x:Math.min(r.x1,r.x2), y:Math.min(r.y1,r.y2), w:Math.abs(r.x2-r.x1), h:Math.abs(r.y2-r.y1) }; }
+
+  function pushHistory(){
+    state.history = state.history || [];
+    var s = JSON.stringify({rooms:state.rooms, ops:state.ops, gaps:state.gaps||[], nextId:state.nextId});
+    /* не пишем шаг, если ничего не изменилось — иначе «Отменить» проматывает пустые касания */
+    if (state.history[state.history.length-1] === s) return;
+    state.history.push(s);
+    if (state.history.length > 60) state.history.shift();
+  }
+  function undo(){
+    if (!state.history || !state.history.length) return;
+    var s = JSON.parse(state.history.pop());
+    state.rooms=s.rooms; state.ops=s.ops; state.gaps=s.gaps||[]; state.nextId=s.nextId; selId=null; render();
+    syncEditor();
+  }
+
+  /* примагничивание: подтягиваем координату к стене соседней комнаты или к сетке */
+  function mg(v, axis, skipId){
+    var best = null;
+    state.rooms.forEach(function(r){
+      if (r.id === skipId || (skipId && skipId.indexOf && skipId.indexOf(r.id) >= 0)) return;
+      var vals = axis==='x' ? [r.x1,r.x2] : [r.y1,r.y2];
+      vals.forEach(function(e){
+        var d = Math.abs(v-e);
+        if (d <= MAGNET && (best===null || d < best.d)) best = {d:d, e:e};
+      });
+    });
+    return best ? best.e : snap(v);
+  }
+
+  function addRoom(type, x1,y1,x2,y2){
+    state.rooms.push({ id: state.nextId++, type:type, x1:x1, y1:y1, x2:x2, y2:y2 });
+    selId = state.rooms[state.rooms.length-1].id;
+  }
+  function delRoom(id){
+    pushHistory();
+    state.rooms = state.rooms.filter(function(r){ return r.id !== id; });
+    state.ops = state.ops.filter(function(o){ return o.roomId !== id; });
+    state.gaps = (state.gaps||[]).filter(function(g){ return g.a !== id && g.b !== id; });
+    if (selId === id) selId = null;
+    if (wallSel && (wallSel.roomId === id || wallSel.otherId === id)){ wallSel = null; syncWallEditor(); }
+    render(); syncEditor();
+  }
+
+  function clampView(){
+    /* пределы вида зависят от плана: до дальней комнаты дотянуться можно всегда */
+    var pad = 3;
+    var minX = -CW/(2*SCALE), maxX = CW/SCALE;
+    var minY = -CH/(2*SCALE), maxY = CH/SCALE;
+    if (state.rooms.length){
+      var mnx = Infinity, mny = Infinity, mxx = 0, mxy = 0;
+      state.rooms.forEach(function(r){ var p = norm(r); mnx = Math.min(mnx, p.x); mny = Math.min(mny, p.y); mxx = Math.max(mxx, p.x+p.w); mxy = Math.max(mxy, p.y+p.h); });
+      minX = Math.min(minX, mnx - pad - CW/SCALE);
+      maxX = Math.max(maxX, mxx + pad);
+      minY = Math.min(minY, mny - pad - CH/SCALE);
+      maxY = Math.max(maxY, mxy + pad);
+    }
+    view.x = Math.min(maxX, Math.max(minX, view.x));
+    view.y = Math.min(maxY, Math.max(minY, view.y));
+  }
+  /* выравнивание краёв комнаты к краям соседних: вся комната сдвигается целиком, размер не меняется */
+  function snapRoomTo(x1, y1, x2, y2, skipId){
+    var edgesX = [], edgesY = [];
+    state.rooms.forEach(function(r){
+      if (r.id === skipId) return;
+      var p = norm(r); edgesX.push(p.x, p.x+p.w); edgesY.push(p.y, p.y+p.h);
+    });
+    function bestShift(val, edges){
+      var b = null;
+      edges.forEach(function(e){ var d = Math.abs(val-e); if (d <= MAGNET && (!b || d < b.d)) b = { d: d, s: e - val }; });
+      return b;
+    }
+    var sx1 = bestShift(x1, edgesX), sx2 = bestShift(x2, edgesX);
+    var dx = 0;
+    if (sx1 && sx2) dx = (sx1.d <= sx2.d) ? sx1.s : sx2.s; else if (sx1) dx = sx1.s; else if (sx2) dx = sx2.s;
+    var sy1 = bestShift(y1, edgesY), sy2 = bestShift(y2, edgesY);
+    var dy = 0;
+    if (sy1 && sy2) dy = (sy1.d <= sy2.d) ? sy1.s : sy2.s; else if (sy1) dy = sy1.s; else if (sy2) dy = sy2.s;
+    return { x1: r2(x1+dx), y1: r2(y1+dy), x2: r2(x2+dx), y2: r2(y2+dy) };
+  }
+
+  /* если комната легла на существующую — минимальный сдвиг по осям, встаёт вплотную */
+  function resolveOverlap(x1, y1, x2, y2, skipId){
+    for (var iter=0; iter<8; iter++){
+      var pushed = false;
+      for (var i=0;i<state.rooms.length;i++){
+        var r = state.rooms[i]; if (r.id === skipId) continue;
+        var p = norm(r);
+        var ox = Math.min(x2, p.x+p.w) - Math.max(x1, p.x);
+        var oy = Math.min(y2, p.y+p.h) - Math.max(y1, p.y);
+        if (ox > 0.001 && oy > 0.001){
+          if (ox <= oy){
+            var dx = ((x1+x2)/2 < (p.x + p.w/2)) ? -(p.x - x2) : (p.x + p.w - x1);
+            x1 = r2(x1+dx); x2 = r2(x2+dx);
+          } else {
+            var dy = ((y1+y2)/2 < (p.y + p.h/2)) ? -(p.y - y2) : (p.y + p.h - y1);
+            y1 = r2(y1+dy); y2 = r2(y2+dy);
+          }
+          pushed = true;
+        }
+      }
+      if (!pushed) break;
+    }
+    return { x1: r2(x1), y1: r2(y1), x2: r2(x2), y2: r2(y2) };
+  }
+
+  /* размещение без пересечений: перебираем «пристёгивания» к краям соседей, берём ближайшее к точке касания */
+  function overlapsAny(x1, y1, x2, y2, skipId){
+    for (var i=0;i<state.rooms.length;i++){
+      var r = state.rooms[i]; if (r.id === skipId) continue;
+      var p = norm(r);
+      if (Math.min(x2, p.x+p.w) - Math.max(x1, p.x) > 0.001 &&
+          Math.min(y2, p.y+p.h) - Math.max(y1, p.y) > 0.001) return true;
+    }
+    return false;
+  }
+  function fitRoom(x1, y1, x2, y2, skipId, ax, ay){
+    if (!overlapsAny(x1, y1, x2, y2, skipId)) return { x1: r2(x1), y1: r2(y1), x2: r2(x2), y2: r2(y2) };
+    var w = x2-x1, h = y2-y1, best = null;
+    state.rooms.forEach(function(r){
+      if (r.id === skipId) return;
+      var p = norm(r);
+      var cands = [
+        { x1: r2(p.x - w), y1: y1, x2: r2(p.x), y2: y2 },
+        { x1: r2(p.x + p.w), y1: y1, x2: r2(p.x + p.w + w), y2: y2 },
+        { x1: x1, y1: r2(p.y - h), x2: x2, y2: r2(p.y) },
+        { x1: x1, y1: r2(p.y + p.h), x2: x2, y2: r2(p.y + p.h + h) }
+      ];
+      cands.forEach(function(c){
+        if (overlapsAny(c.x1, c.y1, c.x2, c.y2, skipId)) return;
+        var d = Math.pow((c.x1+c.x2)/2 - ax, 2) + Math.pow((c.y1+c.y2)/2 - ay, 2);
+        if (!best || d < best.d) best = { d: d, x1: c.x1, y1: c.y1, x2: c.x2, y2: c.y2 };
+      });
+    });
+    if (best) return { x1: best.x1, y1: best.y1, x2: best.x2, y2: best.y2 };
+    return resolveOverlap(x1, y1, x2, y2, skipId); /* редкий запасной вариант */
+  }
+
+  function panBy(dxClient, dyClient){
+    /* дельты приходят в клиентских пикселях — переводим в пиксели холста */
+    var rect = cv.getBoundingClientRect();
+    var kx = rect.width ? CW/rect.width : 1, ky = rect.height ? CH/rect.height : 1;
+    view.x -= dxClient*kx/SCALE; view.y -= dyClient*ky/SCALE;
+    clampView(); render();
+  }
+
+  /* ---------- отрисовка ---------- */
+  function drawGrid(){
+    ctx.fillStyle='#f7faf7'; ctx.fillRect(0,0,CW,CH);
+    var step = px(GRID);
+    var kx0 = Math.floor(view.x*SCALE/step) - 1, kx1 = kx0 + Math.ceil(CW/step) + 2;
+    var ky0 = Math.floor(view.y*SCALE/step) - 1, ky1 = ky0 + Math.ceil(CH/step) + 2;
+    ctx.strokeStyle='#eef3f0'; ctx.lineWidth=1;
+    for (var k=kx0;k<=kx1;k++){ var gx=k*step; ctx.beginPath(); ctx.moveTo(gx,0); ctx.lineTo(gx,CH); ctx.stroke(); }
+    for (var k2=ky0;k2<=ky1;k2++){ var gy=k2*step; ctx.beginPath(); ctx.moveTo(0,gy); ctx.lineTo(CW,gy); ctx.stroke(); }
+  }
+  function drawOpening(o){
+    var r = byId(o.roomId); if (!r) return;
+    var p = norm(r), gap = px(o.w);
+    var isDoor = o.kind==='door';
+    var col = isDoor ? (o.entry ? '#f2a25c' : '#0e6b4f') : '#1565c0';
+    ctx.save();
+    if (o.side==='top' || o.side==='bottom'){
+      var yy = o.side==='top' ? px(p.y) : px(p.y+p.h);
+      var xx = px(p.x) + o.t*(px(p.w)-gap);
+      /* вырезаем стену под проём */
+      ctx.strokeStyle='#f7faf7'; ctx.lineWidth = isDoor ? 7 : Math.max(7, (o.wt||0.3)*SCALE);
+      ctx.beginPath(); ctx.moveTo(xx,yy); ctx.lineTo(xx+gap,yy); ctx.stroke();
+      if (isDoor){
+        /* полотно перпендикулярно стене + дуга открывания внутрь комнаты; swing: 0 — петля у начала стены, 1 — у конца */
+        var down = o.side==='top';
+        var dR = down ? 1 : -1;
+        /* out: 1 — открывание наружу (дуга и полотно в другую сторону от комнаты) */
+        var dDown = down !== !!o.out;
+        var hx = (o.swing ? xx+gap : xx);
+        var dArc = dDown ? (o.swing ? [Math.PI/2, Math.PI] : [0, Math.PI/2]) : (o.swing ? [Math.PI, Math.PI*1.5] : [0, -Math.PI/2, true]);
+        if (o.entry){ ctx.fillStyle='rgba(232,121,43,0.13)'; ctx.beginPath(); ctx.moveTo(hx,yy); ctx.arc(hx,yy,gap,dArc[0],dArc[1],dArc[2]); ctx.closePath(); ctx.fill(); }
+        ctx.strokeStyle=col; ctx.lineWidth = o.entry ? 3.5 : 2.5;
+        ctx.beginPath(); ctx.moveTo(hx,yy); ctx.lineTo(hx, yy + (dDown ? gap : -gap)); ctx.stroke();
+        ctx.lineWidth=1.4; ctx.beginPath(); ctx.arc(hx,yy,gap,dArc[0],dArc[1],dArc[2]); ctx.stroke();
+        ctx.fillStyle=col; ctx.font='10px sans-serif'; ctx.textAlign='center';
+        ctx.fillText((o.entry?'вход · ':'')+'высота '+fmt(o.h||2.05)+' м', xx+gap/2, yy + dR*12);
+        ctx.textAlign='left';
+      } else {
+        /* окно: стена рисуется полосой толщиной o.wt (визуально видна), стекло утоплено на треть толщины от улицы,
+           подоконник у внутренней грани, подпись ширина×высота и толщина стены */
+        var topSide = o.side==='top';
+        var dir = topSide ? 1 : -1;                          /* от наружной грани внутрь комнаты */
+        var wt = o.wt || 0.3;
+        var half = Math.max(3.5, wt*SCALE/2);
+        var outY = yy - dir*half, innY = yy + dir*half;
+        var marg = 0.15*SCALE;                               /* полоса чуть шире проёма — видно толщину стены */
+        var bx0 = xx - marg, bwid = gap + marg*2;
+        ctx.fillStyle='#f4f2ec'; ctx.fillRect(bx0, outY, bwid, half*2);
+        ctx.strokeStyle='#16211c'; ctx.lineWidth=1.2;
+        ctx.strokeRect(bx0, outY, bwid, half*2);
+        var g1 = outY + dir*(wt*0.35*SCALE);                 /* стекло: треть толщины от улицы */
+        var g2 = g1 + dir*2.2;                               /* стеклопакет ~7 см */
+        ctx.strokeStyle=col; ctx.lineWidth=1.5;
+        ctx.beginPath(); ctx.moveTo(xx, g1); ctx.lineTo(xx+gap, g1); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(xx, g2); ctx.lineTo(xx+gap, g2); ctx.stroke();
+        ctx.lineWidth=2.5;                                   /* подоконник */
+        ctx.beginPath(); ctx.moveTo(xx, innY); ctx.lineTo(xx+gap, innY); ctx.stroke();
+        ctx.lineWidth=1.5;                                   /* боковые откосы */
+        ctx.beginPath(); ctx.moveTo(xx, g1); ctx.lineTo(xx, innY); ctx.moveTo(xx+gap, g1); ctx.lineTo(xx+gap, innY); ctx.stroke();
+        ctx.fillStyle=col; ctx.font='10px sans-serif'; ctx.textAlign='center';
+        ctx.fillText(fmt(o.w)+'×'+fmt(o.h||1.5)+' · стена '+fmt(wt), xx+gap/2, innY + dir*12);
+        ctx.fillText('от пола '+fmt(o.s===undefined?0.9:o.s), xx+gap/2, innY + dir*24);
+        ctx.textAlign='left';
+      }
+    } else {
+      var xx2 = o.side==='left' ? px(p.x) : px(p.x+p.w);
+      var yy2 = px(p.y) + o.t*(px(p.h)-gap);
+      ctx.strokeStyle='#f7faf7'; ctx.lineWidth = isDoor ? 7 : Math.max(7, (o.wt||0.3)*SCALE);
+      ctx.beginPath(); ctx.moveTo(xx2,yy2); ctx.lineTo(xx2,yy2+gap); ctx.stroke();
+      if (isDoor){
+        var right = o.side==='left';
+        var dR2 = right ? 1 : -1;
+        var dRight = right !== !!o.out;
+        var hy = (o.swing ? yy2+gap : yy2);
+        var vArc = dRight ? (o.swing ? [-Math.PI/2, 0] : [0, Math.PI/2]) : (o.swing ? [Math.PI, Math.PI*1.5] : [Math.PI/2, Math.PI]);
+        if (o.entry){ ctx.fillStyle='rgba(232,121,43,0.13)'; ctx.beginPath(); ctx.moveTo(xx2,hy); ctx.arc(xx2,hy,gap,vArc[0],vArc[1],vArc[2]); ctx.closePath(); ctx.fill(); }
+        ctx.strokeStyle=col; ctx.lineWidth = o.entry ? 3.5 : 2.5;
+        ctx.beginPath(); ctx.moveTo(xx2,hy); ctx.lineTo(xx2 + (dRight ? gap : -gap), hy); ctx.stroke();
+        ctx.lineWidth=1.4; ctx.beginPath(); ctx.arc(xx2,hy,gap,vArc[0],vArc[1],vArc[2]); ctx.stroke();
+        ctx.fillStyle=col; ctx.font='10px sans-serif'; ctx.textAlign='center';
+        ctx.fillText((o.entry?'вход · ':'')+'высота '+fmt(o.h||2.05)+' м', xx2 + dR2*30, yy2+gap/2);
+        ctx.textAlign='left';
+      } else {
+        /* окно на вертикальной стене: полоса толщиной o.wt, стекло, подоконник, подпись */
+        var leftSide = o.side==='left';
+        var dir2 = leftSide ? 1 : -1;
+        var wt = o.wt || 0.3;
+        var half = Math.max(3.5, wt*SCALE/2);
+        var outX = xx2 - dir2*half, innX = xx2 + dir2*half;
+        var marg = 0.15*SCALE;
+        var by0 = yy2 - marg, bh = gap + marg*2;
+        ctx.fillStyle='#f4f2ec'; ctx.fillRect(outX, by0, half*2, bh);
+        ctx.strokeStyle='#16211c'; ctx.lineWidth=1.2;
+        ctx.strokeRect(outX, by0, half*2, bh);
+        var g1x = outX + dir2*(wt*0.35*SCALE);
+        var g2x = g1x + dir2*2.2;
+        ctx.strokeStyle=col; ctx.lineWidth=1.5;
+        ctx.beginPath(); ctx.moveTo(g1x, yy2); ctx.lineTo(g1x, yy2+gap); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(g2x, yy2); ctx.lineTo(g2x, yy2+gap); ctx.stroke();
+        ctx.lineWidth=2.5;                                   /* подоконник */
+        ctx.beginPath(); ctx.moveTo(innX, yy2); ctx.lineTo(innX, yy2+gap); ctx.stroke();
+        ctx.lineWidth=1.5;                                   /* боковые откосы */
+        ctx.beginPath(); ctx.moveTo(g1x, yy2); ctx.lineTo(innX, yy2); ctx.moveTo(g1x, yy2+gap); ctx.lineTo(innX, yy2+gap); ctx.stroke();
+        ctx.fillStyle=col; ctx.font='10px sans-serif'; ctx.textAlign='center';
+        ctx.fillText(fmt(o.w)+'×'+fmt(o.h||1.5)+' · стена '+fmt(wt), innX + dir2*28, yy2+gap/2 - 6);
+        ctx.fillText('от пола '+fmt(o.s===undefined?0.9:o.s), innX + dir2*28, yy2+gap/2 + 6);
+        ctx.textAlign='left';
+      }
+    }
+    ctx.restore();
+  }
+  function drawWallPreview(b, kind){
+    var gap = px(parseFloat(document.getElementById('ow').value)||0.9);
+    ctx.save(); ctx.setLineDash([5,4]); ctx.lineWidth=3;
+    ctx.strokeStyle = kind==='door' ? '#0e6b4f' : '#1565c0';
+    if (b.horiz){
+      var x0 = Math.max(b.x0, Math.min(b.mxPx-gap/2, b.x0+b.len-gap));
+      ctx.beginPath(); ctx.moveTo(x0,b.y0); ctx.lineTo(x0+gap,b.y0); ctx.stroke();
+    } else {
+      var y0 = Math.max(b.y0, Math.min(b.myPx-gap/2, b.y0+b.len-gap));
+      ctx.beginPath(); ctx.moveTo(b.x0,y0); ctx.lineTo(b.x0,y0+gap); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function drawHandles(r){
+    var p = norm(r);
+    [['tl',p.x,p.y],['tr',p.x+p.w,p.y],['bl',p.x,p.y+p.h],['br',p.x+p.w,p.y+p.h]].forEach(function(h){
+      ctx.fillStyle='#0e6b4f'; ctx.fillRect(px(h[1])-4, px(h[2])-4, 8, 8);
+      ctx.strokeStyle='#fff'; ctx.lineWidth=1.5; ctx.strokeRect(px(h[1])-4, px(h[2])-4, 8, 8);
+    });
+  }
+  /* жирная линия вдоль выбранного/подсвеченного УЧАСТКА стены (lo..hi в метрах от начала стены) */
+  function strokeWallSeg(p, side, lo, hi, color, width){
+    var x0, y0, horiz = (side==='top' || side==='bottom');
+    if (side==='top'){ x0 = p.x; y0 = p.y; }
+    else if (side==='bottom'){ x0 = p.x; y0 = p.y+p.h; }
+    else if (side==='left'){ x0 = p.x; y0 = p.y; }
+    else { x0 = p.x+p.w; y0 = p.y; }
+    ctx.save();
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round';
+    ctx.beginPath();
+    if (horiz){ ctx.moveTo(px(x0+lo), px(y0)); ctx.lineTo(px(x0+hi), px(y0)); }
+    else { ctx.moveTo(px(x0), px(y0+lo)); ctx.lineTo(px(x0), px(y0+hi)); }
+    ctx.stroke();
+    ctx.restore();
+  }
+  function render(){
+    if (!ctx) return;
+    drawGrid();
+    ctx.save();
+    ctx.translate(-view.x*SCALE, -view.y*SCALE);
+    state.rooms.forEach(function(r){
+      var st = RTYPES[r.type] || RTYPES['Жилая'];
+      var p = norm(r), sel = (r.id===selId);
+      ctx.fillStyle = st.fill; ctx.fillRect(px(p.x),px(p.y),px(p.w),px(p.h));
+      ctx.lineWidth = sel?4:2.5; ctx.strokeStyle = st.line;
+      drawRoomEdges(r, p);
+      var rcx = px(p.x)+px(p.w)/2, rcy = px(p.y)+px(p.h)/2;
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = st.line;
+      ctx.fillText(r.type, rcx, rcy - 8);
+      ctx.font = '11px sans-serif'; ctx.fillStyle = '#16211c';
+      ctx.fillText(fmt(p.w)+'×'+fmt(p.h)+' м', rcx, rcy + 7);
+      ctx.fillText(fmt(p.w*p.h)+' м²', rcx, rcy + 21);
+      /* длина каждого участка каждой стены — внутри комнаты у стены;
+         участки = стена минус проёмы минус убранные проходы (✂ Стена) */
+      ctx.font = '11px sans-serif'; ctx.fillStyle = '#5d6a63';
+      ['top','bottom','left','right'].forEach(function(side){
+        wallLabelSegs(r, side).forEach(function(sg){
+          if ((sg[1]-sg[0])*SCALE < 22) return; /* короче 22 px — подпись не влезает без наложения */
+          var mid = (sg[0]+sg[1])/2, tl = fmt(sg[1]-sg[0]);
+          if (side==='top') ctx.fillText(tl, px(p.x+mid), px(p.y)+14);
+          else if (side==='bottom') ctx.fillText(tl, px(p.x+mid), px(p.y+p.h)-8);
+          else if (side==='left'){
+            ctx.save(); ctx.translate(px(p.x)+13, px(p.y+mid)); ctx.rotate(-Math.PI/2);
+            ctx.fillText(tl, 0, 0); ctx.restore();
+          } else {
+            ctx.save(); ctx.translate(px(p.x+p.w)-4, px(p.y+mid)); ctx.rotate(-Math.PI/2);
+            ctx.fillText(tl, 0, 0); ctx.restore();
+          }
+        });
+      });
+      ctx.textAlign = 'left';
+    });
+    state.ops.forEach(drawOpening);
+    /* режим двери/окна: подсвечиваем все стены — понятно, где кликать */
+    if (tool==='door' || tool==='window'){
+      ctx.save();
+      ctx.strokeStyle = tool==='door' ? 'rgba(14,107,79,.30)' : 'rgba(21,101,192,.30)';
+      ctx.lineWidth = 8;
+      state.rooms.forEach(function(r){ drawRoomEdges(r, norm(r)); });
+      ctx.restore();
+    }
+    if (drag.mode==='draw' && drag.cur){
+      var a=drag.start, b=drag.cur;
+      var x1=Math.min(a.x,b.x), y1=Math.min(a.y,b.y), x2=Math.max(a.x,b.x), y2=Math.max(a.y,b.y);
+      ctx.save(); ctx.setLineDash([6,4]); ctx.strokeStyle='#0e6b4f'; ctx.lineWidth=2;
+      ctx.strokeRect(px(x1),px(y1),px(x2-x1),px(y2-y1));
+      ctx.setLineDash([]);
+      ctx.fillStyle='#0e6b4f'; ctx.font='bold 12px sans-serif'; ctx.textAlign='center';
+      ctx.fillText(fmt(x2-x1)+'×'+fmt(y2-y1)+' м', px((x1+x2)/2), px(y1)-14);
+      ctx.restore(); ctx.textAlign='left';
+    }
+    if (hover) drawWallPreview(hover, tool==='door'?'door':'window');
+    /* новичку: пока комнат нет — призрак-подсказка прямо на сетке */
+    if (!state.rooms.length){
+      var gw = 5, gh = 3.5;
+      var gx = view.x + (CW/SCALE - gw)/2, gy = view.y + (CH/SCALE - gh)/2;
+      ctx.save(); ctx.setLineDash([9,7]); ctx.strokeStyle='#0e6b4f'; ctx.lineWidth=2.5;
+      ctx.strokeRect(px(gx),px(gy),px(gw),px(gh));
+      ctx.setLineDash([]);
+      ctx.fillStyle='#0e6b4f'; ctx.font='bold 15px sans-serif'; ctx.textAlign='center';
+      ctx.fillText('Зажмите мышь и растяните комнату здесь', px(gx+gw/2), px(gy+gh/2)-4);
+      ctx.font='12px sans-serif'; ctx.fillStyle='#5d6a63';
+      ctx.fillText('или откройте готовый шаблон в панели слева', px(gx+gw/2), px(gy+gh/2)+14);
+      ctx.restore(); ctx.textAlign='left';
+    }
+    if (wallSel && !drag.mode){
+      var wsr = byId(wallSel.roomId);
+      if (wsr){
+        if (wallSel.gap){ strokeWallSeg(norm(wsr), wallSel.side, wallSel.gapLo, wallSel.gapHi, '#f2a25c', 6); }
+        else if (wallSel.openingOp){
+          var oo = state.ops.filter(function(o){ return o.id===wallSel.openingOp; })[0];
+          if (oo){ var wpr = norm(wsr), wL2 = (wallSel.side==='top'||wallSel.side==='bottom') ? wpr.w : wpr.h;
+            strokeWallSeg(wpr, wallSel.side, cm(oo.t*(wL2-oo.w)), cm(oo.t*(wL2-oo.w)+oo.w), '#f2a25c', 6); }
+        } else strokeWallSeg(norm(wsr), wallSel.side, wallSel.segLo, wallSel.segHi, '#f2a25c', 6);
+      }
+    }
+    if (wallHover && !drag.mode){ var hw = byId(wallHover.roomId); if (hw){ var wLo = wallHover.gap ? wallHover.gapLo : wallHover.segLo, wHi = wallHover.gap ? wallHover.gapHi : wallHover.segHi; strokeWallSeg(norm(hw), wallHover.side, wLo, wHi, wallHover.otherId ? '#2bd392' : '#1565c0', 5); } }
+    var sr = byId(selId); if (sr) drawHandles(sr);
+    ctx.restore();
+    updateTotals();
+  }
+
+  /* ---------- стены для дверей/окон ---------- */
+  /* все стены под курсором (по возрастанию расстояния) — нужно для выбора участка у угла */
+  function wallCands(mxM, myM){
+    var list = [];
+    state.rooms.forEach(function(r){
+      var p = norm(r);
+      var walls = [
+        {side:'top',    horiz:true,  x0:px(p.x), y0:px(p.y),       len:px(p.w), d:Math.abs(myM-p.y)},
+        {side:'bottom', horiz:true,  x0:px(p.x), y0:px(p.y+p.h),   len:px(p.w), d:Math.abs(myM-(p.y+p.h))},
+        {side:'left',   horiz:false, x0:px(p.x), y0:px(p.y),       len:px(p.h), d:Math.abs(mxM-p.x)},
+        {side:'right',  horiz:false, x0:px(p.x+p.w), y0:px(p.y),   len:px(p.h), d:Math.abs(mxM-(p.x+p.w))}
+      ];
+      walls.forEach(function(w){
+        var along = w.horiz ? (mxM - w.x0/SCALE) : (myM - w.y0/SCALE);
+        if (along < -0.1 || along > w.len/SCALE + 0.1) return;
+        list.push({d:w.d, roomId:r.id, side:w.side, horiz:w.horiz, x0:w.x0, y0:w.y0, len:w.len});
+      });
+    });
+    list.sort(function(u,v){ return u.d - v.d; });
+    return list;
+  }
+  function nearestWall(mxM, myM){
+    var c = wallCands(mxM, myM);
+    return (c.length && c[0].d <= 0.35) ? c[0] : null;
+  }
+  function placeOpening(kind, mxM, myM){
+    var w = r2(parseFloat(document.getElementById('ow').value)||0.9);
+    var b = nearestWall(mxM,myM);
+    if (!b) return;
+    var lenM = b.len/SCALE;
+    if (w > lenM - 0.1) w = r2(lenM - 0.1);
+    if (w < 0.3) return;
+    var alongM = b.horiz ? mxM : myM;
+    /* для вертикальной стены отсчёт идёт по Y, для горизонтальной — по X */
+    var wall0 = (b.horiz ? b.x0 : b.y0)/SCALE;
+    var gapStart = Math.max(wall0, Math.min(alongM - w/2, wall0 + lenM - w));
+    var t = lenM > w ? (gapStart - wall0)/(lenM - w) : 0;
+    pushHistory();
+    var op = { id: state.nextId++, kind: kind, roomId: b.roomId, side: b.side, t: r2(t*100)/100, w: w };
+    if (kind === 'window'){ op.h = 1.5; op.s = 0.9; op.wt = 0.3; }
+    if (kind === 'door'){ op.h = 2.05; }
+    state.ops.push(op);
+    render();
+  }
+
+  /* ---------- убрать общую стену двух комнат ---------- */
+  function sharedWalls(mxM, myM){
+    var list = [], seen = {};
+    for (var i=0;i<state.rooms.length;i++) for (var j=0;j<state.rooms.length;j++){
+      if (i===j) continue;
+      var A = norm(state.rooms[i]), B = norm(state.rooms[j]);
+      var aR = A.x+A.w, aB = A.y+A.h, bR = B.x+B.w, bB = B.y+B.h;
+      var ida = state.rooms[i].id, idb = state.rooms[j].id;
+      [
+        { horiz:true,  coord: aR, near: Math.abs(aR - B.x) <= 0.06 },
+        { horiz:true,  coord: A.x, near: Math.abs(A.x - bR) <= 0.06 },
+        { horiz:false, coord: aB, near: Math.abs(aB - B.y) <= 0.06 },
+        { horiz:false, coord: A.y, near: Math.abs(A.y - bB) <= 0.06 }
+      ].forEach(function(c){
+        if (!c.near) return;
+        var t1, t2;
+        if (c.horiz){ t1 = Math.max(A.y,B.y); t2 = Math.min(aB,bB); }
+        else { t1 = Math.max(A.x,B.x); t2 = Math.min(aR,bR); }
+        if (t2 - t1 <= 0.2) return;
+        var pos = c.horiz ? myM : mxM;
+        if (pos < t1 - 0.1 || pos > t2 + 0.1) return;
+        var d = c.horiz ? Math.abs(mxM - c.coord) : Math.abs(myM - c.coord);
+        if (d > 0.35) return;
+        var key = Math.min(ida,idb) + '-' + Math.max(ida,idb) + (c.horiz ? 'v' : 'h');
+        if (seen[key]) return;
+        seen[key] = 1;
+        list.push({ d: d, a: ida, b: idb });
+      });
+    }
+    list.sort(function(x,y){ return x.d - y.d; });
+    return list;
+  }
+  function placeWallGap(m){
+    var list = sharedWalls(m.x, m.y);
+    if (!list.length){ flash('Общей стены двух комнат здесь нет — убирается только стена между вплотную стоящими комнатами'); return; }
+    var w = null;
+    for (var k=0;k<list.length;k++){
+      var c = list[k];
+      var has = (state.gaps||[]).some(function(g){ return (g.a===c.a&&g.b===c.b)||(g.a===c.b&&g.b===c.a); });
+      if (!has){ w = c; break; }
+    }
+    if (!w){ flash('Стена между этими комнатами уже убрана'); return; }
+    pushHistory();
+    state.gaps.push({ a: w.a, b: w.b });
+    render();
+    flash('Стена убрана — комнаты соединены проходом');
+  }
+  /* участки стены комнаты, где стоит убранная общая стена (пересчитываются на лету) */
+  function wallSkips(r, side, local){
+    var p = norm(r), res = [];
+    (state.gaps||[]).forEach(function(g){
+      var other = null;
+      if (g.a === r.id) other = byId(g.b); else if (g.b === r.id) other = byId(g.a);
+      if (!other) return;
+      var q = norm(other), lo, hi;
+      if (side==='right' && Math.abs(p.x+p.w - q.x) <= 0.06){ lo = Math.max(p.y, q.y); hi = Math.min(p.y+p.h, q.y+q.h); }
+      else if (side==='left' && Math.abs(p.x - (q.x+q.w)) <= 0.06){ lo = Math.max(p.y, q.y); hi = Math.min(p.y+p.h, q.y+q.h); }
+      else if (side==='top' && Math.abs(p.y - (q.y+q.h)) <= 0.06){ lo = Math.max(p.x, q.x); hi = Math.min(p.x+p.w, q.x+q.w); }
+      else if (side==='bottom' && Math.abs(p.y+p.h - q.y) <= 0.06){ lo = Math.max(p.x, q.x); hi = Math.min(p.x+p.w, q.x+q.w); }
+      else return;
+      if (local){ /* для подписей и выделения — в координатах стены; для рисования — мировые */
+        var w0 = (side==='top' || side==='bottom') ? p.x : p.y;
+        lo = r2(lo - w0); hi = r2(hi - w0);
+      }
+      if (hi - lo > 0.05) res.push([lo, hi]);
+    });
+    return res;
+  }
+  /* сдвиг КРАЯ убранного прохода: край проходит торцом комнаты — двигаем этот торец.
+     Сжатие комнаты-торца безопасно; растяжение проверяем на пересечения.
+     Возвращает true, если сдвиг применён */
+  function moveGapEdge(R, side, edgeOld, edgeNew, w0){
+    var p = norm(R);
+    var horiz = (side==='top' || side==='bottom');
+    var coord = horiz ? (side==='top' ? p.y : p.y+p.h) : (side==='left' ? p.x : p.x+p.w);
+    var eo = r2(w0 + edgeOld), en = r2(w0 + edgeNew); /* края приходят в координатах стены — переводим в мировые */
+    var moved = null;
+    state.rooms.forEach(function(N){
+      if (moved || N.id === R.id) return;
+      var q = norm(N);
+      var nc = horiz ? ((Math.abs(q.y - coord) <= 0.06) ? q.y : ((Math.abs(q.y+q.h - coord) <= 0.06) ? q.y+q.h : null))
+                     : ((Math.abs(q.x - coord) <= 0.06) ? q.x : ((Math.abs(q.x+q.w - coord) <= 0.06) ? q.x+q.w : null));
+      if (nc === null) return;
+      var a1 = horiz ? q.x : q.y, a2 = horiz ? q.x+q.w : q.y+q.h;
+      if (Math.abs(a1 - eo) <= 0.06) moved = { r: N, low: true };
+      else if (Math.abs(a2 - eo) <= 0.06) moved = { r: N, low: false };
+    });
+    if (!moved){
+      var a1r = horiz ? p.x : p.y, a2r = horiz ? p.x+p.w : p.y+p.h;
+      if (Math.abs(a1r - eo) <= 0.06) moved = { r: R, low: true };
+      else if (Math.abs(a2r - eo) <= 0.06) moved = { r: R, low: false };
+    }
+    if (!moved) return false;
+    var rr = moved.r, qq = norm(rr);
+    var dlt = r2(en - eo);
+    if (moved.low){ if (horiz) rr.x1 = r2(qq.x + dlt); else rr.y1 = r2(qq.y + dlt); }
+    else { if (horiz) rr.x2 = r2(qq.x+qq.w + dlt); else rr.y2 = r2(qq.y+qq.h + dlt); }
+    var nn = norm(rr);
+    function revert(){
+      if (moved.low){ if (horiz) rr.x1 = qq.x; else rr.y1 = qq.y; }
+      else { if (horiz) rr.x2 = qq.x+qq.w; else rr.y2 = qq.y+qq.h; }
+    }
+    if (nn.w < 0.2995 || nn.h < 0.2995){ revert(); return false; }
+    if ((moved.low && dlt < 0) || (!moved.low && dlt > 0)){
+      /* растяжение: растянутая комната не должна наехать на другие */
+      if (overlapsAny(nn.x, nn.y, nn.x+nn.w, nn.y+nn.h, rr.id)){ revert(); return false; }
+    }
+    return true;
+  }
+  /* линия стены с вырезами-проходами; на краях прохода — короткие поперечные насечки */
+  function strokeWithGaps(s0, s1, c, horiz, skips){
+    var segs = [[s0, s1]];
+    (skips||[]).forEach(function(iv){
+      var out = [];
+      segs.forEach(function(sg){
+        if (iv[1] <= sg[0] + 0.001 || iv[0] >= sg[1] - 0.001){ out.push(sg); return; }
+        if (iv[0] > sg[0] + 0.001) out.push([sg[0], iv[0]]);
+        if (iv[1] < sg[1] - 0.001) out.push([iv[1], sg[1]]);
+      });
+      segs = out;
+    });
+    segs.forEach(function(sg){
+      if (sg[1] - sg[0] <= 0.001) return;
+      ctx.beginPath();
+      if (horiz){ ctx.moveTo(px(sg[0]), px(c)); ctx.lineTo(px(sg[1]), px(c)); }
+      else { ctx.moveTo(px(c), px(sg[0])); ctx.lineTo(px(c), px(sg[1])); }
+      ctx.stroke();
+    });
+    (skips||[]).forEach(function(iv){
+      [iv[0], iv[1]].forEach(function(t){
+        if (t <= s0 + 0.001 || t >= s1 - 0.001) return;
+        ctx.beginPath();
+        if (horiz){ ctx.moveTo(px(t), px(c)-5); ctx.lineTo(px(t), px(c)+5); }
+        else { ctx.moveTo(px(c)-5, px(t)); ctx.lineTo(px(c)+5, px(t)); }
+        ctx.stroke();
+      });
+    });
+  }
+  function drawRoomEdges(r, p){
+    strokeWithGaps(p.x, p.x+p.w, p.y, true, wallSkips(r,'top'));
+    strokeWithGaps(p.x, p.x+p.w, p.y+p.h, true, wallSkips(r,'bottom'));
+    strokeWithGaps(p.y, p.y+p.h, p.x, false, wallSkips(r,'left'));
+    strokeWithGaps(p.y, p.y+p.h, p.x+p.w, false, wallSkips(r,'right'));
+  }
+
+  /* ---------- события холста ---------- */
+  function toM(e){
+    var rect = cv.getBoundingClientRect();
+    var sx = rect.width ? CW/rect.width : 1, sy = rect.height ? CH/rect.height : 1;
+    return { x: (e.clientX-rect.left)*sx/SCALE + view.x, y: (e.clientY-rect.top)*sy/SCALE + view.y };
+  }
+  function handleAt(m){
+    var r = byId(selId); if (!r) return null;
+    var p = norm(r), hit = 10/SCALE;
+    var corners = [['tl',p.x,p.y],['tr',p.x+p.w,p.y],['bl',p.x,p.y+p.h],['br',p.x+p.w,p.y+p.h]];
+    for (var i=0;i<4;i++){
+      if (Math.abs(m.x-corners[i][1])<=hit && Math.abs(m.y-corners[i][2])<=hit) return corners[i][0];
+    }
+    return null;
+  }
+  /* выбор участка на ОДНОЙ стене под курсором */
+  function grabWallSeg(w, m){
+    var R = byId(w.roomId); if (!R) return null;
+    var p = norm(R);
+    var coord = (w.side==='left') ? p.x : (w.side==='right') ? p.x+p.w : (w.side==='top') ? p.y : p.y+p.h;
+    var opp = {left:'right', right:'left', top:'bottom', bottom:'top'}[w.side];
+    var along = w.horiz ? m.x : m.y;
+    var L = w.horiz ? p.w : p.h;
+    var otherId = null, bestOv = 0;
+    state.rooms.forEach(function(N){
+      if (N.id === R.id) return;
+      var q = norm(N);
+      var nc = (opp==='left') ? q.x : (opp==='right') ? q.x+q.w : (opp==='top') ? q.y : q.y+q.h;
+      if (Math.abs(nc - coord) > 0.06) return;
+      var lo, hi;
+      if (w.horiz){ lo = Math.max(p.x, q.x); hi = Math.min(p.x+p.w, q.x+q.w); }
+      else { lo = Math.max(p.y, q.y); hi = Math.min(p.y+p.h, q.y+q.h); }
+      if (hi - lo < 0.2) return;
+      if (along < lo - 0.1 || along > hi + 0.1) return;
+      /* «общая» — только когда стена ЦЕЛИКОМ упирается в соседа: иначе правка
+         «вся» растянет соседа, который на этой линии не заканчивается */
+      if (hi - lo > bestOv && Math.abs(hi - lo - L) < 0.001){ bestOv = hi - lo; otherId = N.id; }
+    });
+    /* стена с проёмами делится на участки: от угла до проёма, между проёмами, от проёма до угла.
+       Тап выбирает УЧАСТОК, а не всю сторону; тап внутрь проёма не выбирает стену */
+    var a = w.horiz ? (m.x - p.x) : (m.y - p.y);
+    var cm = function(x){ return Math.round(x*100)/100; };
+    var opId = null;
+    state.ops.forEach(function(o){
+      if (opId || o.roomId !== R.id || o.side !== w.side) return;
+      var s = cm(o.t * (L - o.w)), e2 = cm(s + o.w);
+      if (a > s + 0.02 && a < e2 - 0.02) opId = o.id;
+      /* палец у края полотна: если проём примыкает к углу (куска с этой стороны нет),
+         тап в 0,06 м от края всё равно открывает проём, а не нулевой кусочек */
+      else if (a >= s - 0.06 && a <= e2 + 0.06 && (s <= 0.02 || e2 >= L - 0.02)) opId = o.id;
+    });
+    if (opId) return { opening: true, roomId: R.id, side: w.side, horiz: w.horiz, opId: opId };
+    var skips = wallSkips(R, w.side, true);
+    /* тап в убранный ножницами проход — сам проход (как проём) */
+    for (var gi = 0; gi < skips.length; gi++){
+      if (a > skips[gi][0] - 0.02 && a < skips[gi][1] + 0.02)
+        return { gap: true, roomId: R.id, side: w.side, horiz: w.horiz, gapLo: skips[gi][0], gapHi: skips[gi][1] };
+    }
+    /* вырезаем проходы из сегментов выделения так же, как в подписях (wallLabelSegs):
+       у кусочка запоминаем, какой край упирается в проход */
+    var segsAll = wallSegments(R, w.side);
+    skips.forEach(function(iv){
+      var nxt = [];
+      segsAll.forEach(function(sg){
+        if (iv[1] <= sg.lo + 0.001 || iv[0] >= sg.hi - 0.001){ nxt.push(sg); return; }
+        if (iv[0] > sg.lo + 0.001) nxt.push({ lo: sg.lo, hi: iv[0], gapHi: true });
+        if (iv[1] < sg.hi - 0.001) nxt.push({ lo: iv[1], hi: sg.hi, gapLo: true });
+      });
+      segsAll = nxt;
+    });
+    var seg = segsAll.filter(function(sg){ return a >= sg.lo - 0.06 && a <= sg.hi + 0.06 && sg.hi - sg.lo >= 0.1; })[0];
+    if (!seg && skips.length && !segsAll.length){
+      /* проход съел всю стену (перекрытие полное) — вся стена и есть проход */
+      var loM = Infinity, hiM = -Infinity;
+      skips.forEach(function(iv){ loM = Math.min(loM, iv[0]); hiM = Math.max(hiM, iv[1]); });
+      return { gap: true, roomId: R.id, side: w.side, horiz: w.horiz, gapLo: loM, gapHi: hiM };
+    }
+    if (!seg){ /* тап пришёлся на нулевой хвост у проёма — берём ближайший НЕПУСТОЙ участок */
+      var nonEmpty = segsAll.filter(function(sg){ return sg.hi - sg.lo >= 0.1; });
+      seg = (nonEmpty.length ? nonEmpty : segsAll).slice().sort(function(u,v2){ return Math.min(Math.abs(a-u.lo), Math.abs(a-u.hi)) - Math.min(Math.abs(a-v2.lo), Math.abs(a-v2.hi)); })[0];
+    }
+    if (!seg) seg = { lo: 0, hi: L };
+    return { roomId: R.id, side: w.side, horiz: w.horiz, otherId: otherId, segLo: seg.lo, segHi: seg.hi, gapLo: seg.gapLo, gapHi: seg.gapHi };
+  }
+  function wallGrabAt(m){
+    var cands = wallCands(m.x, m.y).filter(function(c2){ return c2.d <= 0.36; });
+    if (!cands.length) return null;
+    /* сравниваем все стены в радиусе пальца. Приоритет: 0 — тап ВНУТРЬ полотна (проём,
+       вся зона пальца до 0,35 м — дверь важнее стены), 1 — кусочек стены «от угла/проёма
+       до проёма» (до 0,35 м — тап у угла),
+       2 — целая стена. Кусочки: ближайший к тапу, а при почти равном расстоянии — короче. */
+    var d0 = cands[0].d, bestOp = null, bestPiece = null, allFull = [];
+    for (var i = 0; i < cands.length; i++){
+      var dc = cands[i].d - d0;
+      var g = grabWallSeg(cands[i], m);
+      if (!g) continue;
+      var cl;
+      if (g.opening || g.gap){ cl = 0; }
+      else {
+        var rr = byId(g.roomId);
+        if (!rr) continue;
+        var pp = norm(rr), Lw = g.horiz ? pp.w : pp.h;
+        cl = (g.segHi - g.segLo) < Lw - 0.01 ? 1 : 2;
+      }
+      if (cl === 0){
+        if (!bestOp && dc <= 0.35) bestOp = g;
+      } else if (cl === 1){
+        if (dc <= 0.35 && (!bestPiece || (dc <= 0.03 && (g.segHi - g.segLo) < (bestPiece.segHi - bestPiece.segLo)))) bestPiece = g;
+      } else if (cl === 2){
+        /* запоминаем длину целой стены и попадает ли тап внутрь её сегмента (±0,1):
+           пригодится при выборе между несколькими целыми стенами на одной линии */
+        g.fullLen = r2(g.segHi - g.segLo);
+        /* aInside: тап внутри сегмента в МИРОВЫХ координатах — segLo/segHi отсчитываются
+           от начала стены (top/bottom — от p.x, left/right — от p.y) */
+        var rr2 = byId(g.roomId), pp2 = norm(rr2);
+        var w0 = g.horiz ? pp2.x : pp2.y;
+        var al = g.horiz ? m.x : m.y;
+        g.aInside = al >= w0 + g.segLo - 0.1 && al <= w0 + g.segHi + 0.1;
+        allFull.push(g);
+      }
+    }
+    if (!bestOp && !bestPiece){
+      for (var j = 0; j < allFull.length; j++){
+        var lp = linePiece(allFull[j], m);
+        if (lp) return lp;
+      }
+      for (var k = 0; k < allFull.length; k++){
+        var lc = lineCrossOpening(allFull[k], m);
+        if (lc) return lc;
+      }
+    }
+    if (!bestOp && !bestPiece && allFull.length > 1){
+      /* тап на одной линии (общая стена или ступенька 0,07–0,1 м) ловит несколько целых стен.
+         Отдаём ту, в чей сегмент попал тап; если таких несколько — самую короткую:
+         тап над узкой комнатой (например, коридор 2 на 0,07 ниже коридора) должен вести
+         её стену, а не всю длинную стену соседа */
+      var pool = allFull.filter(function(g){ return g.aInside; });
+      if (!pool.length) pool = allFull;
+      pool = pool.slice().sort(function(u,v){ return u.fullLen - v.fullLen; });
+      return pool[0];
+    }
+    return bestOp || bestPiece || allFull[0] || null;
+  }
+  /* проём СОСЕДА на ПЕРПЕНДИКУЛЯРНОЙ линии, примыкающий к линии этой стены (дверь у угла):
+     палец рядом с дверью, но на перпендикулярной стене — открываем сам проём */
+  function lineCrossOpening(w, m){
+    var R = byId(w.roomId); if (!R) return null;
+    var p = norm(R);
+    var coord = (w.side==='left') ? p.x : (w.side==='right') ? p.x+p.w : (w.side==='top') ? p.y : p.y+p.h;
+    var res = null;
+    state.rooms.forEach(function(N){
+      if (res) return;
+      var q = norm(N);
+      [{ side:'top', horiz:true, c:q.y, w0:q.x, ln:q.w }, { side:'bottom', horiz:true, c:q.y+q.h, w0:q.x, ln:q.w },
+       { side:'left', horiz:false, c:q.x, w0:q.y, ln:q.h }, { side:'right', horiz:false, c:q.x+q.w, w0:q.y, ln:q.h }].forEach(function(wn){
+        if (res || wn.horiz === w.horiz) return;
+        state.ops.forEach(function(o){
+          if (res || o.roomId !== N.id || o.side !== wn.side) return;
+          var s2 = o.t*(wn.ln - o.w);
+          var pv0 = wn.horiz ? (q.x + s2) : (q.y + s2);
+          if (!(coord >= pv0 - 0.06 && coord <= pv0 + o.w + 0.06)) return;
+          if (Math.abs(wn.c - (w.horiz ? m.x : m.y)) > 0.35) return;
+          res = { opening: true, roomId: N.id, side: wn.side, horiz: wn.horiz, opId: o.id };
+        });
+      });
+    });
+    return res;
+  }
+  /* кусочек стены через проёмы ЕЁ ЛИНИИ. Если у тапнутой стены самой проёмов нет,
+     но на этой же линии (параллельный сдвиг до 0,35 м — обычная ступенька 0,07–0,1 м)
+     есть проём — например дверь коридора в общей стене, — палец всё равно «видит»
+     этот проём, и стена выделяется КУСОЧКОМ от угла до этого проёма, а не целиком.
+     Правка такого участка двигает край чужого проёма (комната остаётся на месте). */
+  function linePiece(w, m){
+    var R = byId(w.roomId); if (!R) return null;
+    var p = norm(R);
+    var cm2 = function(x){ return Math.round(x*100)/100; };
+    var coord = (w.side==='left') ? p.x : (w.side==='right') ? p.x+p.w : (w.side==='top') ? p.y : p.y+p.h;
+    var L = w.horiz ? p.w : p.h;
+    var wall0 = w.horiz ? p.x : p.y;
+    var a = w.horiz ? (m.x - wall0) : (m.y - wall0);
+    var panels = [];
+    state.rooms.forEach(function(N){
+      var q = norm(N);
+      [{ side:'top', horiz:true,  c:q.y, w0:q.x, ln:q.w },
+       { side:'bottom', horiz:true,  c:q.y+q.h, w0:q.x, ln:q.w },
+       { side:'left', horiz:false, c:q.x, w0:q.y, ln:q.h },
+       { side:'right', horiz:false, c:q.x+q.w, w0:q.y, ln:q.h }].forEach(function(wn){
+        if (wn.horiz !== w.horiz) return;
+        if (Math.abs(wn.c - coord) > 0.35) return;
+        state.ops.forEach(function(o){
+          if (o.roomId !== N.id || o.side !== wn.side) return;
+          var s2 = o.t*(wn.ln - o.w);
+          var lo = cm2(Math.max(0, wn.w0 + s2 - wall0));
+          var hi = cm2(Math.min(L, lo === 0 ? wn.w0 + s2 - wall0 + o.w : lo + o.w));
+          if (hi - lo > 0.05) panels.push({ lo: lo, hi: hi, roomId: N.id, side: wn.side, w0: wn.w0, opId: o.id });
+        });
+      });
+    });
+    if (!panels.length) return null;
+    panels.sort(function(u,v){ return u.lo - v.lo; });
+    var merged = [];
+    panels.forEach(function(pn){
+      var last = merged[merged.length-1];
+      if (last && pn.lo <= last.hi + 0.01){
+        if (pn.hi > last.hi){ last.hi = pn.hi; last.roomId = pn.roomId; last.side = pn.side; last.w0 = pn.w0; last.opId = pn.opId; }
+      } else merged.push({ lo: pn.lo, hi: pn.hi, roomId: pn.roomId, side: pn.side, w0: pn.w0, opId: pn.opId });
+    });
+    for (var i = 0; i < merged.length; i++){
+      var pn = merged[i];
+      if (a > pn.lo - 0.06 && a < pn.hi + 0.06){
+        /* тап на линии чужого проёма (полотно на той же линии чуть в стороне) — это сам проём */
+        return { opening: true, roomId: pn.roomId, side: pn.side, horiz: w.horiz, opId: pn.opId };
+      }
+    }
+    var lo = 0, hi = L, own = null, ownSide = null, ownW0 = null, isStart = null;
+    for (var j = 0; j < merged.length; j++){
+      if (merged[j].lo >= a){ hi = merged[j].lo; own = merged[j].roomId; ownSide = merged[j].side; ownW0 = merged[j].w0; isStart = true; break; }
+      if (merged[j].hi <= a){ lo = merged[j].hi; own = merged[j].roomId; ownSide = merged[j].side; ownW0 = merged[j].w0; isStart = false; }
+    }
+    if (own === null || hi - lo < L - 0.02 || hi - lo < 0.1) return own === null ? null :
+      { roomId: R.id, side: w.side, horiz: w.horiz, otherId: null, segLo: cm2(lo), segHi: cm2(hi),
+        opRoomId: own, opSide: ownSide, opShift: cm2(ownW0 - wall0), opIsStart: isStart };
+    return null;
+  }
+  /* участки стены ДЛЯ ПОДПИСЕЙ: segments минус убранные проходы (✂ Стена) */
+  function wallLabelSegs(r, side){
+    var skips = wallSkips(r, side, true), out = [];
+    wallSegments(r, side).forEach(function(sg){
+      var pieces = [[sg.lo, sg.hi]];
+      skips.forEach(function(iv){
+        var nxt = [];
+        pieces.forEach(function(pc){
+          if (iv[1] <= pc[0] + 0.001 || iv[0] >= pc[1] - 0.001){ nxt.push(pc); return; }
+          if (iv[0] > pc[0] + 0.001) nxt.push([pc[0], iv[0]]);
+          if (iv[1] < pc[1] - 0.001) nxt.push([iv[1], pc[1]]);
+        });
+        pieces = nxt;
+      });
+      out = out.concat(pieces);
+    });
+    return out;
+  }
+  /* участки стены: [{lo,hi}] в метрах от начала стены (для top/bottom — слева направо, для left/right — сверху вниз) */
+  function wallSegments(R, side){
+    var cm = function(x){ return Math.round(x*100)/100; };
+    var p = norm(R);
+    var L = (side==='top' || side==='bottom') ? p.w : p.h;
+    var pts = state.ops.filter(function(o){ return o.roomId===R.id && o.side===side; })
+      .map(function(o){ return { s: cm(o.t*(L - o.w)), e: cm(o.t*(L - o.w) + o.w) }; })
+      .sort(function(x,y){ return x.s - y.s; });
+    var segs = [], cur = 0;
+    pts.forEach(function(o){
+      if (o.s > cur + 0.05) segs.push({ lo: cm(cur), hi: o.s });
+      if (o.e > cur) cur = o.e;
+    });
+    segs.push({ lo: cm(cur), hi: cm(L) });
+    return segs;
+  }
+  /* стена не может схлопнуть комнату (и соседа) — держим минимум 0.3 м с каждой стороны */
+  function clampWall(c, R, side, B){
+    var p = norm(R);
+    if (side==='top') c = Math.min(c, p.y+p.h-0.3);
+    if (side==='bottom') c = Math.max(c, p.y+0.3);
+    if (side==='left') c = Math.min(c, p.x+p.w-0.3);
+    if (side==='right') c = Math.max(c, p.x+0.3);
+    if (B){
+      var q = norm(B);
+      if (side==='top') c = Math.max(c, q.y+0.3);
+      if (side==='bottom') c = Math.min(c, q.y+q.h-0.3);
+      if (side==='left') c = Math.max(c, q.x+0.3);
+      if (side==='right') c = Math.min(c, q.x+q.w-0.3);
+    }
+    return r2(c);
+  }
+  /* выросшая стена «толкает» комнаты, оказавшиеся у неё на пути: сдвигаем их на дельту роста
+     (по цепочке, пока пересечения не исчезнут) — внутренние стыки и наружный контур следуют за стеной */
+  function pushByWall(movedIds, d, axis){
+    if (!d || Math.abs(d) < 0.001) return;
+    for (var iter=0; iter<8; iter++){
+      var pushedAny = false;
+      state.rooms.forEach(function(r){
+        if (movedIds.indexOf(r.id) >= 0) return;
+        var p = norm(r);
+        for (var j=0;j<movedIds.length;j++){
+          var m = byId(movedIds[j]); if (!m) continue;
+          var q = norm(m);
+          var ox = Math.min(p.x+p.w, q.x+q.w) - Math.max(p.x, q.x);
+          var oy = Math.min(p.y+p.h, q.y+q.h) - Math.max(p.y, q.y);
+          if (ox > 0.001 && oy > 0.001){
+            if (axis==='x'){ r.x1 = r2(p.x + d); r.x2 = r2(p.x + p.w + d); }
+            else { r.y1 = r2(p.y + d); r.y2 = r2(p.y + p.h + d); }
+            pushedAny = true;
+            break;
+          }
+        }
+      });
+      if (!pushedAny) break;
+    }
+  }
+  cv.addEventListener('pointerdown', function(e){
+    e.preventDefault();
+    try { cv.setPointerCapture(e.pointerId); } catch(e2) {} /* курсор может уйти за холст — события не потеряются */
+    pointers[pidOf(e)] = { x: e.clientX, y: e.clientY };
+    /* два пальца — двигаем сетку, что бы ни было активно */
+    if (Object.keys(pointers).length >= 2){ drag = { mode:null }; return; }
+    var m = toM(e);
+    if (tool==='room'){
+      pushHistory();
+      drag = { mode:'draw', start:{ x: mg(snap(m.x),'x'), y: mg(snap(m.y),'y') }, cur:null };
+    } else if (tool==='door' || tool==='window'){
+      placeOpening(tool, m.x, m.y);
+    } else if (tool==='wall'){
+      placeWallGap(m);
+    } else if (tool==='select'){
+      var h = handleAt(m);
+      var wg = wallGrabAt(m);
+      if (wg && !wg.opening){
+        /* участок стены имеет приоритет над угловой ручкой: тап выберет участок,
+           а перетаскивание у угла переключится на ручку (cornerPend) */
+        var wR = byId(wg.roomId), wp = norm(wR);
+        var hPend = handleAt(m);
+        drag = { mode:'wall', roomId:wg.roomId, side:wg.side, horiz:wg.horiz, otherId:wg.otherId, segLo:wg.segLo, segHi:wg.segHi, gap:wg.gap, gapLo:wg.gapLo, gapHi:wg.gapHi, opRoomId:wg.opRoomId, opSide:wg.opSide, opShift:wg.opShift, opIsStart:wg.opIsStart, mx:m.x, my:m.y, cornerPend:hPend,
+                 p0: (wg.side==='left') ? wp.x : (wg.side==='right') ? wp.x+wp.w : (wg.side==='top') ? wp.y : wp.y+wp.h };
+        return;
+      }
+      if (wg && wg.opening){
+        /* тап по проёму выбирает сам проём; зажатие и сдвиг переносит его по стене */
+        var wR = byId(wg.roomId), wp = norm(wR);
+        var wL = wg.horiz ? wp.w : wp.h;
+        var wAlong = wg.horiz ? (m.x - wp.x) : (m.y - wp.y);
+        var wop = state.ops.filter(function(o){ return o.id===wg.opId; })[0];
+        wallSel = { roomId: wg.roomId, side: wg.side, horiz: wg.horiz, openingOp: wg.opId };
+        selId = wg.roomId;
+        syncEditor(); syncWallEditor(); render();
+        flash(wop && wop.kind==='window' ? 'Окно выбрано — зажмите и тащите по стене; размеры под холстом' : 'Проём выбран — зажмите и тащите по стене; ширина под холстом');
+        drag = { mode:'opmove', roomId:wg.roomId, horiz:wg.horiz, opId:wg.opId,
+                 rel: wop ? wAlong - (wop.t*(wL - wop.w)) : wL/2, pushed:false };
+        return;
+      }
+      if (h){ pushHistory(); drag = { mode:'resize', corner:h, orig:norm(byId(selId)) }; wallSel=null; syncWallEditor(); return; }
+      wallSel = null; syncWallEditor();
+      var hitId = null;
+      for (var i=state.rooms.length-1;i>=0;i--){
+        var p = norm(state.rooms[i]);
+        if (m.x>=p.x && m.x<=p.x+p.w && m.y>=p.y && m.y<=p.y+p.h){ hitId=state.rooms[i].id; break; }
+      }
+      selId = hitId;
+      if (selId){ pushHistory(); var p2=norm(byId(selId)); drag={ mode:'move', offX:m.x-p2.x, offY:m.y-p2.y, orig:p2 }; }
+      else drag = { mode:'pan', px: e.clientX, py: e.clientY }; /* пустое место — тащим сетку */
+      render(); syncEditor();
+    }
+  });
+  cv.addEventListener('pointermove', function(e){
+    var pt = pointers[pidOf(e)];
+    if (Object.keys(pointers).length >= 2){
+      if (pt){ panBy(e.clientX-pt.x, e.clientY-pt.y); pt.x = e.clientX; pt.y = e.clientY; }
+      return;
+    }
+    var m = toM(e);
+    if (drag.mode==='pan'){ panBy(e.clientX-drag.px, e.clientY-drag.py); drag.px=e.clientX; drag.py=e.clientY; return; }
+    if (drag.mode==='opmove'){
+      /* перетаскивание проёма по стене: палец держит ту же точку внутри проёма */
+      var ooMove = state.ops.filter(function(o){ return o.id===drag.opId; })[0];
+      var Rm = ooMove ? byId(drag.roomId) : null;
+      if (!ooMove || !Rm){ drag = { mode:null }; return; }
+      if (!drag.pushed){ pushHistory(); drag.pushed = true; }
+      var pM = norm(Rm);
+      var LmM = drag.horiz ? pM.w : pM.h;
+      var spanM = r2(LmM - ooMove.w);
+      if (spanM <= 0.02) return;
+      var aM = drag.horiz ? (m.x - pM.x) : (m.y - pM.y);
+      var a0M = aM - drag.rel;
+      /* не наезжаем на соседние проёмы этой же стены и на углы */
+      var opLo = 0, opHi = spanM;
+      var curS = r2(ooMove.t*spanM);
+      state.ops.forEach(function(o2){
+        if (o2.id===ooMove.id || o2.roomId!==ooMove.roomId || o2.side!==ooMove.side) return;
+        var s2 = r2(o2.t*(LmM - o2.w)), e2 = r2(s2 + o2.w);
+        if (e2 <= curS + 0.001) opLo = Math.max(opLo, e2 + 0.02);
+        if (s2 >= r2(curS + ooMove.w) - 0.001) opHi = Math.min(opHi, Math.max(0, s2 - 0.02 - ooMove.w));
+      });
+      /* ограничение действует только в сторону движения: теснота не стягивает проём назад */
+      if (opHi < curS) opHi = curS;
+      if (opLo > curS) opLo = curS;
+      a0M = Math.min(Math.max(r2(a0M), opLo), opHi);
+      a0M = Math.min(Math.max(a0M, 0), spanM);
+      if (a0M < 0.05) a0M = 0;                                    /* магнит: прижать к углу */
+      if (Math.abs(a0M + ooMove.w - LmM) < 0.05) a0M = spanM;
+      var ntM = spanM > 0 ? a0M/spanM : 0;                        /* t — доля стены, без округления: точность даёт a0 в сантиметрах */
+      if (Math.abs(ntM - ooMove.t) >= 0.005){ ooMove.t = ntM; render(); }
+    }
+    if (tool==='room' && drag.mode==='draw'){ drag.cur = { x: mg(snap(m.x),'x'), y: mg(snap(m.y),'y') }; render(); }
+    else if (drag.mode==='move'){
+      var r = byId(selId), p0 = drag.orig;
+      var nx = snap(m.x - drag.offX), ny = snap(m.y - drag.offY);
+      var sp = snapRoomTo(nx, ny, r2(nx+p0.w), r2(ny+p0.h), selId);
+      sp = fitRoom(sp.x1, sp.y1, sp.x2, sp.y2, selId, (sp.x1+sp.x2)/2, (sp.y1+sp.y2)/2);
+      r.x1 = sp.x1; r.y1 = sp.y1; r.x2 = sp.x2; r.y2 = sp.y2; render();
+    }
+    else if (drag.mode==='resize'){
+      var rr = byId(selId), o = drag.orig;
+      var prev = { x1:rr.x1, y1:rr.y1, x2:rr.x2, y2:rr.y2 };
+      if (drag.corner==='tl'){ rr.x1 = mg(snap(m.x),'x',selId); rr.y1 = mg(snap(m.y),'y',selId); }
+      if (drag.corner==='tr'){ rr.x2 = mg(snap(m.x),'x',selId); rr.y1 = mg(snap(m.y),'y',selId); }
+      if (drag.corner==='bl'){ rr.x1 = mg(snap(m.x),'x',selId); rr.y2 = mg(snap(m.y),'y',selId); }
+      if (drag.corner==='br'){ rr.x2 = mg(snap(m.x),'x',selId); rr.y2 = mg(snap(m.y),'y',selId); }
+      /* ресайз не должен схлопывать комнату */
+      if (Math.abs(rr.x2-rr.x1) < 0.3){ rr.x1 = prev.x1; rr.x2 = prev.x2; }
+      if (Math.abs(rr.y2-rr.y1) < 0.3){ rr.y1 = prev.y1; rr.y2 = prev.y2; }
+      render();
+    }
+    else if (drag.mode==='wall'){
+      if (drag.cornerPend && (Math.abs(m.x - drag.mx) > 0.15 || Math.abs(m.y - drag.my) > 0.15)){
+        pushHistory(); selId = drag.roomId;
+        drag = { mode:'resize', corner: drag.cornerPend, orig: norm(byId(selId)) };
+        return;
+      }
+      if (!drag.pushed){ pushHistory(); drag.pushed = true; }
+      var R = byId(drag.roomId), B = drag.otherId ? byId(drag.otherId) : null;
+      var skip = drag.otherId ? [drag.roomId, drag.otherId] : drag.roomId;
+      var raw = drag.horiz ? mg(snap(m.y), 'y', skip) : mg(snap(m.x), 'x', skip);
+      var c = clampWall(raw, R, drag.side, B);
+      var dz = r2(c - drag.p0);
+      if (drag.horiz){ if (drag.side==='top'){ R.y1 = c; if (B) B.y2 = c; } else { R.y2 = c; if (B) B.y1 = c; } }
+      else { if (drag.side==='left'){ R.x1 = c; if (B) B.x2 = c; } else { R.x2 = c; if (B) B.x1 = c; } }
+      /* выросшая комната толкает соседей: за стеной едут и внутренние стыки, и наружные углы */
+      var gR = (drag.side==='right' || drag.side==='bottom') ? dz : -dz;
+      var axis = drag.horiz ? 'y' : 'x';
+      if (gR > 0) pushByWall([R.id], gR, axis);
+      if (B && -gR > 0) pushByWall([B.id], -gR, axis);
+      render();
+    }
+    else if (tool==='door' || tool==='window'){
+      var b = nearestWall(m.x,m.y);
+    hover = b ? Object.assign({ mxPx: px(m.x), myPx: px(m.y) }, b) : null;
+      cv.style.cursor = b ? 'copy' : 'crosshair';
+      render();
+    }
+    else if (tool==='select'){
+      var wg2 = drag.mode ? null : wallGrabAt(m);
+      wallHover = wg2;
+      cv.style.cursor = wg2 ? (wg2.horiz ? 'ns-resize' : 'ew-resize') : 'grab';
+      render();
+    }
+    else cv.style.cursor = 'default';
+  });
+  cv.addEventListener('pointerup', function(e){
+    delete pointers[pidOf(e)];
+    if (drag.mode==='draw'){
+      var m = toM(e);
+      var ex = mg(snap(m.x),'x'), ey = mg(snap(m.y),'y');
+      var x1 = Math.min(drag.start.x, ex), y1 = Math.min(drag.start.y, ey);
+      var x2 = Math.max(drag.start.x, ex), y2 = Math.max(drag.start.y, ey);
+      /* магнит не должен схлопывать комнату: если после магната размер пропал,
+         берём простой снап от курсора */
+      if (x2-x1 < 0.3){ var rx = snap(m.x); if (Math.abs(rx - drag.start.x) >= 0.3){ x2 = Math.max(rx, drag.start.x); x1 = Math.min(rx, drag.start.x); } }
+      if (y2-y1 < 0.3){ var ry = snap(m.y); if (Math.abs(ry - drag.start.y) >= 0.3){ y2 = Math.max(ry, drag.start.y); y1 = Math.min(ry, drag.start.y); } }
+      if (x2-x1 >= 0.3 && y2-y1 >= 0.3){
+        var spx = fitRoom(r2(x1), r2(y1), r2(x2), r2(y2), null, (x1+x2)/2, (y1+y2)/2);
+        addRoom(document.getElementById('rtype').value, spx.x1, spx.y1, spx.x2, spx.y2);
+        syncEditor();
+      } else {
+        /* тап без растягивания: всё равно добавляем комнату — 3×4 м в точке касания */
+        var inside = state.rooms.some(function(r){ var p = norm(r); return m.x>=p.x && m.x<=p.x+p.w && m.y>=p.y && m.y<=p.y+p.h; });
+        if (inside) {
+          flash('Здесь уже стоит комната — инструмент «Рука» позволяет её двигать и менять размер');
+        } else {
+          /* тап: комната 3×4 м по центру касания, но с примагничиванием краёв к соседним */
+          var cx = snap(m.x), cy = snap(m.y);
+          var sp2 = snapRoomTo(r2(cx-1.5), r2(cy-2), r2(cx+1.5), r2(cy+2), null);
+          sp2 = fitRoom(sp2.x1, sp2.y1, sp2.x2, sp2.y2, null, cx, cy);
+          /* кламп к видимой области с СОХРАНЕНИЕМ размера, а не сплющиванием */
+          var rw = sp2.x2 - sp2.x1, rh = sp2.y2 - sp2.y1;
+          var vx1 = r2(view.x+0.5), vx2 = r2(view.x+CW/SCALE-0.5);
+          var vy1 = r2(view.y+0.5), vy2 = r2(view.y+CH/SCALE-0.5);
+          var nx1 = Math.min(Math.max(sp2.x1, vx1), Math.max(vx1, vx2 - rw));
+          var ny1 = Math.min(Math.max(sp2.y1, vy1), Math.max(vy1, vy2 - rh));
+          /* кламп не должен положить комнату на соседнюю — после сдвига в вид убираем наложение */
+          var fin = resolveOverlap(r2(nx1), r2(ny1), r2(nx1+rw), r2(ny1+rh), null);
+          addRoom(document.getElementById('rtype').value, fin.x1, fin.y1, fin.x2, fin.y2);
+          syncEditor();
+          flash('Комната добавлена — впишите точные размеры под сеткой');
+        }
+      }
+    }
+    else if (drag.mode==='wall'){
+      var wm = toM(e);
+      if (Math.abs(wm.x - drag.mx) < 0.15 && Math.abs(wm.y - drag.my) < 0.15){
+        wallSel = { roomId: drag.roomId, side: drag.side, horiz: drag.horiz, otherId: drag.otherId, segLo: drag.segLo, segHi: drag.segHi, gap: drag.gap, gapLo: drag.gapLo, gapHi: drag.gapHi, opRoomId: drag.opRoomId, opSide: drag.opSide, opShift: drag.opShift, opIsStart: drag.opIsStart };
+        selId = drag.roomId;
+        syncEditor(); syncWallEditor();
+        flash('Участок стены выбран — впишите его длину под холстом');
+      }
+    }
+    drag = { mode:null };
+    syncEditor();
+    render();
+  });
+  cv.addEventListener('pointercancel', function(e){ delete pointers[pidOf(e)]; drag = { mode:null }; render(); });
+  window.addEventListener('keydown', function(e){
+    if ((e.target.tagName==='INPUT'||e.target.tagName==='SELECT')) return;
+    if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='z'){ e.preventDefault(); undo(); }
+    if ((e.key==='Delete'||e.key==='Backspace') && selId){ e.preventDefault(); delRoom(selId); }
+  });
+
+  /* ---------- панель ---------- */
+  /* полный экран холста */
+  var stageEl = document.getElementById('stageBox');
+  function fitCanvas(){
+    var isFs = document.fullscreenElement === stageEl;
+    if (isFs){
+      cv.style.height = '100%';
+      var r = cv.getBoundingClientRect();
+      var nw = Math.max(300, Math.round(r.width)), nh = Math.max(300, Math.round(r.height));
+      if (nw !== cv.width || nh !== cv.height){ cv.width = nw; cv.height = nh; }
+    } else if (cv.width !== 980 || cv.height !== 660){
+      cv.style.height = '';
+      cv.width = 980; cv.height = 660;
+    }
+    CW = cv.width; CH = cv.height;
+    render();
+  }
+  document.getElementById('fs').addEventListener('click', function(){
+    if (document.fullscreenElement){
+      if (document.exitFullscreen) document.exitFullscreen();
+    } else if (stageEl.requestFullscreen){
+      var p = stageEl.requestFullscreen();
+      if (p && p.catch) p.catch(function(){ flash('Полноэкранный режим недоступен в этом браузере'); });
+    } else flash('Полноэкранный режим не поддерживается браузером');
+  });
+  document.addEventListener('fullscreenchange', function(){
+    document.getElementById('fs').textContent = document.fullscreenElement ? '✕ Выйти' : '⛶ На весь экран';
+    fitCanvas();
+  });
+  window.addEventListener('resize', fitCanvas);
+
+  document.querySelectorAll('.tool').forEach(function(b){
+    b.addEventListener('click', function(){
+      document.querySelectorAll('.tool').forEach(function(x){x.classList.remove('active');});
+      b.classList.add('active'); tool = b.dataset.tool; drag={mode:null}; hover=null; wallHover=null; wallSel=null; syncWallEditor();
+      document.getElementById('hintMsg').textContent = {
+        room:'Курсором: зажмите и растяните прямоугольник комнаты. Стены сами примагнитятся к соседним.',
+        door:'Кликните по стене — дверь встанет там, где кликнули. Ширину задаёте выше.',
+        window:'Кликните по стене — окно встанет там, где кликнули. Ширину задаёте выше.',
+        wall:'Кликните по стене между двумя комнатами — общая стена исчезнет, получится проход.',
+        select:'Кликните по комнате: её можно перетащить целиком или потянуть за зелёный уголок.'
+      }[tool];
+      render();
+    });
+  });
+  document.getElementById('zoom').addEventListener('input', function(){
+    var oldS = SCALE;
+    SCALE = +this.value;
+    /* масштабируемся к центру первой добавленной комнаты, а не к углу; без комнат — к центру окна */
+    var ax, ay;
+    if (state.rooms.length){
+      var p = norm(state.rooms[0]);
+      ax = p.x + p.w/2; ay = p.y + p.h/2;
+    } else {
+      ax = view.x + CW/(2*oldS); ay = view.y + CH/(2*oldS);
+    }
+    view.x = ax - (ax - view.x)*oldS/SCALE;
+    view.y = ay - (ay - view.y)*oldS/SCALE;
+    clampView(); render();
+  });
+  document.getElementById('fit').addEventListener('click', function(){
+    if (!state.rooms.length) return;
+    var minX = Infinity, minY = Infinity, maxX = 0, maxY = 0;
+    state.rooms.forEach(function(r){ var p = norm(r); minX = Math.min(minX, p.x); minY = Math.min(minY, p.y); maxX = Math.max(maxX, p.x+p.w); maxY = Math.max(maxY, p.y+p.h); });
+    SCALE = Math.max(14, Math.min(60, Math.floor(Math.min(CW/(maxX-minX+2), CH/(maxY-minY+2)))));
+    view.x = (minX+maxX)/2 - CW/(2*SCALE);
+    view.y = (minY+maxY)/2 - CH/(2*SCALE);
+    document.getElementById('zoom').value = SCALE;
+    render(); flash('Масштаб подобран под план');
+  });
+  document.getElementById('undo').addEventListener('click', undo);
+  document.getElementById('clear').addEventListener('click', function(){ pushHistory(); state.rooms=[]; state.ops=[]; selId=null; render(); syncEditor(); });
+  document.getElementById('ch').addEventListener('change', render);
+  document.getElementById('save').addEventListener('click', function(){
+    try { localStorage.setItem('lut72_plan_v2', JSON.stringify({rooms:state.rooms, ops:state.ops, gaps:state.gaps||[], nextId:state.nextId})); flash('План сохранён в этом браузере'); }
+    catch(e){ flash('Не удалось сохранить'); }
+  });
+  function flash(t){
+    var h=document.getElementById('hintMsg'); clearTimeout(msgTimer);
+    h.textContent=t; msgTimer=setTimeout(function(){ h.textContent='Готово.'; },2500);
+  }
+  /* ---------- экспорт PDF (вместо PNG) ---------- */
+  /* сборка одностраничного PDF: одна JPEG-картинка (DCTDecode) на весь лист A4 альбомный.
+     Текст рисуется на холсте браузером — кириллица работает без встраивания шрифтов.
+     window.__buildPdf — чистая функция для тестов: (jpegBytes, w, h) → бинарная строка PDF */
+  window.__buildPdf = function(jpegU8, imgW, imgH){
+    var Wp = 842, Hp = 595; /* A4 альбомный, pt */
+    var cs = 'q\n'+Wp+' 0 0 '+Hp+' 0 0 cm\n/Im0 Do\nQ\n';
+    var bin = '';
+    for (var i = 0; i < jpegU8.length; i += 8192){
+      bin += String.fromCharCode.apply(null, jpegU8.subarray(i, i + 8192));
+    }
+    var objs = [];
+    objs[1] = '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n';
+    objs[2] = '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n';
+    objs[3] = '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+Wp+' '+Hp+'] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n';
+    objs[4] = '4 0 obj\n<< /Type /XObject /Subtype /Image /Width '+imgW+' /Height '+imgH+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpegU8.length+' >>\nstream\n' + bin + '\nendstream\nendobj\n';
+    objs[5] = '5 0 obj\n<< /Length ' + cs.length + ' >>\nstream\n' + cs + 'endstream\nendobj\n';
+    var out = '%PDF-1.4\n', offs = [0,0,0,0,0,0];
+    for (var n = 1; n <= 5; n++){ offs[n] = out.length; out += objs[n]; }
+    var xrefPos = out.length;
+    out += 'xref\n0 6\n0000000000 65535 f \n';
+    for (n = 1; n <= 5; n++){
+      var o = '' + offs[n]; while (o.length < 10) o = '0' + o;
+      out += o + ' 00000 n \n';
+    }
+    out += 'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xrefPos + '\n%%EOF';
+    return out;
+  };
+  function opDesc(o){
+    if (o.kind === 'door') return 'дверь '+fmt(o.w)+'×'+fmt(o.h||2.05)+' м'+(o.entry?' · входная':'')+(o.out?' · наружу':'');
+    return 'окно '+fmt(o.w)+'×'+fmt(o.h||1.5)+' м (от пола '+fmt(o.s===undefined?0.9:o.s)+', стена '+fmt(o.wt===undefined?0.3:o.wt)+')';
+  }
+  document.getElementById('png').addEventListener('click', function(){
+    /* 1. План в отдельный холст: масштаб под bbox плана, без выделения и подсветок */
+    var bx1=1e9, by1=1e9, bx2=-1e9, by2=-1e9, has=false;
+    state.rooms.forEach(function(r){ var p=norm(r); has=true;
+      bx1=Math.min(bx1,p.x); by1=Math.min(by1,p.y); bx2=Math.max(bx2,p.x+p.w); by2=Math.max(by2,p.y+p.h); });
+    var oScale = SCALE, oView = view, oSel = selId, oWallSel = wallSel, oHover = hover, oTool = tool;
+    var exUsed = SCALE;
+    if (has){
+      SCALE = Math.max(8, Math.min(120, Math.floor(Math.min(CW/(bx2-bx1+3.2), CH/(by2-by1+3.2)))));
+      exUsed = SCALE;
+      view = { x: r2((bx1+bx2)/2 - CW/(2*SCALE)), y: r2((by1+by2)/2 - CH/(2*SCALE)) };
+    }
+    selId = null; wallSel = null; hover = null; tool = 'select';
+    var oCv = cv, oCtx = ctx;
+    var tCv = document.createElement('canvas'); tCv.width = CW; tCv.height = CH;
+    cv = tCv; ctx = tCv.getContext('2d');
+    render();
+    cv = oCv; ctx = oCtx;
+    selId = oSel; wallSel = oWallSel; hover = oHover; tool = oTool; SCALE = oScale; view = oView;
+    render();
+    /* 2. Лист A4 альбомного в стилистике сайта: шапка, план, итоги, список комнат с проёмами, штамп */
+    var W = 1960, H = 1385;
+    var eCv = document.createElement('canvas'); eCv.width = W; eCv.height = H;
+    var ec = eCv.getContext('2d');
+    ec.fillStyle = '#ffffff'; ec.fillRect(0, 0, W, H);
+    ec.fillStyle = '#0b4a37'; ec.fillRect(0, 0, W, 96);
+    ec.fillStyle = '#2bd392'; ec.fillRect(0, 90, W, 6);
+    ec.fillStyle = '#ffffff'; ec.textAlign = 'left'; ec.font = 'bold 40px sans-serif';
+    ec.fillText('Честный калькулятор 72 — план помещения', 44, 62);
+    var dd = new Date(), tw = function(x){ return (x < 10 ? '0' : '') + x; };
+    var dstr = tw(dd.getDate())+'.'+tw(dd.getMonth()+1)+'.'+dd.getFullYear();
+    ec.font = '24px sans-serif'; ec.textAlign = 'right';
+    ec.fillText(dstr + ' · Тюмень', W - 44, 58);
+    ec.textAlign = 'left';
+    /* список строк подвала: сводка, масштаб, комнаты с проёмами, бренд */
+    var s2 = areaSummary();
+    var ceil = document.getElementById('ch').value;
+    var lines = [];
+    lines.push('Общая площадь: '+fmt(s2.area)+' м² · периметр: '+fmt(s2.per)+' м · потолок '+fmt(parseFloat(ceil)||2.7)+' м');
+    if (!state.rooms.length) lines.push('Комнат не нарисовано.');
+    state.rooms.forEach(function(r){
+      var p = norm(r);
+      var opsR = state.ops.filter(function(o){ return o.roomId === r.id; });
+      var extra = opsR.length ? ' · ' + opsR.map(opDesc).join(', ') : '';
+      lines.push(r.type+' — '+fmt(p.w)+'×'+fmt(p.h)+' м · '+fmt(p.w*p.h)+' м²'+extra);
+    });
+    /* резерв +1 строка — под строку масштаба, чтобы её добавление не сдвинуло план */
+    var footH = 130 + (lines.length + 1)*38 + 66;
+    /* 3. План в отведённую область */
+    var fitK = Math.min((W - 88)/CW, (H - 96 - footH - 46)/CH);
+    if (has){
+      var planPxM = (bx2 - bx1) * exUsed;
+      var mmPerM = planPxM * fitK * 297 / W;
+      var den = Math.round(1000 / mmPerM);
+      lines.splice(1, 0, 'Масштаб печати ≈ 1:'+den);
+    }
+    var dw2 = CW*fitK, dh2 = CH*fitK;
+    var ox = 44 + ((W - 88) - dw2)/2, oy = 96 + 24;
+    ec.drawImage(tCv, ox, oy, dw2, dh2);
+    ec.strokeStyle = '#16211c'; ec.lineWidth = 2; ec.strokeRect(ox, oy, dw2, dh2);
+    /* 4. Подвал */
+    var fy = H - footH + 22;
+    ec.font = 'bold 28px sans-serif'; ec.fillStyle = '#0e6b4f';
+    ec.fillText(lines[0], 44, fy); fy += 40;
+    ec.font = '26px sans-serif';
+    for (var li = 1; li < lines.length; li++){ ec.fillStyle = '#16211c'; ec.fillText(lines[li], 44, fy); fy += 38; }
+    ec.fillStyle = '#2bd392'; ec.fillRect(0, H - 52, W, 4);
+    ec.fillStyle = '#5d6a63'; ec.font = '22px sans-serif';
+    ec.fillText('Сделано в планировщике lut72.ru · честный калькулятор ремонта в Тюмени · '+dstr, 44, H - 18);
+    /* 5. JPEG → PDF → скачивание */
+    var b64 = eCv.toDataURL('image/jpeg', 0.92).split(',')[1] || '';
+    var raw = atob(b64);
+    var u8 = new Uint8Array(raw.length);
+    for (var bi = 0; bi < raw.length; bi++) u8[bi] = raw.charCodeAt(bi);
+    var pdfStr = window.__buildPdf(u8, W, H);
+    var a = document.createElement('a'); a.download = 'plan-lut72.pdf';
+    a.href = 'data:application/pdf;base64,' + btoa(pdfStr);
+    a.click();
+    flash('PDF готов — план со всеми размерами');
+  });
+  document.getElementById('tplGo').addEventListener('click', function(){
+    var t = TEMPLATES[document.getElementById('tpl').value];
+    if (!t) return;
+    pushHistory();
+    state.rooms = []; state.ops = [];
+    t.rooms.forEach(function(r){ addRoom(r[0], r[1], r[2], r[3], r[4]); });
+    selId = null;
+    /* подгоняем масштаб под самый большой план */
+    var maxDim = 0;
+    state.rooms.forEach(function(r){ var p=norm(r); maxDim=Math.max(maxDim,p.x+p.w,p.y+p.h); });
+    SCALE = Math.max(14, Math.min(60, Math.floor(Math.min(CW/(maxDim+2), CH/(maxDim+2)))));
+    document.getElementById('zoom').value = SCALE;
+    document.getElementById('hintMsg').textContent = 'Шаблон «'+t.name+'» открыт. Перетащите комнаты инструментом «Рука» или перерисуйте свои.';
+    render(); syncEditor();
+  });
+  document.getElementById('roomList').addEventListener('click', function(e){
+    var li = e.target.closest('li'); if (!li) return;
+    if (e.target.classList.contains('del')){ delRoom(+e.target.dataset.id); return; }
+    selId = +li.dataset.id; render(); syncEditor();
+  });
+  /* автоскролл к открывшемуся редактору нужен только на узких экранах, где он ниже холста;
+     на широких страница не должна прыгать — иначе снизу «подъезжает» блок «Параметры» с высотой потолков */
+  function inPhone(){ return !!(window.matchMedia && window.matchMedia('(max-width:820px)').matches); }
+  function syncEditor(){
+    var ed = document.getElementById('editor');
+    var r = byId(selId);
+    if (!r || wallSel){ ed.style.display='none'; return; }
+    if (ed.style.display !== 'block'){ ed.style.display='block'; if (inPhone()){ try{ ed.scrollIntoView({block:'nearest', behavior:'smooth'}); var cr = document.getElementById('ceilrow'); if (cr && state.rooms.length === 1) cr.scrollIntoView({block:'nearest', behavior:'smooth'}); }catch(e){} } }
+    var p = norm(r);
+    document.getElementById('etype').value = r.type;
+    document.getElementById('ew').value = p.w.toFixed(2);
+    document.getElementById('ed').value = p.h.toFixed(2);
+  }
+  /* сосед, к которому комната прижата стороной (для правки размеров «от стыка») */
+  function flushNeighbor(roomId, p, side){
+    var res = null;
+    state.rooms.forEach(function(q){
+      if (q.id === roomId) return;
+      var n = norm(q);
+      var ox = Math.min(p.x+p.w, n.x+n.w) - Math.max(p.x, n.x);
+      var oy = Math.min(p.y+p.h, n.y+n.h) - Math.max(p.y, n.y);
+      if (side==='right' && Math.abs(p.x+p.w - n.x) <= 0.06 && oy > 0.2) res = q;
+      else if (side==='left' && Math.abs(p.x - (n.x+n.w)) <= 0.06 && oy > 0.2) res = q;
+      else if (side==='top' && Math.abs(p.y - (n.y+n.h)) <= 0.06 && ox > 0.2) res = q;
+      else if (side==='bottom' && Math.abs(p.y+p.h - n.y) <= 0.06 && ox > 0.2) res = q;
+    });
+    return res;
+  }
+  /* правка размера из панели: прижатая сторона остаётся на месте, размер меняется в свободную сторону;
+     если прижатых сторон нет — работает магнит (подтяжка к соседям в 0,25 м) */
+  function resizeSel(r, w, h){
+    var p = norm(r);
+    var nw = w != null ? w : p.w, nh = h != null ? h : p.h;
+    var rightF = flushNeighbor(r.id, p, 'right'), leftF = flushNeighbor(r.id, p, 'left');
+    var bottomF = flushNeighbor(r.id, p, 'bottom'), topF = flushNeighbor(r.id, p, 'top');
+    var x1 = (rightF && !leftF) ? r2(p.x+p.w - nw) : p.x;
+    var y1 = (bottomF && !topF) ? r2(p.y+p.h - nh) : p.y;
+    var pinned = rightF || leftF || bottomF || topF;
+    var sp;
+    if (pinned) sp = { x1: x1, y1: y1, x2: r2(x1+nw), y2: r2(y1+nh) };
+    else {
+      sp = snapRoomTo(x1, y1, r2(x1+nw), r2(y1+nh), selId);
+      sp = fitRoom(sp.x1, sp.y1, sp.x2, sp.y2, selId, (sp.x1+sp.x2)/2, (sp.y1+sp.y2)/2);
+    }
+    r.x1 = sp.x1; r.y1 = sp.y1; r.x2 = sp.x2; r.y2 = sp.y2;
+  }
+  function editSel(fn){
+    var r = byId(selId); if (!r) return;
+    pushHistory(); fn(r); render();
+  }
+  document.getElementById('etype').addEventListener('change', function(){ editSel(function(r){ r.type=this.value; }.bind(this)); syncEditor(); });
+  document.getElementById('ew').addEventListener('change', function(){ editSel(function(r){ resizeSel(r, Math.max(0.3,+this.value), null); }.bind(this)); syncEditor(); });
+  document.getElementById('ed').addEventListener('change', function(){ editSel(function(r){ resizeSel(r, null, Math.max(0.3,+this.value)); }.bind(this)); syncEditor(); });
+
+  /* ---------- выбранная стена: показать и вписать её длину ---------- */
+  function wallSegLen(R, B, horiz){
+    var p = norm(R);
+    if (!B) return horiz ? p.w : p.h;
+    var q = norm(B);
+    if (horiz) return Math.min(p.x+p.w, q.x+q.w) - Math.max(p.x, q.x);
+    return Math.min(p.y+p.h, q.y+q.h) - Math.max(p.y, q.y);
+  }
+  function syncWallEditor(){
+    var el = document.getElementById('walled');
+    if (!wallSel){ el.style.display='none'; return; }
+    var R = byId(wallSel.roomId);
+    if (!R){ wallSel = null; el.style.display='none'; return; }
+    var B = wallSel.otherId ? byId(wallSel.otherId) : null;
+    var p = norm(R);
+    var L = wallSel.horiz ? p.w : p.h;
+    if (el.style.display !== 'block'){ el.style.display='block'; if (inPhone()){ try{ el.scrollIntoView({block:'nearest', behavior:'smooth'}); }catch(e){} } }
+    document.getElementById('wrowH').style.display='none';
+    document.getElementById('wrowS').style.display='none';
+    document.getElementById('wrowD').style.display='none';
+    document.getElementById('wswing').style.display='none';
+    document.getElementById('wout').style.display='none';
+    document.getElementById('wentry').style.display='none'; document.getElementById('wentry').classList.remove('on');
+    if (wallSel.openingOp){
+      var oo = state.ops.filter(function(o){ return o.id===wallSel.openingOp; })[0];
+      if (!oo){ wallSel = null; el.style.display='none'; return; }
+      var isWin = oo.kind === 'window';
+      document.getElementById('wtitle').textContent = isWin ? 'Окно' : 'Проём';
+      document.getElementById('whlab').textContent = isWin ? 'Высота окна, м' : 'Высота проёма, м';
+      document.getElementById('wlab').textContent = 'Ширина, м';
+      document.getElementById('wl').value = oo.w.toFixed(2);
+      document.getElementById('wh').value = (isWin ? (oo.h || 1.5) : (oo.h || 2.05)).toFixed(2);
+      document.getElementById('wrowH').style.display = 'flex';
+      var wsb = document.getElementById('wswing'), web = document.getElementById('wentry'), wob = document.getElementById('wout');
+      if (!isWin){
+        wsb.style.display = 'flex';
+        wsb.textContent = wallSel.horiz ? (oo.swing ? '⟲ Петля справа' : '⟲ Петля слева') : (oo.swing ? '⟲ Петля снизу' : '⟲ Петля сверху');
+        web.style.display = 'flex';
+        web.textContent = oo.entry ? '🚪 Входная ✓' : '🚪 Сделать входной';
+        web.classList.toggle('on', !!oo.entry);
+        wob.style.display = 'flex';
+        wob.textContent = oo.out ? '↗ Открывание: наружу' : '↗ Открывание: внутрь';
+        document.getElementById('wsub').textContent = (oo.entry ? 'входная дверь — ' : '') + 'дверной проём — участки стены подстроятся';
+      } else {
+        document.getElementById('wrowS').style.display = 'flex';
+        document.getElementById('ws').value = (oo.s === undefined ? 0.9 : oo.s).toFixed(2);
+        document.getElementById('wrowD').style.display = 'flex';
+        document.getElementById('wt').value = (oo.wt || 0.3).toFixed(2);
+        document.getElementById('wsub').textContent = 'окно — ширина, высота, подоконник и толщина стены';
+      }
+      return;
+    }
+    if (wallSel.gap){
+      document.getElementById('wtitle').textContent = 'Проход';
+      document.getElementById('wlab').textContent = 'Ширина, м';
+      document.getElementById('wl').value = r2(wallSel.gapHi - wallSel.gapLo).toFixed(2);
+      document.getElementById('wsub').textContent = 'убранный проход — ширина меняется торцами комнат';
+      return;
+    }
+    document.getElementById('wtitle').textContent = 'Стена';
+    document.getElementById('wlab').textContent = 'Длина, м';
+    document.getElementById('wl').value = r2(wallSel.segHi - wallSel.segLo).toFixed(2);
+    var isFull = wallSel.segLo <= 0.01 && Math.abs(wallSel.segHi - L) <= 0.01;
+    var where;
+    if (isFull){ where = wallSel.horiz ? 'вся горизонтальная стена' : 'вся вертикальная стена'; }
+    else {
+      var sName = (wallSel.segLo <= 0.01) ? 'угла' : (wallSel.gapLo ? 'прохода' : 'проёма');
+      var eName = (Math.abs(wallSel.segHi - L) <= 0.01) ? 'угла' : (wallSel.gapHi ? 'прохода' : 'проёма');
+      where = (sName === eName) ? ('участок: между ' + sName + 'ами') : ('участок: от ' + sName + ' до ' + eName);
+    }
+    var subTail = (wallSel.gapLo || wallSel.gapHi) ? ' — проход подстроится автоматически' : ' — проём подстроится автоматически';
+    document.getElementById('wsub').textContent = (B ? 'общая · ' : '') + where + subTail;
+  }
+  document.getElementById('wl').addEventListener('change', function(){
+    if (!wallSel) return;
+    var R = byId(wallSel.roomId); if (!R) return;
+    var p = norm(R);
+    var L = wallSel.horiz ? p.w : p.h;
+    var segLen = r2(wallSel.segHi - wallSel.segLo);
+    var v = parseFloat(this.value);
+    if (wallSel.openingOp){
+      var oo = state.ops.filter(function(o){ return o.id===wallSel.openingOp; })[0];
+      if (!oo){ return; }
+      if (!(v >= 0)){ this.value = oo.w.toFixed(2); return; }
+      /* ширина проёма: остаётся по центру между участками, они подстраиваются с двух сторон;
+         расширение берётся пропорционально свободному месту слева и справа */
+      var span = cm(L - oo.w);
+      var s0 = cm(oo.t*span), e0 = cm(s0 + oo.w);
+      var nw = Math.min(Math.max(r2(v), 0.3), cm(L - 0.1));
+      if (Math.abs(nw - oo.w) < 0.005){ this.value = oo.w.toFixed(2); return; }
+      pushHistory();
+      var delta = cm(nw - oo.w), newS, newE;
+      if (delta > 0){
+        var leftAv = s0, rightAv = cm(L - e0), total = cm(leftAv + rightAv);
+        if (total < delta - 0.001){ nw = cm(L - 0.1); delta = cm(nw - oo.w); }
+        var lt = total > 0 ? cm(delta * leftAv / total) : 0;
+        newS = cm(Math.max(0, s0 - lt));
+        newE = cm(Math.min(L, e0 + (delta - (s0 - newS))));
+      } else {
+        newS = cm(s0 - delta/2); newE = cm(e0 + delta/2);
+      }
+      oo.w = cm(newE - newS);
+      oo.t = Math.round(newS / (L - oo.w) * 10000) / 10000;
+      syncWallEditor(); render();
+      flash('Ширина проёма изменена — участки стены подстроились');
+      return;
+    }
+    if (wallSel.gap){
+      /* ширина прохода: двигаем края прохода торцами комнат.
+         При сдвиге сначала пробуем нижний край; если не даётся — весь сдвиг на верхний */
+      if (!(v >= 0.3)){ this.value = r2(wallSel.gapHi - wallSel.gapLo).toFixed(2); flash('Минимальная ширина прохода — 0.3 м'); return; }
+      var oldG = r2(wallSel.gapHi - wallSel.gapLo);
+      if (Math.abs(r2(v) - oldG) < 0.005){ return; }
+      var nLo = cm(wallSel.gapLo - (r2(v) - oldG)), nHi = cm(wallSel.gapHi + (r2(v) - oldG));
+      var w0g = wallSel.horiz ? p.x : p.y;
+      pushHistory();
+      if (nLo !== wallSel.gapLo && moveGapEdge(R, wallSel.side, wallSel.gapLo, nLo, w0g)){
+        wallSel.gapLo = nLo;
+      } else if (nHi !== wallSel.gapHi && moveGapEdge(R, wallSel.side, wallSel.gapHi, nHi, w0g)){
+        wallSel.gapHi = nHi;
+      } else {
+        this.value = oldG.toFixed(2);
+        flash('Край прохода упёрся — рядом другая комната или минимум 0,3 м');
+        return;
+      }
+      syncWallEditor(); render();
+      flash('Ширина прохода изменена — торец комнаты подстроился');
+      return;
+    }
+    if (!(v >= 0)){ this.value = segLen.toFixed(2); return; }
+    if (Math.abs(r2(v) - segLen) < 0.005){ return; }
+    /* участок стены у проёма: комната не меняется — меняется проём,
+       его размер подстраивается автоматически (стена = участки + проём).
+       Участок может «владеть» чужим проёмом (дверь коридора в общей стене со ступенькой):
+       тогда проём ищется у владельца (opRoomId), а координаты пересчитываются через opShift */
+    var opsRoom = wallSel.opRoomId ? byId(wallSel.opRoomId) : R;
+    var opsSideKey = wallSel.opRoomId ? wallSel.opSide : wallSel.side;
+    var shift = wallSel.opShift || 0;
+    var opsSide = opsRoom ? state.ops.filter(function(o){ return o.roomId===opsRoom.id && o.side===opsSideKey; }) : [];
+    if (wallSel.gapHi || wallSel.gapLo){
+      /* край сегмента — убранный проход: двигаем торец соседней комнаты, проход подстраивается */
+      var moveHi = !!wallSel.gapHi;
+      var edgeOld = moveHi ? wallSel.segHi : wallSel.segLo;
+      var edgeNew = moveHi ? cm(wallSel.segLo + r2(v)) : cm(wallSel.segHi - r2(v));
+      if (moveHi) edgeNew = Math.max(edgeNew, wallSel.segLo + 0.1); else edgeNew = Math.min(edgeNew, wallSel.segHi - 0.1);
+      pushHistory();
+      if (!moveGapEdge(R, wallSel.side, edgeOld, edgeNew, wallSel.horiz ? p.x : p.y)){
+        this.value = segLen.toFixed(2);
+        flash('Край прохода упёрся — рядом другая комната или минимум 0,3 м');
+        return;
+      }
+      if (moveHi) wallSel.segHi = edgeNew; else wallSel.segLo = edgeNew;
+      syncWallEditor(); render();
+      flash('Участок изменён — проход подстроился');
+      return;
+    }
+    if (opsSide.length){
+      var Lp = wallSel.horiz ? norm(opsRoom).w : norm(opsRoom).h;
+      var moveHi = wallSel.opRoomId ? !!wallSel.opIsStart : (wallSel.segHi < L - 0.001);
+      var target = null;
+      opsSide.forEach(function(o){
+        var s = cm(o.t*(Lp - o.w)) + shift, e2 = cm(s + o.w);
+        if (moveHi && Math.abs(s - wallSel.segHi) <= 0.08) target = { op:o, isStart:true };
+        if (!moveHi && Math.abs(e2 - wallSel.segLo) <= 0.08) target = { op:o, isStart:false };
+      });
+      if (!target){ this.value = segLen.toFixed(2); flash('Проём у участка не найден — попробуйте ещё раз'); return; }
+      if (target){
+        pushHistory();
+        if (target.isStart){
+          /* двигаем НАЧАЛО проёма, конец остаётся на месте — размер проёма меняется автоматически */
+          var eM = cm(target.op.t*(Lp - target.op.w) + target.op.w) + shift;
+          var newS = Math.min(Math.max(wallSel.segLo + r2(v), shift), eM - 0.3);
+          newS = Math.min(newS, Lp + shift);
+          target.op.w = Math.round((eM - newS)*100)/100;
+          target.op.t = Math.round((newS - shift) / (Lp - target.op.w) * 10000) / 10000;
+          wallSel.segHi = Math.round(newS*100)/100;
+        } else {
+          /* двигаем КОНЕЦ проёма, начало остаётся на месте */
+          var sM = cm(target.op.t*(Lp - target.op.w)) + shift;
+          var newE = Math.min(Math.max(wallSel.segHi - r2(v), sM + 0.3), Lp + shift);
+          newE = Math.max(newE, shift);
+          target.op.w = Math.round((newE - sM)*100)/100;
+          target.op.t = Math.round((sM - shift) / (Lp - target.op.w) * 10000) / 10000;
+          wallSel.segLo = Math.round(newE*100)/100;
+        }
+        syncWallEditor(); render();
+        flash('Участок изменён — размер проёма подстроился автоматически');
+        return;
+      }
+    }
+    /* вся стена без проёмов: меняем комнату */
+    var B = wallSel.otherId ? byId(wallSel.otherId) : null;
+    var q = B ? norm(B) : null;
+    /* сосед двигается вместе только если он кончается тем же концом стены:
+       длинная комната, лишь перекрывающая нашу стену (коридор над коридором 2),
+       не должна растягиваться при правке длины короткой общей стены */
+    var w0b = wallSel.horiz ? p.x : p.y;
+    var sHi = w0b + wallSel.segHi;
+    var bEnds = !!(B && ((wallSel.horiz ? Math.abs(q.x + q.w - sHi) : Math.abs(q.y + q.h - sHi)) <= 0.06));
+    if (!(v >= 0.3)){ flash('Минимальная длина стены — 0.3 м'); syncWallEditor(); return; }
+    var d = r2(v - wallSegLen(R, B, wallSel.horiz));
+    if (Math.abs(d) < 0.005){ syncWallEditor(); return; }
+    /* конец стены нельзя втянуть внутрь комнаты меньше 0.3 м — ни у своей, ни у соседней */
+    var dmin = Math.max(wallSel.horiz ? r2(0.3 - p.w) : r2(0.3 - p.h), bEnds ? (wallSel.horiz ? r2(0.3 - q.w) : r2(0.3 - q.h)) : -Infinity);
+    if (d < dmin) d = dmin;
+    pushHistory();
+    if (wallSel.horiz){
+      R.x2 = r2(p.x + p.w + d);
+      if (bEnds) B.x2 = r2(q.x + q.w + d);
+    } else {
+      R.y2 = r2(p.y + p.h + d);
+      if (bEnds) B.y2 = r2(q.y + q.h + d);
+    }
+    if (d > 0) pushByWall(bEnds ? [R.id, B.id] : [R.id], d, wallSel.horiz ? 'x' : 'y');
+    if (!B) wallSel.segHi = r2(wallSel.segHi + d); /* длина стены изменилась — обновляем выделение, иначе поле показывает старое */
+    syncWallEditor(); syncEditor(); render();
+    flash(wallSel.horiz ? 'Длина изменена — левый конец стены на месте' : 'Длина изменена — верхний конец стены на месте');
+  });
+  document.getElementById('wh').addEventListener('change', function(){
+    if (!wallSel || !wallSel.openingOp) return;
+    var oo = state.ops.filter(function(o){ return o.id===wallSel.openingOp; })[0];
+    if (!oo) return;
+    var isWin = oo.kind === 'window';
+    var defH = isWin ? 1.5 : 2.05;
+    var ceil = parseFloat(document.getElementById('ch').value) || 2.7;
+    var sMax = isWin ? Math.max(0.3, ceil - (oo.s === undefined ? 0.9 : oo.s)) : ceil;
+    var v = parseFloat(this.value);
+    if (!(v >= 0)){ this.value = (oo.h || defH).toFixed(2); return; }
+    var nh = Math.min(Math.max(r2(v), 0.3), sMax);
+    if (Math.abs(nh - (oo.h || defH)) < 0.005){ this.value = (oo.h || defH).toFixed(2); return; }
+    pushHistory(); oo.h = nh; syncWallEditor(); render();
+    flash(isWin ? 'Высота окна изменена' : 'Высота проёма изменена');
+  });
+  document.getElementById('ws').addEventListener('change', function(){
+    if (!wallSel || !wallSel.openingOp) return;
+    var oo = state.ops.filter(function(o){ return o.id===wallSel.openingOp; })[0];
+    if (!oo || oo.kind !== 'window') return;
+    var ceil = parseFloat(document.getElementById('ch').value) || 2.7;
+    var curS = oo.s === undefined ? 0.9 : oo.s;
+    var v = parseFloat(this.value);
+    if (!(v >= 0)){ this.value = curS.toFixed(2); return; }
+    var ns = Math.min(Math.max(r2(v), 0), Math.max(0, ceil - (oo.h || 1.5)));
+    if (Math.abs(ns - curS) < 0.005){ this.value = curS.toFixed(2); return; }
+    pushHistory(); oo.s = ns; syncWallEditor(); render();
+    flash('Высота от пола до окна изменена');
+  });
+  document.getElementById('wt').addEventListener('change', function(){
+    if (!wallSel || !wallSel.openingOp) return;
+    var oo = state.ops.filter(function(o){ return o.id===wallSel.openingOp; })[0];
+    if (!oo || oo.kind !== 'window') return;
+    var v = parseFloat(this.value);
+    if (!(v >= 0)){ this.value = (oo.wt || 0.3).toFixed(2); return; }
+    var nw2 = Math.min(Math.max(r2(v), 0.1), 0.64);
+    if (Math.abs(nw2 - (oo.wt || 0.3)) < 0.005){ this.value = (oo.wt || 0.3).toFixed(2); return; }
+    pushHistory(); oo.wt = nw2; syncWallEditor(); render();
+    flash('Толщина стены у окна изменена — видно на плане');
+  });
+  document.getElementById('wswing').addEventListener('click', function(){
+    if (!wallSel || !wallSel.openingOp) return;
+    var oo = state.ops.filter(function(o){ return o.id===wallSel.openingOp; })[0];
+    if (!oo || oo.kind !== 'door') return;
+    pushHistory();
+    oo.swing = oo.swing ? 0 : 1;
+    syncWallEditor(); render();
+  });
+  document.getElementById('wentry').addEventListener('click', function(){
+    if (!wallSel || !wallSel.openingOp) return;
+    var oo = state.ops.filter(function(o){ return o.id===wallSel.openingOp; })[0];
+    if (!oo || oo.kind !== 'door') return;
+    pushHistory();
+    oo.entry = oo.entry ? 0 : 1;
+    /* входная дверь по умолчанию открывается наружу */
+    oo.out = oo.entry ? 1 : 0;
+    syncWallEditor(); render();
+  });
+  document.getElementById('wout').addEventListener('click', function(){
+    if (!wallSel || !wallSel.openingOp) return;
+    var oo = state.ops.filter(function(o){ return o.id===wallSel.openingOp; })[0];
+    if (!oo || oo.kind !== 'door') return;
+    pushHistory();
+    oo.out = oo.out ? 0 : 1;
+    syncWallEditor(); render();
+  });
+  document.getElementById('wdone').addEventListener('click', function(){
+    wallSel = null;
+    syncWallEditor(); syncEditor(); render();
+  });
+  document.getElementById('edel').addEventListener('click', function(){ if (selId) delRoom(selId); });
+
+  /* ---------- итоги и ссылка ---------- */
+  function areaSummary(){
+    var area=0, per=0, bath=0, san=0, balc=0;
+    state.rooms.forEach(function(r){
+      var p=norm(r), a=p.w*p.h, pp=2*(p.w+p.h);
+      if (r.type==='Балкон'){ balc+=a; return; }
+      area+=a; per+=pp;
+      if (r.type==='Санузел'){ bath+=a; san+=1; }
+    });
+    return { area:area, per:per, bath:bath, san:san, balc:balc };
+  }
+  function updateTotals(){
+    var s = areaSummary();
+    document.getElementById('tArea').textContent = fmt(s.area)+' м²';
+    document.getElementById('tRows').innerHTML =
+      'Периметр комнат: <b>'+fmt(s.per)+' м</b><br>'+
+      'Балкон (отдельно): '+fmt(s.balc)+' м²<br>'+
+      'Санузлы: '+s.san+' шт · '+fmt(s.bath)+' м²';
+    var area = Math.max(1, Math.round(s.area));
+    var points = Math.round(area*1.2);
+    var bathP = s.bath>0 ? Math.max(1, Math.round(s.bath)) : 5;
+    var sanP = s.san || 1;
+    var _slug = (function(){ var t = document.getElementById('tpl').value; return t==='two' ? 'remont-dvushki-tyumen' : (t==='studio' ? 'remont-studii-tyumen' : 'remont-odnushki-tyumen'); })();
+    document.getElementById('calcLink').href = 'https://lut72.ru/'+_slug+'.html?area='+area+'&state=chernovaya&tier=optimal&points='+points+'&bath='+bathP+'&san='+sanP+'&lift=1';
+    var ul = document.getElementById('roomList'); ul.innerHTML='';
+    state.rooms.forEach(function(r){
+      var p = norm(r);
+      var li = document.createElement('li');
+      li.dataset.id = r.id;
+      if (r.id===selId) li.classList.add('sel');
+      li.innerHTML = '<span>'+r.type+' · '+fmt(p.w)+'×'+fmt(p.h)+' м</span><span>'+fmt(p.w*p.h)+' м² <span class="del" data-id="'+r.id+'">✕</span></span>';
+      ul.appendChild(li);
+    });
+  }
+
+  /* ---------- загрузка ---------- */
+  try {
+    var saved = localStorage.getItem('lut72_plan_v2') || localStorage.getItem('lut72_plan_v1');
+    if (saved){
+      var s = JSON.parse(saved);
+      if (s && s.rooms && s.rooms.length){
+        if (!s.rooms[0].id){ /* миграция v1: индексы -> id */
+          state.rooms = s.rooms.map(function(r,i){ return { id:i+1, type:r.type, x1:r.x1, y1:r.y1, x2:r.x2, y2:r.y2 }; });
+          state.ops = (s.openings||[]).map(function(o,i){ return { id:1000+i, kind:o.type, roomId:o.room+1, side:o.side, t:o.t, w:o.w }; });
+          state.nextId = 1001 + (s.openings||[]).length;
+        } else {
+          state = s; state.gaps = state.gaps || [];
+          /* окна старых планов без высоты/отступа — с дефолтами */
+          state.ops.forEach(function(o){
+            if (o.kind==='window'){ o.h = o.h || 1.5; o.s = (o.s === undefined ? 0.9 : o.s); o.wt = o.wt || 0.3; }
+            if (o.kind==='door'){ o.h = o.h || 2.05; }
+          });
+        }
+      }
+    }
+  } catch(e){}
+  /* отладочный доступ для тестов и поддержки */
+  window.__planState = function(){ return { view: {x:view.x, y:view.y}, rooms: state.rooms.length, ops: state.ops.length, gaps: (state.gaps||[]).length, tool: tool, drag: drag.mode, sel: selId, scale: SCALE }; };
+  document.getElementById('zoom').value = SCALE;
+  render();
+})();
+</script>
+<script>
+  // Яндекс Метрика: счётчик 114900147 (создан 05.12.2026)
+  window.YM_ID = "114900147";
+  (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+  m[i].l=1*new Date();k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+  (window,document,"script","https://mc.yandex.ru/metrika/tag.js","ym");
+  ym(window.YM_ID, "init", { clickmap:true, trackLinks:true, accurateTrackBounce:true });
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/114900147" style="position:absolute;left:-9999px" alt=""></div></noscript>
+</body>
+</html>
