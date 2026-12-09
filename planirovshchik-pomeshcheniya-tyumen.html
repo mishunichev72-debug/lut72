@@ -131,6 +131,15 @@
     font-size:12.5px; font-weight:600}
   .banner .badge::before{content:""; width:7px; height:7px; border-radius:50%; background:var(--bright);
     box-shadow:0 0 8px rgba(43,211,146,.8)}
+  /* кнопка «На главную» — как на страницах сайта */
+  .banner{position:relative}
+  .homebtn{position:absolute; top:26px; right:14px; display:inline-flex; align-items:center; gap:6px;
+    background:var(--bright); color:#06130d; border-radius:999px; padding:8px 15px;
+    font-size:13px; font-weight:700; text-decoration:none; box-shadow:0 4px 14px rgba(43,211,146,.25)}
+  .homebtn:hover{filter:brightness(1.07)}
+  .homebtn .hbi{font-size:15px; line-height:1}
+  @media(max-width:420px){.homebtn .hbt{display:none}.homebtn{padding:8px 11px;position:static;width:max-content;margin-bottom:8px}}
+  @media print{.homebtn{display:none}}
   /* карточки — как .card на сайте */
   .panel,.stage{border-radius:20px; border-color:var(--line);
     background:linear-gradient(180deg,var(--card2),var(--card));
@@ -183,6 +192,7 @@
 <body>
 <div class="banner">
   <div class="wrap">
+    <a class="homebtn" href="https://lut72.ru/"><span class="hbi">🏠</span><span class="hbt">На главную</span></a>
     <h1>Планировщик помещения</h1>
     <p>Выберите типовую планировку или нарисуйте свою: стены примагничиваются друг к другу, сайт считает площадь и передаёт цифры в калькулятор ремонта</p>
     <span class="badge">Тюмень · работает в браузере, ничего не отправляет</span>
@@ -243,6 +253,7 @@
       </div>
       <div class="floatbar right">
         <button class="fbtn" id="save">💾 Сохранить<span class="sub">план останется тут</span></button>
+        <button class="fbtn" id="share">🔗 Поделиться<span class="sub">ссылка с планом</span></button>
         <button class="fbtn" id="png">📄 PDF<span class="sub">план со всеми размерами</span></button>
         <button class="fbtn" id="fs">⛶ На весь экран</button>
       </div>
@@ -1491,6 +1502,37 @@
     try { localStorage.setItem('lut72_plan_v2', JSON.stringify({rooms:state.rooms, ops:state.ops, gaps:state.gaps||[], nextId:state.nextId})); flash('План сохранён в этом браузере'); }
     catch(e){ flash('Не удалось сохранить'); }
   });
+  document.getElementById('share').addEventListener('click', function(){
+    if (!state.rooms.length){ flash('Сначала нарисуйте план — делиться пока нечем'); return; }
+    var data = { rooms: state.rooms, ops: state.ops, gaps: state.gaps || [], nextId: state.nextId };
+    var url = location.origin + location.pathname + '#plan=' + planB64(data);
+    var area = 0;
+    state.rooms.forEach(function(r){ if (r.type !== 'Балкон') area += Math.abs(r.x2 - r.x1) * Math.abs(r.y2 - r.y1); });
+    var text = 'Мой план помещения: ' + area.toFixed(1).replace('.', ',') + ' м² · ' + state.rooms.length + ' комн. — Честный калькулятор 72';
+    if (navigator.share){
+      navigator.share({ title: 'План помещения — Честный калькулятор 72', text: text, url: url })
+        .then(function(){ flash('Ссылка отправлена'); }).catch(function(){});
+    } else { copyText(url, 'Ссылка с планом скопирована'); }
+  });
+  function planB64(data){
+    return btoa(unescape(encodeURIComponent(JSON.stringify(data))))
+      .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function copyText(t, msg){
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(function(){ flash(msg); }).catch(function(){ legacyCopy(t, msg); });
+    } else { legacyCopy(t, msg); }
+  }
+  function legacyCopy(t, msg){
+    try {
+      var ta = document.createElement('textarea'); ta.value = t;
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      var okd = document.execCommand('copy');
+      document.body.removeChild(ta);
+      flash(okd ? msg : 'Скопируйте ссылку из адресной строки');
+    } catch(e){ flash('Скопируйте ссылку из адресной строки'); }
+  }
   function flash(t){
     var h=document.getElementById('hintMsg'); clearTimeout(msgTimer);
     h.textContent=t; msgTimer=setTimeout(function(){ h.textContent='Готово.'; },2500);
@@ -2005,9 +2047,25 @@
     });
   }
 
-  /* ---------- загрузка ---------- */
+  /* ---------- загрузка (план из ссылки имеет приоритет над localStorage) ---------- */
   try {
-    var saved = localStorage.getItem('lut72_plan_v2') || localStorage.getItem('lut72_plan_v1');
+    var mh = (location.hash || '').match(/^#plan=([A-Za-z0-9\-_]+)$/);
+    var fromHash = false;
+    if (mh){
+      var b64 = mh[1].replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      var ps = JSON.parse(decodeURIComponent(escape(atob(b64))));
+      if (ps && ps.rooms && ps.rooms.length){
+        state = ps; state.gaps = state.gaps || [];
+        (state.ops || []).forEach(function(o){
+          if (o.kind === 'window'){ o.h = o.h || 1.5; o.s = (o.s === undefined ? 0.9 : o.s); o.wt = o.wt || 0.3; }
+          if (o.kind === 'door'){ o.h = o.h || 2.05; }
+        });
+        fromHash = true;
+        flash('План открыт по ссылке');
+      }
+    }
+    var saved = fromHash ? null : (localStorage.getItem('lut72_plan_v2') || localStorage.getItem('lut72_plan_v1'));
     if (saved){
       var s = JSON.parse(saved);
       if (s && s.rooms && s.rooms.length){
