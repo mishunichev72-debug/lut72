@@ -83,6 +83,7 @@
   .erow label{flex:0 0 auto; white-space:nowrap}
   .erow select{flex:1; min-width:0; width:0}
   .erow input[type=number]{flex:1; min-width:0; width:0}
+  .erow input[type=text]{flex:1; min-width:0; width:0; background:#fff; border:1px solid #d7e0da; border-radius:8px; padding:7px 10px; font-size:14px; color:#16211c}
   #editor .btn{width:100%; margin-top:4px}
   #walled{margin-top:8px; border:1px solid var(--line); border-radius:10px; padding:10px; display:none}
   #walled h3{font-size:13px; margin-bottom:8px}
@@ -249,6 +250,7 @@
         <button class="fbtn tool" data-tool="door">🚪 Дверь<span class="sub">кликните по стене</span></button>
         <button class="fbtn tool" data-tool="window">🪟 Окно<span class="sub">кликните по стене</span></button>
         <button class="fbtn tool" data-tool="wall">✂ Стена<span class="sub">убрать общую стену двух комнат</span></button>
+<button class="fbtn tool" data-tool="seg">─ Линия<span class="sub">тяните — отдельная стена; клик по линии — удалить</span></button>
         <button class="fbtn tool" data-tool="select">✋ Рука<span class="sub">двигать, тянуть за углы и стены</span></button>
       </div>
       <div class="floatbar right">
@@ -296,6 +298,10 @@
           </select>
         </div>
         <div class="erow">
+          <label>Название</label>
+          <input type="text" id="elabel" maxlength="24" placeholder="Например: Спальня">
+        </div>
+        <div class="erow">
           <label>Ширина, м</label><input type="number" id="ew" min="0.3" step="0.01">
           <label>Длина, м</label><input type="number" id="ed" min="0.3" step="0.01">
         </div>
@@ -325,7 +331,7 @@
   var view = { x: 0, y: 0 };   /* мировые координаты левого-верхнего угла окна просмотра, м */
   var pointers = {};           /* активные указатели: два пальца = панорама */
   function pidOf(e){ return (e.pointerId !== undefined && e.pointerId !== null) ? e.pointerId : 'pointer'; }
-  var state = { rooms: [], ops: [], gaps: [], nextId: 1 };
+  var state = { rooms: [], ops: [], gaps: [], segs: [], nextId: 1 };
   var tool = 'room', drag = { mode: null }, selId = null, hover = null, wallHover = null, wallSel = null, msgTimer = null;
   var RTYPES = {
     'Жилая':  { fill:'rgba(43,211,146,.16)', line:'#0e6b4f' },
@@ -352,7 +358,7 @@
 
   function pushHistory(){
     state.history = state.history || [];
-    var s = JSON.stringify({rooms:state.rooms, ops:state.ops, gaps:state.gaps||[], nextId:state.nextId});
+    var s = JSON.stringify({rooms:state.rooms, ops:state.ops, gaps:state.gaps||[], segs:state.segs||[], nextId:state.nextId});
     /* не пишем шаг, если ничего не изменилось — иначе «Отменить» проматывает пустые касания */
     if (state.history[state.history.length-1] === s) return;
     state.history.push(s);
@@ -361,7 +367,7 @@
   function undo(){
     if (!state.history || !state.history.length) return;
     var s = JSON.parse(state.history.pop());
-    state.rooms=s.rooms; state.ops=s.ops; state.gaps=s.gaps||[]; state.nextId=s.nextId; selId=null; render();
+    state.rooms=s.rooms; state.ops=s.ops; state.gaps=s.gaps||[]; state.segs=s.segs||[]; state.nextId=s.nextId; selId=null; render();
     syncEditor();
   }
 
@@ -641,6 +647,31 @@
     ctx.stroke();
     ctx.restore();
   }
+  /* ---------- отдельные линии-стены ---------- */
+  function bySegId(id){ return state.segs.filter(function(s){ return s.id===id; })[0] || null; }
+  function segLen(s){ return Math.hypot(s.x2-s.x1, s.y2-s.y1); }
+  function segDist(m, s){ var dx=s.x2-s.x1, dy=s.y2-s.y1, L2=dx*dx+dy*dy; var t=L2?((m.x-s.x1)*dx+(m.y-s.y1)*dy)/L2:0; t=Math.max(0,Math.min(1,t)); return Math.hypot(m.x-(s.x1+t*dx), m.y-(s.y1+t*dy)); }
+  function segSnap(m){
+    var x=snap(m.x), y=snap(m.y), T=10/SCALE, bx=null, by=null;
+    var cons=function(cx,cy){
+      if (bx===null || Math.abs(cx-m.x)<Math.abs(bx-m.x)) bx=cx;
+      if (by===null || Math.abs(cy-m.y)<Math.abs(by-m.y)) by=cy;
+    };
+    state.rooms.forEach(function(r){ var p=norm(r); cons(p.x,p.y); cons(p.x+p.w,p.y); cons(p.x,p.y+p.h); cons(p.x+p.w,p.y+p.h); });
+    state.segs.forEach(function(s){ cons(s.x1,s.y1); cons(s.x2,s.y2); });
+    return { x:r2(bx!==null && Math.abs(bx-m.x)<=T ? bx : x), y:r2(by!==null && Math.abs(by-m.y)<=T ? by : y) };
+  }
+  function segGrabAt(m){
+    var best=null, TE=12/SCALE, TS=8/SCALE;
+    state.segs.forEach(function(s, i){
+      var ea=Math.hypot(m.x-s.x1, m.y-s.y1), eb=Math.hypot(m.x-s.x2, m.y-s.y2), d=segDist(m,s), cand=null;
+      if (ea<=TE) cand={ i:i, id:s.id, end:'a', d:ea };
+      else if (eb<=TE) cand={ i:i, id:s.id, end:'b', d:eb };
+      else if (d<=TS) cand={ i:i, id:s.id, end:null, d:d };
+      if (cand && (!best || cand.d<best.d)) best=cand;
+    });
+    return best;
+  }
   function render(){
     if (!ctx) return;
     drawGrid();
@@ -655,7 +686,7 @@
       var rcx = px(p.x)+px(p.w)/2, rcy = px(p.y)+px(p.h)/2;
       ctx.textAlign = 'center';
       ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = st.line;
-      ctx.fillText(r.type, rcx, rcy - 8);
+      ctx.fillText(r.label || r.type, rcx, rcy - 8);
       ctx.font = '11px sans-serif'; ctx.fillStyle = '#16211c';
       ctx.fillText(fmt(p.w)+'×'+fmt(p.h)+' м', rcx, rcy + 7);
       ctx.fillText(fmt(p.w*p.h)+' м²', rcx, rcy + 21);
@@ -679,6 +710,33 @@
       });
       ctx.textAlign = 'left';
     });
+    /* отдельные линии-стены */
+    state.segs.forEach(function(sg2){
+      ctx.strokeStyle = '#16211c';
+      ctx.lineWidth = 3; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(px(sg2.x1), px(sg2.y1)); ctx.lineTo(px(sg2.x2), px(sg2.y2)); ctx.stroke();
+      var sl2 = segLen(sg2);
+      if (sl2*SCALE >= 44){
+        var vmx = (sg2.x1+sg2.x2)/2, vmy = (sg2.y1+sg2.y2)/2;
+        ctx.font = '11px sans-serif'; ctx.fillStyle = '#5d6a63'; ctx.textAlign = 'center';
+        if (Math.abs(sg2.x2-sg2.x1) < Math.abs(sg2.y2-sg2.y1)){
+          ctx.save(); ctx.translate(px(vmx), px(vmy)); ctx.rotate(-Math.PI/2);
+          ctx.fillText(fmt(sl2)+' м', 0, -4); ctx.restore();
+        } else {
+          ctx.fillText(fmt(sl2)+' м', px(vmx), px(vmy)-7);
+        }
+      }
+    });
+    ctx.textAlign = 'left';
+    /* превью рисуемой линии */
+    if (drag.mode==='segdraw' && drag.cur){
+      ctx.save(); ctx.setLineDash([7,5]); ctx.strokeStyle='rgba(43,211,146,.85)'; ctx.lineWidth=2.5;
+      ctx.beginPath(); ctx.moveTo(px(drag.start.x), px(drag.start.y)); ctx.lineTo(px(drag.cur.x), px(drag.cur.y)); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle='#0e6b4f'; ctx.font='bold 11px sans-serif'; ctx.textAlign='center';
+      ctx.fillText(fmt(Math.hypot(drag.cur.x-drag.start.x, drag.cur.y-drag.start.y))+' м', px((drag.start.x+drag.cur.x)/2), px((drag.start.y+drag.cur.y)/2)-8);
+      ctx.restore(); ctx.textAlign='left';
+    }
     state.ops.forEach(drawOpening);
     /* режим двери/окна: подсвечиваем все стены — понятно, где кликать */
     if (tool==='door' || tool==='window'){
@@ -1233,6 +1291,11 @@
       placeOpening(tool, m.x, m.y);
     } else if (tool==='wall'){
       placeWallGap(m);
+    } else if (tool==='seg'){
+      var sgh = segGrabAt(m);
+      if (sgh){ pushHistory(); state.segs.splice(sgh.i,1); flash('Линия удалена'); render(); return; }
+      pushHistory();
+      drag = { mode:'segdraw', start:segSnap(m), cur:null };
     } else if (tool==='select'){
       var h = handleAt(m);
       var wg = wallGrabAt(m);
@@ -1260,6 +1323,8 @@
         return;
       }
       if (h){ pushHistory(); drag = { mode:'resize', corner:h, orig:norm(byId(selId)) }; wallSel=null; syncWallEditor(); return; }
+      var sgGrab = segGrabAt(m);
+      if (sgGrab){ drag = { mode: sgGrab.end ? 'segend' : 'segmove', id: sgGrab.id, which: sgGrab.end, offX: m.x, offY: m.y, orig: (function(s){ return { x1:s.x1, y1:s.y1, x2:s.x2, y2:s.y2 }; })(state.segs[sgGrab.i]), pushed:false }; return; }
       wallSel = null; syncWallEditor();
       var hitId = null;
       for (var i=state.rooms.length-1;i>=0;i--){
@@ -1312,6 +1377,28 @@
       if (Math.abs(ntM - ooMove.t) >= 0.005){ ooMove.t = ntM; render(); }
     }
     if (tool==='room' && drag.mode==='draw'){ drag.cur = { x: mg(snap(m.x),'x'), y: mg(snap(m.y),'y') }; render(); }
+    else if (tool==='seg' && drag.mode==='segdraw'){ drag.cur = segSnap(m); cv.style.cursor='crosshair'; render(); }
+    else if (drag.mode==='segmove'){
+      if (!drag.pushed){ pushHistory(); drag.pushed = true; }
+      var sgM = bySegId(drag.id);
+      if (!sgM){ drag = { mode:null }; }
+      else {
+        var nxM = snap(drag.orig.x1 + m.x - drag.offX), nyM = snap(drag.orig.y1 + m.y - drag.offY);
+        sgM.x1 = nxM; sgM.y1 = nyM;
+        sgM.x2 = r2(nxM + drag.orig.x2 - drag.orig.x1); sgM.y2 = r2(nyM + drag.orig.y2 - drag.orig.y1);
+        render();
+      }
+    }
+    else if (drag.mode==='segend'){
+      if (!drag.pushed){ pushHistory(); drag.pushed = true; }
+      var sgE = bySegId(drag.id);
+      if (!sgE){ drag = { mode:null }; }
+      else {
+        if (drag.which==='a'){ sgE.x1 = mg(snap(m.x),'x'); sgE.y1 = mg(snap(m.y),'y'); }
+        else { sgE.x2 = mg(snap(m.x),'x'); sgE.y2 = mg(snap(m.y),'y'); }
+        render();
+      }
+    }
     else if (drag.mode==='move'){
       var r = byId(selId), p0 = drag.orig;
       var nx = snap(m.x - drag.offX), ny = snap(m.y - drag.offY);
@@ -1359,9 +1446,10 @@
       render();
     }
     else if (tool==='select'){
+      var sgH = (!drag.mode) ? segGrabAt(m) : null;
       var wg2 = drag.mode ? null : wallGrabAt(m);
       wallHover = wg2;
-      cv.style.cursor = wg2 ? (wg2.horiz ? 'ns-resize' : 'ew-resize') : 'grab';
+      cv.style.cursor = sgH ? (sgH.end ? 'crosshair' : 'move') : (wg2 ? (wg2.horiz ? 'ns-resize' : 'ew-resize') : 'grab');
       render();
     }
     else cv.style.cursor = 'default';
@@ -1404,6 +1492,14 @@
           flash('Комната добавлена — впишите точные размеры под сеткой');
         }
       }
+    }
+    else if (drag.mode==='segdraw'){
+      var meS = toM(e), seS = segSnap(meS);
+      var slS = Math.hypot(seS.x-drag.start.x, seS.y-drag.start.y);
+      if (slS >= 0.3){
+        state.segs.push({ id: state.nextId++, x1:drag.start.x, y1:drag.start.y, x2:seS.x, y2:seS.y });
+        flash('Линия добавлена — «Рука» двигает её целиком или потяните за конец');
+      } else { flash('Линия не нарисована — зажмите и потяните (минимум 30 см)'); }
     }
     else if (drag.mode==='wall'){
       var wm = toM(e);
@@ -1465,6 +1561,7 @@
         door:'Кликните по стене — дверь встанет там, где кликнули. Ширину задаёте выше.',
         window:'Кликните по стене — окно встанет там, где кликнули. Ширину задаёте выше.',
         wall:'Кликните по стене между двумя комнатами — общая стена исчезнет, получится проход.',
+        seg:'Отдельная стена: зажмите и протяните — концы примагнитятся к углам комнат и других линий. Клик по линии — удалить её.',
         select:'Кликните по комнате: её можно перетащить целиком или потянуть за зелёный уголок.'
       }[tool];
       render();
@@ -1496,15 +1593,15 @@
     render(); flash('Масштаб подобран под план');
   });
   document.getElementById('undo').addEventListener('click', undo);
-  document.getElementById('clear').addEventListener('click', function(){ pushHistory(); state.rooms=[]; state.ops=[]; selId=null; render(); syncEditor(); });
+  document.getElementById('clear').addEventListener('click', function(){ pushHistory(); state.rooms=[]; state.ops=[]; state.segs=[]; selId=null; render(); syncEditor(); });
   document.getElementById('ch').addEventListener('change', render);
   document.getElementById('save').addEventListener('click', function(){
-    try { localStorage.setItem('lut72_plan_v2', JSON.stringify({rooms:state.rooms, ops:state.ops, gaps:state.gaps||[], nextId:state.nextId})); flash('План сохранён в этом браузере'); }
+    try { localStorage.setItem('lut72_plan_v2', JSON.stringify({rooms:state.rooms, ops:state.ops, gaps:state.gaps||[], segs:state.segs||[], nextId:state.nextId})); flash('План сохранён в этом браузере'); }
     catch(e){ flash('Не удалось сохранить'); }
   });
   document.getElementById('share').addEventListener('click', function(){
     if (!state.rooms.length){ flash('Сначала нарисуйте план — делиться пока нечем'); return; }
-    var data = { rooms: state.rooms, ops: state.ops, gaps: state.gaps || [], nextId: state.nextId };
+    var data = { rooms: state.rooms, ops: state.ops, gaps: state.gaps || [], segs: state.segs || [], nextId: state.nextId };
     var url = location.origin + location.pathname + '#plan=' + planB64(data);
     var area = 0;
     state.rooms.forEach(function(r){ if (r.type !== 'Балкон') area += Math.abs(r.x2 - r.x1) * Math.abs(r.y2 - r.y1); });
@@ -1613,7 +1710,7 @@
       var p = norm(r);
       var opsR = state.ops.filter(function(o){ return o.roomId === r.id; });
       var extra = opsR.length ? ' · ' + opsR.map(opDesc).join(', ') : '';
-      lines.push(r.type+' — '+fmt(p.w)+'×'+fmt(p.h)+' м · '+fmt(p.w*p.h)+' м²'+extra);
+      lines.push((r.label || r.type)+' — '+fmt(p.w)+'×'+fmt(p.h)+' м · '+fmt(p.w*p.h)+' м²'+extra);
     });
     /* резерв +1 строка — под строку масштаба, чтобы её добавление не сдвинуло план */
     var footH = 130 + (lines.length + 1)*38 + 66;
@@ -1653,7 +1750,7 @@
     var t = TEMPLATES[document.getElementById('tpl').value];
     if (!t) return;
     pushHistory();
-    state.rooms = []; state.ops = [];
+    state.rooms = []; state.ops = []; state.segs = [];
     t.rooms.forEach(function(r){ addRoom(r[0], r[1], r[2], r[3], r[4]); });
     selId = null;
     /* подгоняем масштаб под самый большой план */
@@ -1679,6 +1776,7 @@
     if (ed.style.display !== 'block'){ ed.style.display='block'; if (inPhone()){ try{ ed.scrollIntoView({block:'nearest', behavior:'smooth'}); var cr = document.getElementById('ceilrow'); if (cr && state.rooms.length === 1) cr.scrollIntoView({block:'nearest', behavior:'smooth'}); }catch(e){} } }
     var p = norm(r);
     document.getElementById('etype').value = r.type;
+    document.getElementById('elabel').value = r.label || '';
     document.getElementById('ew').value = p.w.toFixed(2);
     document.getElementById('ed').value = p.h.toFixed(2);
   }
@@ -1720,6 +1818,7 @@
     pushHistory(); fn(r); render();
   }
   document.getElementById('etype').addEventListener('change', function(){ editSel(function(r){ r.type=this.value; }.bind(this)); syncEditor(); });
+  document.getElementById('elabel').addEventListener('change', function(){ editSel(function(r){ var v = String(this.value || '').trim(); if (v){ r.label = v; } else { delete r.label; } }.bind(this)); syncEditor(); updateTotals(); });
   document.getElementById('ew').addEventListener('change', function(){ editSel(function(r){ resizeSel(r, Math.max(0.3,+this.value), null); }.bind(this)); syncEditor(); });
   document.getElementById('ed').addEventListener('change', function(){ editSel(function(r){ resizeSel(r, null, Math.max(0.3,+this.value)); }.bind(this)); syncEditor(); });
 
@@ -2042,7 +2141,7 @@
       var li = document.createElement('li');
       li.dataset.id = r.id;
       if (r.id===selId) li.classList.add('sel');
-      li.innerHTML = '<span>'+r.type+' · '+fmt(p.w)+'×'+fmt(p.h)+' м</span><span>'+fmt(p.w*p.h)+' м² <span class="del" data-id="'+r.id+'">✕</span></span>';
+      li.innerHTML = '<span>'+(r.label || r.type)+' · '+fmt(p.w)+'×'+fmt(p.h)+' м</span><span>'+fmt(p.w*p.h)+' м² <span class="del" data-id="'+r.id+'">✕</span></span>';
       ul.appendChild(li);
     });
   }
@@ -2056,7 +2155,7 @@
       while (b64.length % 4) b64 += '=';
       var ps = JSON.parse(decodeURIComponent(escape(atob(b64))));
       if (ps && ps.rooms && ps.rooms.length){
-        state = ps; state.gaps = state.gaps || [];
+        state = ps; state.gaps = state.gaps || []; state.segs = state.segs || [];
         (state.ops || []).forEach(function(o){
           if (o.kind === 'window'){ o.h = o.h || 1.5; o.s = (o.s === undefined ? 0.9 : o.s); o.wt = o.wt || 0.3; }
           if (o.kind === 'door'){ o.h = o.h || 2.05; }
@@ -2074,7 +2173,7 @@
           state.ops = (s.openings||[]).map(function(o,i){ return { id:1000+i, kind:o.type, roomId:o.room+1, side:o.side, t:o.t, w:o.w }; });
           state.nextId = 1001 + (s.openings||[]).length;
         } else {
-          state = s; state.gaps = state.gaps || [];
+          state = s; state.gaps = state.gaps || []; state.segs = state.segs || [];
           /* окна старых планов без высоты/отступа — с дефолтами */
           state.ops.forEach(function(o){
             if (o.kind==='window'){ o.h = o.h || 1.5; o.s = (o.s === undefined ? 0.9 : o.s); o.wt = o.wt || 0.3; }
@@ -2085,7 +2184,7 @@
     }
   } catch(e){}
   /* отладочный доступ для тестов и поддержки */
-  window.__planState = function(){ return { view: {x:view.x, y:view.y}, rooms: state.rooms.length, ops: state.ops.length, gaps: (state.gaps||[]).length, tool: tool, drag: drag.mode, sel: selId, scale: SCALE }; };
+  window.__planState = function(){ return { view: {x:view.x, y:view.y}, rooms: state.rooms.length, ops: state.ops.length, gaps: (state.gaps||[]).length, segs: (state.segs||[]).length, tool: tool, drag: drag.mode, sel: selId, scale: SCALE }; };
   document.getElementById('zoom').value = SCALE;
   render();
 })();
