@@ -1,0 +1,797 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Честная цена владения квартирой — калькулятор · Честный калькулятор 72</title>
+<style>
+:root{--bg:#0b0f0d;--panel:#121a15;--panel2:#0e1512;--line:#24322a;--acc:#7ee08a;--acc2:#5fbf7a;--text:#e8f3ea;--muted:#93a99a;--warn:#e8a15a;--blue:#6fb7d9}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,'Segoe UI',Roboto,Arial,sans-serif;padding-bottom:84px}
+a{color:var(--acc)}
+.wrap{max-width:1060px;margin:0 auto;padding:0 14px}
+.top{border-bottom:1px solid var(--line);background:var(--panel2);position:sticky;top:0;z-index:5}
+.headwrap{display:flex;align-items:center;justify-content:space-between;height:54px}
+.brand{font-weight:800;font-size:16px;color:var(--text);text-decoration:none}
+.brand .num{color:var(--acc)}
+.proto-badge{border:1.5px solid var(--line);color:var(--muted);border-radius:999px;padding:6px 12px;font-size:12px;flex:0 0 auto}
+h1{font-size:clamp(22px,4vw,30px);margin:18px 0 6px}
+.sub{color:var(--muted);font-size:14px;margin-bottom:16px}
+.grid2{display:grid;grid-template-columns:360px 1fr;gap:14px;align-items:start}
+@media(max-width:880px){.grid2{grid-template-columns:1fr}}
+.panel,.out{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.frow{margin-bottom:14px}
+.flabel{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--muted);margin-bottom:6px;gap:8px}
+.flabel b{color:var(--text);font-weight:600}
+.flabel .h{font-size:11.5px;color:var(--muted);font-weight:500}
+input[type=number],select{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px;font-size:15px;outline:none}
+input[type=number]:focus,select:focus{border-color:var(--acc2)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-width:56px;background:var(--panel2);border:1px solid var(--line);color:var(--muted);border-radius:10px;padding:9px 4px;font-size:13px;font-weight:600;cursor:pointer}
+.seg button.on{background:var(--acc);border-color:var(--acc);color:#06130d}
+.seg button:hover{border-color:var(--acc2)}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.hint{font-size:12px;color:var(--muted);margin-top:4px}
+details{border-top:1px dashed var(--line);margin-top:12px;padding-top:10px}
+details summary{cursor:pointer;color:var(--muted);font-size:13.5px;font-weight:600}
+.big{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.big .cap{font-size:13px;color:var(--muted)}
+.big .val{font-size:clamp(24px,5vw,34px);font-weight:800;margin-top:2px}
+.big .val.ok{color:var(--acc)}
+.big .val.pay{color:var(--warn)}
+.who{margin:10px 0 2px}
+.who .cap{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-bottom:5px}
+.who .bar{height:10px;border-radius:999px;background:#0a100d;border:1px solid var(--line);overflow:hidden;display:flex}
+.who .renter{background:var(--acc);height:100%}
+.who .owner{background:#4a5f52;height:100%;flex:1}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+@media(max-width:560px){.cards{grid-template-columns:1fr}}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.card .cap{font-size:12px;color:var(--muted)}
+.card .val{font-size:17px;font-weight:700;margin-top:3px}
+.card .sub2{font-size:12px;color:var(--muted);margin-top:3px}
+.val.pos{color:var(--acc)}.val.neg{color:var(--warn)}
+.chart{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.legend{display:flex;gap:12px;font-size:12px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{background:var(--acc);color:#06130d;border:none;border-radius:10px;padding:11px 16px;font-size:14px;font-weight:700;cursor:pointer}
+.btn.ghost{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+.disc{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.45}
+footer{margin-top:18px;padding:14px 0;color:var(--muted);font-size:12.5px;border-top:1px solid var(--line)}
+.stickybar{position:fixed;bottom:0;left:0;right:0;z-index:9;background:rgba(14,21,18,.97);border-top:1px solid var(--line);padding:10px 14px;display:flex;align-items:center;gap:10px;justify-content:space-between}
+.stickybar .v{font-size:16px;font-weight:800}
+.stickybar .v small{display:block;font-size:11px;color:var(--muted);font-weight:500}
+.stickybar .btn{padding:10px 14px;font-size:13px;flex:0 0 auto}
+@media(min-width:881px){.stickybar{display:none}body{padding-bottom:0}}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--acc);color:#06130d;border-radius:10px;padding:9px 16px;font-weight:700;font-size:13px;opacity:0;transition:opacity .25s;z-index:20;pointer-events:none}
+.toast.on{opacity:1}
+h2.small{font-size:15px;margin-bottom:8px}
+/* embed-режим (встраивание на сторонние сайты через iframe) */
+body.embed{padding-bottom:0}
+body.embed .top,body.embed h1,body.embed .sub,body.embed footer,body.embed .stickybar{display:none}
+/* печатная карточка «Карточка для клиента» — видна только при печати */
+.printcard{display:none}
+@media print{
+  html,body{background:#fff;color:#111;margin:0;padding:0}
+  body{font:13px/1.45 -apple-system,'Segoe UI',Roboto,Arial,sans-serif}
+  .top,h1,.sub,.grid2,footer,.stickybar,.toast,.disc{display:none!important}
+  .printcard{display:block;padding:18px}
+  .pcard{border:1.5px solid #222;border-radius:12px;padding:20px;max-width:740px;margin:0 auto;color:#111}
+  .pcard h3{font-size:19px;margin-bottom:2px}
+  .pcard .pc-date{font-size:12px;color:#555;margin-bottom:10px}
+  .pcard .pc-intro{font-size:13px;line-height:1.6;border-top:1px solid #ccc;border-bottom:1px solid #ccc;padding:8px 0;margin-bottom:12px}
+  .pcard .pc-big{font-size:21px;font-weight:800;margin-bottom:4px}
+  .pcard .pc-who{margin:8px 0 12px;font-size:12px;color:#444}
+  .pcard .pc-who .bar{height:9px;border:1px solid #999;border-radius:999px;overflow:hidden;display:flex}
+  .pcard .pc-who .renter{background:#111;height:100%}
+  .pcard .pc-who .owner{background:#cfcfcf;height:100%;flex:1}
+  .pcard table{width:100%;border-collapse:collapse;font-size:12.5px;margin:6px 0 12px}
+  .pcard th,.pcard td{border:1px solid #bbb;padding:6px 8px;text-align:right}
+  .pcard th{background:#eee;color:#111}
+  .pcard td:first-child,.pcard th:first-child{text-align:left}
+  .pcard .pc-agent{margin-top:14px;border-top:1px dashed #999;padding-top:10px;display:flex;gap:12px;align-items:center}
+  .pcard .pc-agent img{width:56px;height:56px;border-radius:50%;object-fit:cover}
+  .pcard .pc-agent .nm{font-weight:700;font-size:15px}
+  .pcard .pc-agent .ct{font-size:13px;color:#333}
+  .pcard .pc-foot{margin-top:12px;font-size:11px;color:#777}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap headwrap"><a class="brand" href="./">Честный <span>калькулятор</span> <span class="num">72</span></a><span class="proto-badge">инструмент</span></div></header>
+<main class="wrap">
+<h1>Сколько на самом деле стоит квартира в Тюмени</h1>
+<p class="sub">Конструктор «Честная цена владения и перепродажи»: ипотека, аренда, расходы и сценарий продажи. Пересчёт мгновенный, без кнопки «Рассчитать». Ориентиры — IV кв. 2026, каждое число подстраивается под конкретный лот.</p>
+<div class="grid2">
+  <section class="panel">
+    <div class="frow">
+      <div class="flabel"><b>Район Тюмени</b><span class="h" id="dYield"></span></div>
+      <select id="fDistrict"></select>
+      <div class="hint" id="dNote"></div>
+    </div>
+    <div class="frow">
+      <div class="flabel"><b>Формат квартиры</b></div>
+      <div class="seg" id="segFmt"></div>
+    </div>
+    <div class="frow">
+      <div class="flabel"><b>Цена объекта</b><span class="h" id="hPrice">ориентир района</span></div>
+      <input type="number" id="fPrice" min="500000" step="50000">
+    </div>
+    <div class="frow">
+      <div class="flabel"><b>Первый взнос</b><span class="h" id="hDown">20%</span></div>
+      <input type="number" id="fDown" min="0" step="10000">
+      <div class="seg" style="margin-top:6px" id="segDown">
+        <button data-pct="20">20%</button><button data-pct="30">30%</button><button data-pct="50">50%</button><button data-pct="100">100% (без ипотеки)</button>
+      </div>
+    </div>
+    <div class="frow">
+      <div class="flabel"><b>Ставка по ипотеке, %</b><span class="h">рыночная</span></div>
+      <input type="number" id="fRate" min="0" max="100" step="0.5" value="18">
+      <input type="range" id="rRate" min="5" max="40" step="0.5" value="18" style="margin-top:8px">
+    </div>
+    <div class="frow">
+      <div class="flabel"><b>Срок</b></div>
+      <div class="seg" id="segYears">
+        <button data-y="10">10 лет</button><button data-y="15">15 лет</button><button data-y="20">20 лет</button><button data-y="30">30 лет</button>
+      </div>
+    </div>
+    <div class="frow">
+      <div class="flabel"><b>Ставка аренды</b><span class="h" id="hRent">ориентир района</span></div>
+      <input type="number" id="fRent" min="0" step="500">
+    </div>
+    <div class="frow">
+      <div class="flabel"><b>Налог на доход от сдачи</b></div>
+      <div class="seg" id="segTax">
+        <button data-tax="4">Самозанятый 4%</button><button data-tax="6">ИП 6%</button><button data-tax="0">Без оформления</button>
+      </div>
+      <div class="hint" id="taxNote"></div>
+    </div>
+    <div class="frow">
+      <div class="flabel"><b>Сценарий роста цен</b><span class="h">база: <span id="hGrowth"></span>/год</span></div>
+      <div class="seg" id="segScn">
+        <button data-scn="cons">Пессимист</button><button data-scn="base">База</button><button data-scn="opt">Оптимист</button>
+      </div>
+      <input type="range" id="rGrowth" min="0" max="15" step="0.5" style="margin-top:8px">
+      <div class="hint" id="hScn"></div>
+    </div>
+    <div class="frow">
+      <div class="flabel"><b>Ремонт и мебель при покупке</b><span class="h">стартовые расходы</span></div>
+      <div class="seg" id="segStart">
+        <button data-s="0">Без ремонта</button><button data-s="500000">Под сдачу · 500 тыс.</button><button data-s="750000">Комфорт · 750 тыс.</button>
+      </div>
+    </div>
+    <details>
+      <summary>Уточнить под конкретный лот</summary>
+      <div class="frow" style="margin-top:10px">
+        <div class="flabel"><b>Заполняемость аренды</b><span class="h" id="hOcc"></span></div>
+        <input type="range" id="rOcc" min="70" max="100" step="1">
+      </div>
+      <div class="frow">
+        <div class="flabel"><b>Индексация аренды</b><span class="h" id="hIdx"></span></div>
+        <input type="range" id="rIdx" min="0" max="10" step="0.5">
+      </div>
+      <div class="frow">
+        <div class="flabel"><b>ЖКУ в простое</b><span class="h">платит собственник, пока пустует</span></div>
+        <input type="number" id="fZhku" min="0" step="250" value="3500">
+      </div>
+      <div class="frow">
+        <div class="flabel"><b>Издержки при продаже</b><span class="h">риелтор + прочее, % от цены</span></div>
+        <input type="number" id="fSell" min="0" max="30" step="0.5" value="4">
+      </div>
+    </details>
+    <details>
+      <summary>Карточка агента (PRO)</summary>
+      <div class="frow" style="margin-top:10px">
+        <div class="flabel"><b>Имя агента</b><span class="h">печатается в карточке для клиента</span></div>
+        <input type="text" id="fAgName" placeholder="Иван Иванов">
+      </div>
+      <div class="frow">
+        <div class="flabel"><b>Телефон / мессенджер</b><span class="h">одной строкой</span></div>
+        <input type="text" id="fAgPhone" placeholder="+7 950 000-00-00 · Telegram: @name">
+      </div>
+      <div class="frow">
+        <div class="flabel"><b>Ссылка на фото или логотип</b><span class="h">необязательно</span></div>
+        <input type="text" id="fAgPhoto" placeholder="https://...">
+      </div>
+      <button class="btn ghost" id="btnAgSave">Сохранить карточку агента</button>
+      <div class="hint" id="agHint"></div>
+    </details>
+  </section>
+  <section class="out">
+    <div class="big">
+      <div class="cap" id="bigCap">Доплата из кармана в месяц</div>
+      <div class="val pay" id="bigVal">—</div>
+      <div class="who">
+        <div class="cap"><span>Кто платит за квартиру</span><span id="whoLbl"></span></div>
+        <div class="bar"><div class="renter" id="whoRenter"></div><div class="owner" id="whoOwner"></div></div>
+        <div class="hint" id="whoHint"></div>
+      </div>
+    </div>
+    <div class="row2" style="margin-bottom:12px">
+      <div class="card"><div class="cap">Платёж по ипотеке</div><div class="val" id="mPay">—</div><div class="sub2" id="mLoan"></div></div>
+      <div class="card"><div class="cap">Чистый доход от аренды</div><div class="val" id="mRent">—</div><div class="sub2" id="mRentSub"></div></div>
+    </div>
+    <h2 class="small">Прогноз при продаже</h2>
+    <div class="cards" id="horCards"></div>
+    <div class="chart">
+      <svg id="chart" viewBox="0 0 100 46" preserveAspectRatio="none" style="width:100%;height:120px;display:block"></svg>
+      <div class="legend">
+        <span><i style="background:var(--acc)"></i>Стоимость квартиры</span>
+        <span><i style="background:var(--warn)"></i>Остаток долга</span>
+        <span><i style="background:var(--blue)"></i>Вложено своих денег</span>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="btnShare">Скопировать ссылку на расчёт</button>
+      <button class="btn ghost" id="btnPrint">Карточка для клиента — печать/PDF</button>
+      <button class="btn ghost" id="btnReset">Сбросить к ориентирам района</button>
+    </div>
+    <div class="disc">Все цифры — ориентиры IV кв. 2026 по открытым данным, не оферта и не индивидуальная инвестиционная рекомендация. Каждое значение подстраивается под конкретный лот: этаж, состояние, ЖК. Расчёт не учитывает налог при продаже и налоговый вычет.</div>
+  </section>
+</div>
+<div class="printcard" id="printCard">
+  <div class="pcard">
+    <h3>Сколько на самом деле стоит квартира в Тюмени</h3>
+    <div class="pc-date" id="pcDate"></div>
+    <div class="pc-intro" id="pcIntro"></div>
+    <div class="pc-big" id="pcBig"></div>
+    <div class="pc-who">
+      <div id="pcWhoLbl"></div>
+      <div class="bar"><div class="renter" id="pcWhoRenter"></div><div class="owner"></div></div>
+    </div>
+    <table id="pcTable">
+      <thead><tr><th>Год</th><th>Стоимость</th><th>Долг</th><th>Вложено</th><th>Итог при продаже</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="pc-agent" id="pcAgent"></div>
+    <div class="pc-foot">Ориентиры IV кв. 2026, открытые данные, не оферта. Расчёт не учитывает налог при продаже и налоговый вычет. Расчёт сделан в «Честном калькуляторе 72» · lut72.ru</div>
+  </div>
+</div>
+<footer>Честный калькулятор 72 · инструмент «Честная цена владения» · © 2026 Мишуничев И.Н. · Цифры — справочные ориентиры, не оферта</footer>
+</main>
+<div class="stickybar">
+  <div class="v" id="sbVal">—<small id="sbSub">Доплата из кармана</small></div>
+  <button class="btn" id="btnShare2">Скопировать ссылку</button>
+</div>
+<div class="toast" id="toast">Ссылка скопирована</div>
+<script>
+/* Ядро расчёта «Честная цена владения и перепродажи» (этап 2)
+   lut72.ru · Честный калькулятор 72 · 2026-12-11
+   Чистые функции: без DOM, без внешних зависимостей.
+   Спецификация и константы — invest/design-mvp.md, районы — invest/tyumen-regions.json
+   Подключение: тег script с src="ownership-core.js" — окно OwnershipCalc
+   Node: require('./ownership-core.js')
+   Дефолты projection (если не переданы): occupancyPct 92, taxPct 4 (самозанятый),
+   zhkuVacancyMonth 3500, insurancePctYear 0.15, otherPctYear 0.2, sellCostPct 4 —
+   совпадают с defaults в invest/tyumen-regions.json */
+(function (root) {
+  'use strict';
+
+  function clamp(x, a, b) { return Math.min(b, Math.max(a, x)); }
+
+  /* ---------- Аннуитет ---------- */
+  // S — тело кредита (₽), annualRatePct — годовая ставка (%), years — срок (лет)
+  function annuityPayment(S, annualRatePct, years) {
+    S = +S || 0;
+    annualRatePct = clamp(+annualRatePct || 0, 0, 100);
+    years = clamp(Math.round(+years || 0), 1, 50);
+    var n = years * 12;
+    if (S <= 0) return 0;
+    if (annualRatePct <= 0) return S / n;
+    var i = annualRatePct / 100 / 12;
+    return S * i / (1 - Math.pow(1 + i, -n));
+  }
+
+  // Остаток основного долга на конец года t (t = 0..years); t = 0 → S
+  function debtRemaining(S, annualRatePct, years, t) {
+    S = +S || 0;
+    annualRatePct = clamp(+annualRatePct || 0, 0, 100);
+    years = clamp(Math.round(+years || 0), 1, 50);
+    t = clamp(Math.round(+t || 0), 0, years);
+    var m = t * 12, n = years * 12;
+    if (S <= 0) return 0;
+    if (annualRatePct <= 0) return S * (1 - m / n);
+    var i = annualRatePct / 100 / 12;
+    var A = S * i / (1 - Math.pow(1 + i, -n));
+    var raw = S * Math.pow(1 + i, m) - A * (Math.pow(1 + i, m) - 1) / i;
+    // Численная защита: баланс аннуитета всегда в [0, S] (переплата без досрочки невозможна).
+    // Спасает от катастрофического сокращения при экстремальных ставках и сроках.
+    return Math.max(0, Math.min(raw, S));
+  }
+
+  /* ---------- Аренда ---------- */
+  // Аренда с учётом заполняемости и налога. taxPct: 4 (самозанятый) / 6 (ИП УСН) / 0 (без оформления)
+  function netRentMonth(rent, occupancyPct, taxPct) {
+    rent = +rent || 0;
+    occupancyPct = clamp(+occupancyPct || 0, 0, 100);
+    taxPct = clamp(+taxPct || 0, 0, 100);
+    var rentOccupied = rent * occupancyPct / 100;
+    var tax = rentOccupied * taxPct / 100;
+    return { rentOccupied: rentOccupied, tax: tax, net: rentOccupied - tax };
+  }
+
+  // Ежемесячные расходы собственника:
+  // ЖКУ платит собственник, только пока квартира пустует; страховка и прочее (капремонт, налог на имущество) — от цены.
+  function ownerExpenses(o) {
+    o = o || {};
+    var price = +o.price || 0;
+    var occ = clamp(+o.occupancyPct || 0, 0, 100);
+    var zhku = (+o.zhkuVacancyMonth || 0) * (1 - occ / 100);
+    var insurance = price * (+o.insurancePctYear || 0) / 100 / 12;
+    var other = price * (+o.otherPctYear || 0) / 100 / 12;
+    return { zhku: zhku, insurance: insurance, other: other, total: zhku + insurance + other };
+  }
+
+  /* ---------- Прогноз владения ---------- */
+  // in: {
+  //   price, down, ratePct, years, rent, occupancyPct (дефолт 92),
+  //   taxPct, startCosts, growthPct, rentIndexPct, sellCostPct (дефолт 4),
+  //   zhkuVacancyMonth, insurancePctYear, otherPctYear
+  // }
+  // Доплата копится помесячно; индексация аренды — раз в год (на границе года).
+  // netResult_t = value_t·(1−sellCost) − debt_t − invested_t + cashAccum_t
+  function projection(in_) {
+    in_ = in_ || {};
+    var price = Math.max(0, +in_.price || 0);
+    var down = clamp(+in_.down || 0, 0, price);
+    var ratePct = clamp(+in_.ratePct || 0, 0, 100);
+    var years = clamp(Math.round(+in_.years || 0), 1, 50);
+    var rent = Math.max(0, +in_.rent || 0);
+    var occupancyPct = in_.occupancyPct != null ? clamp(+in_.occupancyPct, 0, 100) : 92;
+    var taxPct = in_.taxPct != null ? clamp(+in_.taxPct, 0, 100) : 4;
+    var startCosts = Math.max(0, +in_.startCosts || 0);
+    var growthPct = clamp(+in_.growthPct || 0, -20, 20);
+    var rentIndexPct = clamp(+in_.rentIndexPct || 0, -10, 20);
+    var sellCostPct = in_.sellCostPct != null ? clamp(+in_.sellCostPct, 0, 30) : 4;
+
+    var S = price - down;
+    var payment = annuityPayment(S, ratePct, years);
+    var exp = ownerExpenses({
+      price: price, occupancyPct: occupancyPct,
+      zhkuVacancyMonth: in_.zhkuVacancyMonth != null ? +in_.zhkuVacancyMonth : 3500,
+      insurancePctYear: in_.insurancePctYear != null ? +in_.insurancePctYear : 0.15,
+      otherPctYear: in_.otherPctYear != null ? +in_.otherPctYear : 0.2
+    });
+
+    var net0 = netRentMonth(rent, occupancyPct, taxPct);
+    var topUp0 = payment - (net0.net - exp.total);
+
+    var rows = [];
+    var dopAccum = 0;   // накопленные доплаты из кармана
+    var cashAccum = 0;  // накопленный «чистый плюс» (кэш на полке)
+    var investedBase = down + startCosts;
+
+    for (var t = 1; t <= years; t++) {
+      var rentT = rent * Math.pow(1 + rentIndexPct / 100, t - 1);
+      var netT = netRentMonth(rentT, occupancyPct, taxPct).net - exp.total;
+      var topUp = payment - netT; // >0 — доплата из кармана; <0 — «чистый плюс»
+      if (topUp > 0) dopAccum += topUp * 12; else cashAccum += -topUp * 12;
+
+      var debt = debtRemaining(S, ratePct, years, t);
+      var value = price * Math.pow(1 + growthPct / 100, t);
+      var invested = investedBase + dopAccum;
+      var netResult = value * (1 - sellCostPct / 100) - debt - invested + cashAccum;
+      var roiBase = investedBase;
+      rows.push({
+        t: t,
+        rentMonth: rentT,
+        netRentMonth: netT,
+        topUpMonth: topUp,
+        debt: debt,
+        value: value,
+        invested: invested,
+        cashAccum: cashAccum,
+        netResult: netResult,
+        roiPct: roiBase > 0 ? netResult / roiBase * 100 : null
+      });
+    }
+
+    return {
+      growthPct: growthPct,
+      S: S,
+      payment: payment,
+      expenses: exp,
+      summary: {
+        rentOccupied: net0.rentOccupied,
+        tax: net0.tax,
+        expensesTotal: exp.total,
+        netRentMonth: net0.net - exp.total,
+        topUpMonth: topUp0,
+        isNetPlus: topUp0 < 0,
+        tenantSharePct: payment > 0 ? (net0.net - exp.total) / payment * 100 : null
+      },
+      rows: rows
+    };
+  }
+
+  // Сценарии роста: «Консервативный» (g−2 п.п.) / «Базовый» (g) / «Оптимистичный» (g+2 п.п.)
+  function scenarios(in_) {
+    in_ = in_ || {};
+    var g = clamp(+in_.growthPct || 0, -20, 20);
+    var cons = Object.assign({}, in_, { growthPct: g - 2 });
+    var base = Object.assign({}, in_, { growthPct: g });
+    var opt = Object.assign({}, in_, { growthPct: g + 2 });
+    return { cons: projection(cons), base: projection(base), opt: projection(opt) };
+  }
+
+  /* ---------- Форматирование ---------- */
+  // 18088.4329 → «18 088 ₽» (неразрывный пробел-разделитель, минус U+2212, запятая в дробной части)
+  function fmtNum(x, dec) {
+    x = +x || 0;
+    if (dec == null) dec = 0;
+    var p = Math.pow(10, dec);
+    var scaled = Math.round(Math.abs(x) * p) / p;
+    var neg = x < 0 && scaled !== 0;
+    var parts = scaled.toFixed(dec).split('.');
+    var int = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0');
+    var s = dec > 0 ? int + ',' + parts[1] : int;
+    return (neg ? '\u2212' : '') + s;
+  }
+  function fmtMoney(x, dec) { return fmtNum(x, dec) + '\u00A0₽'; }
+  function fmtSigned(x, dec) {
+    x = +x || 0;
+    var s = fmtNum(Math.abs(x), dec) + '\u00A0₽';
+    return x < 0 ? '\u2212' + s : '+' + s;
+  }
+  function fmtPct(x, dec) { return fmtNum(x, dec == null ? 1 : dec) + '%'; }
+
+  var API = {
+    annuityPayment: annuityPayment,
+    debtRemaining: debtRemaining,
+    netRentMonth: netRentMonth,
+    ownerExpenses: ownerExpenses,
+    projection: projection,
+    scenarios: scenarios,
+    fmtNum: fmtNum,
+    fmtMoney: fmtMoney,
+    fmtSigned: fmtSigned,
+    fmtPct: fmtPct
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+  else root.OwnershipCalc = API;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+(function(){
+'use strict';
+var C = window.OwnershipCalc;
+var D = { area:{studio:28,k1:40,k2:58,k3:78}, districts: [
+  {id:"center",name:"Центр (исторический)",price_m2_sec:138,price_m2_new:165,rent:{studio:27,k1:30,k2:38,k3:50},growth_pct:6.0,liquidity:"высокая",note:"Старый фонд вперемешку с премиум-новостройками. Аренда дороже среднего по городу."},
+  {id:"zareka",name:"Зарека / Европейский / Айвазовский",price_m2_sec:145,price_m2_new:155,rent:{studio:24,k1:27,k2:35,k3:46},growth_pct:6.0,liquidity:"высокая",note:"Восточная часть центра, 5-й Заречный — второй по цене район города. Аренда 1к в среднем 22–30 тыс."},
+  {id:"sloboda",name:"Тюменская слобода / Комарово",price_m2_sec:142,price_m2_new:150,rent:{studio:25,k1:28,k2:36,k3:48},growth_pct:7.0,liquidity:"высокая",note:"Третья по цене локация города, рядом пешеходная набережная — козырь для сдачи."},
+  {id:"vostok",name:"Ново-Патрушево / Восточный",price_m2_sec:138,price_m2_new:160,rent:{studio:23,k1:26,k2:34,k3:45},growth_pct:8.0,liquidity:"высокая",note:"Активная новая застройка, много арендного предложения — конкуренция по ставкам."},
+  {id:"ozhogino",name:"Ожогино",price_m2_sec:169,price_m2_new:172,rent:{studio:26,k1:29,k2:37,k3:50},growth_pct:6.0,liquidity:"средняя",note:"Лидер по цене м² в городе, предложений мало."},
+  {id:"vuz",name:"Район вузов (Мельникайте / Ватутина)",price_m2_sec:120,price_m2_new:130,rent:{studio:22,k1:25,k2:33,k3:42},growth_pct:5.0,liquidity:"высокая",note:"Студенческий спрос: аренда загружена почти круглый год."},
+  {id:"kpd",name:"КПД",price_m2_sec:105,price_m2_new:125,rent:{studio:20,k1:22,k2:30,k3:38},growth_pct:6.0,liquidity:"высокая",note:"Эконом-сегмент: аренда от 13–15 тыс. Ставка сильно зависит от состояния."},
+  {id:"mys",name:"Мыс / ДОК / Дом Обороны",price_m2_sec:108,price_m2_new:128,rent:{studio:20,k1:23,k2:31,k3:40},growth_pct:6.0,liquidity:"высокая",note:"Юг города, доступный вход."},
+  {id:"matmasy",name:"Матмасы / Здание",price_m2_sec:112,price_m2_new:126,rent:{studio:21,k1:24,k2:32,k3:41},growth_pct:5.0,liquidity:"средняя",note:"Старый жилфонд: дешёвый вход, результат зависит от состояния дома."},
+  {id:"tarmany",name:"Тарманы (юг, новая застройка)",price_m2_sec:115,price_m2_new:128,rent:{studio:20,k1:22,k2:30,k3:38},growth_pct:8.0,liquidity:"средняя",note:"Рост ведёт первичка; вторички пока мало."},
+  {id:"sredny",name:"Средний / Плитки",price_m2_sec:118,price_m2_new:132,rent:{studio:21,k1:24,k2:32,k3:42},growth_pct:6.0,liquidity:"высокая",note:"Живой район со стабильным спросом."},
+  {id:"gilevo",name:"Гилёво / Плеханово",price_m2_sec:100,price_m2_new:115,rent:{studio:19,k1:22,k2:29,k3:37},growth_pct:6.0,liquidity:"средняя",note:"Самый доступный ориентир в списке, дальний юг."}
+]};
+var FMT = {studio:'Студия',k1:'1к',k2:'2к',k3:'3к'};
+var $ = function(id){ return document.getElementById(id); };
+var state = {};
+
+function districtById(id){ for (var i=0;i<D.districts.length;i++) if (D.districts[i].id===id) return D.districts[i]; return D.districts[1]; }
+function defFor(districtId, fmt){
+  var d = districtById(districtId);
+  return {
+    price: Math.round(d.price_m2_sec * 1000 * D.area[fmt]),
+    rent: d.rent[fmt] * 1000,
+    growth: d.growth_pct
+  };
+}
+function readUrl(){
+  var p = new URLSearchParams(location.search);
+  if (!p.toString()) return null;
+  var s = {};
+  var num = function(k, def){ var v = parseFloat(p.get(k)); return isFinite(v) ? v : def; };
+  var did = p.get('district');
+  var dd = null;
+  for (var i=0;i<D.districts.length;i++) if (D.districts[i].id===did) dd = D.districts[i];
+  s.district = dd ? did : 'zareka';
+  var f = p.get('fmt'); s.fmt = (f==='studio'||f==='k1'||f==='k2'||f==='k3') ? f : 'k1';
+  var def = defFor(s.district, s.fmt);
+  s.price = num('price', def.price);
+  if (!isFinite(s.price) || s.price < 500000) s.price = def.price;
+  s.down = num('down', s.price*0.2);
+  if (!isFinite(s.down) || s.down < 0) s.down = s.price*0.2;
+  s.down = Math.min(s.price, s.down);
+  s.rate = num('rate', 18);
+  s.years = num('years', 20);
+  if (s.years < 1 || s.years > 50) s.years = 20;
+  s.rent = num('rent', def.rent);
+  s.tax = num('tax', 4);
+  s.growth = num('growth', def.growth);
+  s.occ = num('occ', 92);
+  s.idx = num('idx', 5);
+  s.start = num('start', 500000);
+  s.scn = p.get('scn')==='cons'?'cons':(p.get('scn')==='opt'?'opt':'base');
+  return s;
+}
+function writeUrl(){
+  if (!history.replaceState) return;
+  var q = 'district='+state.district+'&fmt='+state.fmt+
+    '&price='+Math.round(state.price)+'&down='+Math.round(state.down)+
+    '&rate='+state.rate+'&years='+state.years+
+    '&rent='+Math.round(state.rent)+'&tax='+state.tax+
+    '&growth='+state.growth+'&occ='+state.occ+'&idx='+state.idx+
+    '&start='+Math.round(state.start)+'&scn='+state.scn;
+  history.replaceState(null, '', location.pathname+'?'+q);
+}
+function buildShareUrl(){
+  if (typeof window.URL==='undefined') return '';
+  var q = 'district='+state.district+'&fmt='+state.fmt+
+    '&price='+Math.round(state.price)+'&down='+Math.round(state.down)+
+    '&rate='+state.rate+'&years='+state.years+
+    '&rent='+Math.round(state.rent)+'&tax='+state.tax+
+    '&growth='+state.growth+'&occ='+state.occ+'&idx='+state.idx+
+    '&start='+Math.round(state.start)+'&scn='+state.scn;
+  return location.origin + location.pathname + '?' + q;
+}
+function segMark(segId, attr, val){
+  var seg = $(segId); if (!seg) return;
+  var bs = seg.querySelectorAll('button');
+  for (var i=0;i<bs.length;i++) {
+    var v = bs[i].getAttribute(attr);
+    bs[i].className = String(v)===String(val) ? 'on' : '';
+  }
+}
+function fillInputs(){
+  $('fDistrict').value = state.district;
+  var d = districtById(state.district);
+  $('dYield').textContent = 'доходность ~' + C.fmtPct(d.rent.k1*12*0.94/(40*d.price_m2_sec)*100, 1);
+  $('dNote').textContent = d.note;
+  segMark('segFmt','data-f',state.fmt);
+  $('fPrice').value = Math.round(state.price);
+  $('fDown').value = Math.round(state.down);
+  $('hDown').textContent = C.fmtPct(state.down/state.price*100, 0) + ' от цены';
+  segMark('segDown','data-pct', Math.abs(state.down/state.price*100 - 20)<0.5 ? 20 : (Math.abs(state.down/state.price*100-30)<0.5 ? 30 : (Math.abs(state.down/state.price*100-50)<0.5 ? 50 : (Math.abs(state.down/state.price*100-100)<0.5 ? 100 : -1))));
+  $('fRate').value = state.rate; $('rRate').value = state.rate;
+  segMark('segYears','data-y', state.years);
+  $('fRent').value = Math.round(state.rent);
+  segMark('segTax','data-tax', state.tax);
+  $('taxNote').textContent = state.tax===0 ? 'Экономия налога сопряжена с рисками; в расчёте не оцениваем' : (state.tax===4 ? 'Доход до 2,4 млн ₽/год — лимит для самозанятых' : 'УСН «доходы»');
+  segMark('segScn','data-scn', state.scn);
+  $('rGrowth').value = state.growth;
+  $('hGrowth').textContent = C.fmtPct(state.growth,1);
+  $('hScn').textContent = state.scn==='cons' ? 'Пессимист: база − 2 п.п. — ' + C.fmtPct(state.growth-2,1) + '/год' : (state.scn==='opt' ? 'Оптимист: база + 2 п.п. — ' + C.fmtPct(state.growth+2,1) + '/год' : 'Базовый рост — ' + C.fmtPct(state.growth,1) + '/год');
+  segMark('segStart','data-s', state.start);
+  $('rOcc').value = state.occ; $('hOcc').textContent = C.fmtPct(state.occ,0) + ' аренды занята';
+  $('rIdx').value = state.idx; $('hIdx').textContent = '+' + C.fmtPct(state.idx,1) + ' в год';
+  $('fZhku').value = $('fZhku').value || 3500;
+  $('fSell').value = $('fSell').value || 4;
+}
+function horCard(t, row){
+  if (!row) return '<div class="card"><div class="cap">Через ' + t + ' лет</div><div class="val">—</div><div class="sub2">срок меньше</div></div>';
+  var res = row.netResult;
+  var cls = res >= 0 ? 'pos' : 'neg';
+  return '<div class="card"><div class="cap">Через ' + t + ' лет</div>' +
+    '<div class="val ' + cls + '">' + C.fmtSigned(res, 0) + '</div>' +
+    '<div class="sub2">долг ' + C.fmtMoney(row.debt) + ' · стоим. ' + C.fmtMoney(row.value) + '</div>' +
+    '<div class="sub2">ROI ' + (row.roiPct==null ? '—' : C.fmtPct(row.roiPct,0)) + '</div></div>';
+}
+function renderChart(rows){
+  var svg = $('chart');
+  if (!rows.length){ svg.innerHTML=''; return; }
+  var maxY = 1;
+  for (var i=0;i<rows.length;i++) maxY = Math.max(maxY, rows[i].value, rows[i].invested, rows[i].debt);
+  function pts(get){
+    var s = '';
+    for (var j=0;j<rows.length;j++) s += (j? ' ':'') + (j/(rows.length-1)*100).toFixed(2) + ',' + (44 - get(rows[j])/maxY*42).toFixed(2);
+    return s;
+  }
+  svg.innerHTML =
+    '<polyline points="'+pts(function(r){return r.value;})+'" fill="none" stroke="var(--acc)" stroke-width="1.4"/>' +
+    '<polyline points="'+pts(function(r){return r.debt;})+'" fill="none" stroke="var(--warn)" stroke-width="1.4"/>' +
+    '<polyline points="'+pts(function(r){return r.invested;})+'" fill="none" stroke="var(--blue)" stroke-width="1.4"/>';
+}
+function render(){
+  var d = districtById(state.district);
+  var p = C.projection({
+    price: state.price, down: state.down, ratePct: state.rate, years: state.years,
+    rent: state.rent, occupancyPct: state.occ, taxPct: state.tax,
+    startCosts: state.start, growthPct: state.growth + (state.scn==='cons' ? -2 : (state.scn==='opt' ? 2 : 0)), rentIndexPct: state.idx,
+    zhkuVacancyMonth: (function(){ var v=parseFloat($('fZhku').value); return isFinite(v)?Math.max(0,v):3500; })(),
+    sellCostPct: (function(){ var v=parseFloat($('fSell').value); return isFinite(v)?Math.max(0,Math.min(30,v)):4; })()
+  });
+  var rowN = p.rows;
+  // главная плашка
+  var tu = p.summary.topUpMonth;
+  if (tu >= 0) {
+    $('bigCap').textContent = 'Доплата из кармана в месяц';
+    $('bigVal').className = 'val pay';
+    $('bigVal').textContent = C.fmtMoney(tu) + '/мес';
+    $('sbSub').textContent = 'Доплата из кармана';
+  } else {
+    $('bigCap').textContent = 'Квартира платит вам';
+    $('bigVal').className = 'val ok';
+    $('bigVal').textContent = '+' + C.fmtMoney(-tu) + '/мес';
+    $('sbSub').textContent = 'Чистый плюс в месяц';
+  }
+  $('sbVal').firstChild.nodeValue = $('bigVal').textContent;
+  // прогресс-бар «кто платит»
+  var share = p.summary.tenantSharePct;
+  if (share == null) share = 0;
+  var w = Math.max(0, Math.min(100, share));
+  $('whoRenter').style.width = w.toFixed(1) + '%';
+  $('whoLbl').textContent = 'арендатор ' + C.fmtPct(w,0) + ' · владелец ' + C.fmtPct(100-w,0);
+  $('whoHint').textContent = p.payment===0 ? 'Ипотеки нет — платите вы' : (share>=100 ? 'Аренда полностью покрывает ипотеку' : ('Аренда покрывает ' + C.fmtPct(share,0) + ' платежа по ипотеке'));
+  // карточки
+  $('mPay').textContent = C.fmtMoney(p.payment) + '/мес';
+  $('mLoan').textContent = p.S>0 ? 'кредит ' + C.fmtMoney(p.S) + ' · ' + state.years + ' лет' : 'без кредита';
+  $('mRent').textContent = C.fmtMoney(p.summary.netRentMonth) + '/мес';
+  $('mRentSub').textContent = 'занятость ' + C.fmtPct(state.occ,0) + ' · налог ' + C.fmtPct(state.tax,0) + ' · расходы ' + C.fmtMoney(p.expenses.total);
+  $('horCards').innerHTML = horCard(3, rowN[2]) + horCard(5, rowN[4]) + horCard(7, rowN[6]);
+  renderChart(rowN);
+  writeUrl();
+  lastCalc = { p: p, state: { district: state.district, fmt: state.fmt, price: state.price, down: state.down, rate: state.rate, years: state.years, rent: state.rent, tax: state.tax, occ: state.occ, idx: state.idx, start: state.start, scn: state.scn } };
+}
+function syncFromInputs(){
+  state.price = Math.max(0, parseFloat($('fPrice').value)||0);
+  state.down = Math.min(state.price, Math.max(0, parseFloat($('fDown').value)||0));
+  state.rate = Math.min(100, Math.max(0, parseFloat($('fRate').value)||0));
+  state.rent = Math.max(0, parseFloat($('fRent').value)||0);
+  fillInputs();
+  render();
+}
+/* ---------- карточка агента и печатная карточка ---------- */
+var LS_AGENT = 'ownership72.agent';
+function readAgent(){
+  try { var raw = localStorage.getItem(LS_AGENT); if (!raw) return null; var o = JSON.parse(raw); if (!o || typeof o !== 'object') return null; return o; } catch(e){ return null; }
+}
+function saveAgent(){
+  var o = { name: ($('fAgName').value||'').trim(), phone: ($('fAgPhone').value||'').trim(), photo: ($('fAgPhoto').value||'').trim() };
+  try {
+    if (o.name || o.phone) localStorage.setItem(LS_AGENT, JSON.stringify(o));
+    else localStorage.removeItem(LS_AGENT);
+  } catch(e){}
+  $('agHint').textContent = (o.name || o.phone) ? 'Сохранено в этом браузере — появится в карточке для клиента' : 'Очищено — в карточке будет нейтральный футер проекта';
+  renderPrint();
+}
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+var lastCalc = null;
+function renderPrint(){
+  if (!lastCalc) return;
+  var p = lastCalc.p, st = lastCalc.state;
+  var dname = districtById(st.district).name;
+  var scnName = st.scn==='cons' ? 'Пессимист' : (st.scn==='opt' ? 'Оптимист' : 'База');
+  $('pcDate').textContent = 'Расчёт от ' + (new Date()).toLocaleDateString('ru-RU') + ' · сценарий «' + scnName + '»';
+  $('pcIntro').innerHTML = '<b>' + esc(dname) + '</b> · ' + FMT[st.fmt] + ' · цена ' + C.fmtMoney(st.price, 0) +
+    ' · ПВ ' + C.fmtPct(st.down/st.price*100, 0) + ' (' + C.fmtMoney(st.down, 0) + ')' +
+    ' · ставка ' + C.fmtPct(st.rate, 1) + ' · срок ' + st.years + ' лет' +
+    ' · аренда ' + C.fmtMoney(st.rent, 0) + '/мес · налог ' + C.fmtPct(st.tax, 0);
+  var tu = p.summary.topUpMonth;
+  if (tu >= 0) $('pcBig').textContent = 'Доплата из кармана: ' + C.fmtMoney(tu, 0) + '/мес';
+  else $('pcBig').textContent = 'Квартира платит вам: +' + C.fmtMoney(-tu, 0) + '/мес';
+  var share = p.summary.tenantSharePct; if (share == null) share = 0;
+  var w2 = Math.max(0, Math.min(100, share));
+  $('pcWhoRenter').style.width = w2.toFixed(1) + '%';
+  $('pcWhoLbl').textContent = 'Кто платит за квартиру: арендатор ' + C.fmtPct(w2,0) + ' · владелец ' + C.fmtPct(100-w2,0);
+  var years = [3,5,7,10,15,20];
+  var rows = '';
+  for (var i=0;i<years.length;i++){
+    var t = years[i];
+    var row = t <= st.years ? p.rows[t-1] : null;
+    rows += '<tr><td>' + t + '</td><td>' + (row ? C.fmtMoney(row.value, 0) : '—') + '</td><td>' + (row ? C.fmtMoney(row.debt, 0) : '—') + '</td><td>' + (row ? C.fmtMoney(row.invested, 0) : '—') + '</td><td>' + (row ? C.fmtSigned(row.netResult, 0) : '—') + '</td></tr>';
+  }
+  $('pcTable').querySelector('tbody').innerHTML = rows;
+  var ag = readAgent();
+  if (ag && (ag.name || ag.phone)) {
+    var html = '';
+    if (ag.photo) html += '<img src="' + esc(ag.photo) + '" alt="">';
+    html += '<div><div class="nm">' + esc(ag.name || '') + '</div><div class="ct">' + esc(ag.phone || '') + '</div></div>';
+    $('pcAgent').innerHTML = html;
+  } else {
+    $('pcAgent').innerHTML = '<div class="ct">Подробный расчёт и подбор лота: <b>Честный калькулятор 72</b> · lut72.ru</div>';
+  }
+}
+/* ---------- init UI ---------- */
+(function init(){
+  var url = readUrl();
+  if (url) state = url;
+  else {
+    var def = defFor('zareka','k1');
+    state = { district:'zareka', fmt:'k1', price:def.price, down:def.price*0.2, rate:18, years:20, rent:def.rent, tax:4, growth:def.growth, occ:92, idx:5, start:500000, scn:'base' };
+  }
+  // embed-режим и акцентный цвет для встраивания на сторонние сайты
+  (function(){
+    var p2 = new URLSearchParams(location.search);
+    if (p2.get('embed') === '1') document.body.classList.add('embed');
+    var acc = p2.get('accent');
+    if (acc) {
+      acc = String(acc).replace('#','');
+      var ok3 = /^[0-9a-fA-F]{3}$/.test(acc), ok6 = /^[0-9a-fA-F]{6}$/.test(acc);
+      if (ok3) acc = acc[0]+acc[0]+acc[1]+acc[1]+acc[2]+acc[2];
+      if (ok3 || ok6) {
+        document.body.style.setProperty('--acc', '#' + acc);
+        document.body.style.setProperty('--acc2', '#' + acc);
+      }
+    }
+  })();
+  // агент из localStorage
+  var ag0 = readAgent();
+  if (ag0) { $('fAgName').value = ag0.name || ''; $('fAgPhone').value = ag0.phone || ''; $('fAgPhoto').value = ag0.photo || ''; }
+  // районы
+  var sel = $('fDistrict');
+  for (var i=0;i<D.districts.length;i++){
+    var o = document.createElement('option');
+    o.value = D.districts[i].id; o.textContent = D.districts[i].name;
+    sel.appendChild(o);
+  }
+  // форматы
+  var segF = $('segFmt');
+  // форматы: кнопки
+  ['studio','k1','k2','k3'].forEach(function(f){
+    var b = document.createElement('button');
+    b.textContent = FMT[f]; b.setAttribute('data-f', f);
+    segF.appendChild(b);
+  });
+  // район
+  sel.addEventListener('change', function(){
+    state.district = sel.value;
+    var df = defFor(state.district, state.fmt);
+    state.price = df.price; state.rent = df.rent; state.growth = df.growth;
+    fillInputs(); render();
+  });
+  function wireSeg(segId, attr, fn){
+    var bs = $(segId).querySelectorAll('button');
+    for (var i=0;i<bs.length;i++)(function(b){
+      b.addEventListener('click', function(){ fn(b.getAttribute(attr)); });
+    })(bs[i]);
+  }
+  ['fPrice','fDown','fRate','fRent'].forEach(function(id){
+    $(id).addEventListener('input', syncFromInputs);
+  });
+  $('rRate').addEventListener('input', function(){ state.rate = parseFloat(this.value)||0; fillInputs(); render(); });
+  $('rGrowth').addEventListener('input', function(){ state.growth = parseFloat(this.value)||0; fillInputs(); render(); });
+  $('rOcc').addEventListener('input', function(){ state.occ = parseInt(this.value,10)||92; fillInputs(); render(); });
+  $('rIdx').addEventListener('input', function(){ state.idx = parseFloat(this.value)||0; fillInputs(); render(); });
+  $('fZhku').addEventListener('input', render);
+  $('fSell').addEventListener('input', render);
+  wireSeg('segFmt','data-f', function(f){ state.fmt=f; var df=defFor(state.district,f); state.price=df.price; state.rent=df.rent; fillInputs(); render(); });
+  wireSeg('segDown','data-pct', function(v){ state.down = state.price*parseFloat(v)/100; fillInputs(); render(); });
+  wireSeg('segYears','data-y', function(v){ state.years = parseInt(v,10); fillInputs(); render(); });
+  wireSeg('segTax','data-tax', function(v){ state.tax = parseFloat(v); fillInputs(); render(); });
+  wireSeg('segScn','data-scn', function(v){ state.scn = v; fillInputs(); render(); });
+  wireSeg('segStart','data-s', function(v){ state.start = parseFloat(v); fillInputs(); render(); });
+  function showToast(){ var t=$('toast'); t.classList.add('on'); setTimeout(function(){ t.classList.remove('on'); }, 1800); }
+  function fallbackCopy(text){
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); document.body.removeChild(ta);
+    } catch(e) {}
+  }
+  function copyShare(){
+    var url = buildShareUrl();
+    var done = function(){ showToast(); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done, function(){ fallbackCopy(url); done(); });
+    } else { fallbackCopy(url); done(); }
+  }
+  $('btnShare').addEventListener('click', copyShare);
+  $('btnShare2').addEventListener('click', copyShare);
+  $('btnReset').addEventListener('click', function(){
+    var df = defFor(state.district, state.fmt);
+    state.price = df.price; state.rent = df.rent; state.growth = df.growth;
+    state.down = df.price*0.2; state.rate = 18; state.years = 20;
+    state.tax = 4; state.occ = 92; state.idx = 5; state.start = 500000; state.scn = 'base';
+    fillInputs(); render();
+  });
+  $('btnPrint').addEventListener('click', function(){ renderPrint(); if (typeof window.print === 'function') window.print(); });
+  $('btnAgSave').addEventListener('click', saveAgent);
+  fillInputs();
+  render();
+})();
+})();
+</script>
+</body>
+</html>
