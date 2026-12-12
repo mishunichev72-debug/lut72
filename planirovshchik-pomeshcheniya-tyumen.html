@@ -158,6 +158,7 @@
   .tool.active{background:var(--bright); border-color:var(--bright); color:#06130d}
   /* поля ввода */
   select,input[type=number]{background:var(--card2); border:1.5px solid var(--line2); color:var(--ink); border-radius:10px}
+  .erow input[type=text]{background:var(--card2); border:1.5px solid var(--line2); color:var(--ink); border-radius:10px}
   select:focus,input[type=number]:focus{outline:none; border-color:var(--bright)}
   select{appearance:none; -webkit-appearance:none; padding-right:26px;
     background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
@@ -260,12 +261,12 @@
       <div class="row setup">
         <label>Фото-подложка</label>
         <input type="file" id="bgfile" accept="image/*" style="display:none">
-        <button id="bgpick" style="padding:5px 10px;border:1px solid #0e6b4f;border-radius:8px;background:#fff;color:#0e6b4f;cursor:pointer;font:inherit">🖼 Загрузить фото</button>
+        <button id="bgpick" style="padding:5px 10px;border:1px solid rgba(43,211,146,.45);border-radius:8px;background:var(--acc-soft);color:var(--bright);cursor:pointer;font:inherit">🖼 Загрузить фото</button>
         <label style="display:inline-flex;align-items:center;gap:4px;margin-left:8px"><input type="checkbox" id="bgshow" checked> показ</label>
         <label style="margin-left:8px">ширина, м <input type="number" id="bgw" min="1" max="30" step="0.1" value="10" style="width:64px"></label>
         <label style="margin-left:8px">прозр. <input type="range" id="bgop" min="0.05" max="0.8" step="0.05" value="0.35" style="width:70px"></label>
-        <button id="bgfit" style="padding:5px 10px;border:1px solid #0e6b4f;border-radius:8px;background:#fff;color:#0e6b4f;margin-left:8px;cursor:pointer;font:inherit">По плану</button>
-        <button id="bgclear" style="padding:5px 10px;border:1px solid #b0442c;border-radius:8px;background:#fff;color:#b0442c;margin-left:8px;cursor:pointer;font:inherit">✕</button>
+        <button id="bgfit" style="padding:5px 10px;border:1px solid rgba(43,211,146,.45);border-radius:8px;background:var(--acc-soft);color:var(--bright);margin-left:8px;cursor:pointer;font:inherit">По плану</button>
+        <button id="bgclear" style="padding:5px 10px;border:1px solid rgba(242,162,92,.45);border-radius:8px;background:rgba(242,162,92,.12);color:var(--orange);margin-left:8px;cursor:pointer;font:inherit">✕</button>
       </div>
       <div class="row setup" id="ceilrow">
         <label>Высота потолков, м</label>
@@ -293,13 +294,13 @@
 <button class="fbtn tool" data-tool="furn">🛋 Мебель<span class="sub">выберите вид и кликните по плану</span></button>
       </div>
       <canvas id="cv" width="980" height="660"></canvas>
-      <div id="furned" style="display:none;border:1px solid #d8e2de;border-radius:10px;padding:8px 10px;margin:8px 0;background:#fff">
+      <div id="furned" style="display:none;border:1px solid var(--line2);border-radius:10px;padding:8px 10px;margin:8px 0;background:var(--card2)">
         <b id="ftitle">Мебель</b> · размеры: <input type="number" id="fmw" min="0.2" max="4" step="0.01" style="width:64px"> × <input type="number" id="fmh" min="0.2" max="4" step="0.01" style="width:64px"> м
-        <button id="frot" style="padding:4px 10px;border:1px solid #0e6b4f;border-radius:8px;background:#fff;color:#0e6b4f;margin-left:6px;cursor:pointer;font:inherit">⟳ Повернуть</button>
-        <button id="fdel" style="padding:4px 10px;border:1px solid #b0442c;border-radius:8px;background:#fff;color:#b0442c;margin-left:6px;cursor:pointer;font:inherit">🗑 Удалить</button>
+        <button id="frot" style="padding:4px 10px;border:1px solid rgba(43,211,146,.45);border-radius:8px;background:var(--acc-soft);color:var(--bright);margin-left:6px;cursor:pointer;font:inherit">⟳ Повернуть</button>
+        <button id="fdel" style="padding:4px 10px;border:1px solid rgba(242,162,92,.45);border-radius:8px;background:rgba(242,162,92,.12);color:var(--orange);margin-left:6px;cursor:pointer;font:inherit">🗑 Удалить</button>
       </div>
       <div id="walled">
-        <h3><span id="wtitle">Стена</span><span id="wsub" style="font-weight:400; color:#5d6a63; font-size:12px"></span></h3>
+        <h3><span id="wtitle">Стена</span><span id="wsub" style="font-weight:400; color:var(--muted); font-size:12px"></span></h3>
         <div class="erow">
           <label id="wlab">Длина, м</label><input type="number" id="wl" min="0.3" step="0.01">
         </div>
