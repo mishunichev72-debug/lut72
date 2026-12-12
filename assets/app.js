@@ -1705,11 +1705,23 @@
     return '';
   }
   var BOXES = [].slice.call(document.querySelectorAll('.tstage'));
+  var PENDING = null;
+  var MODES = { novostroyka:'Новостройка', vtorichka:'Вторичка', dom:'Частный дом' };
   var GREET = document.getElementById('tgreet');
   var TOGGLERS = [].slice.call(document.querySelectorAll('button[data-tgl]'));
-  function tdoneCount(){ var c=0; for(var k in TR.steps){ if(TR.steps[k]) c++; } return c; }
+  function tdoneCount(){
+    var c = 0;
+    for(var i=0;i<BOXES.length;i++){
+      var n = +BOXES[i].getAttribute('data-n');
+      if(statOf(n) === 'done' && !skipOf(n)) c++;
+    }
+    return c;
+  }
   function tfirstOpen(){
-    for(var i=0;i<BOXES.length;i++){ var n=+BOXES[i].getAttribute('data-n'); if(!TR.steps[n]) return n; }
+    for(var i=0;i<BOXES.length;i++){
+      var n=+BOXES[i].getAttribute('data-n');
+      if(!TR.steps[n] && statOf(n) !== 'done' && !skipOf(n)) return n;
+    }
     return 0;
   }
   function tsummary(){
@@ -1718,9 +1730,10 @@
     for(var i=0;i<BOXES.length;i++){
       var n = +BOXES[i].getAttribute('data-n');
       var t = BOXES[i].getAttribute('data-title') || (T_NAMES[n] || ('Этап '+n));
-      var done = TR.steps[n];
+      var done = statOf(n) === 'done' && !skipOf(n);
       if(done) dn++;
-      var mark = done ? ('выполнен '+tdate(done)) : (n === tfirstOpen() ? 'СЕЙЧАС' : 'впереди');
+      var s = statOf(n);
+      var mark = s==='done' ? ('готово '+tdate(TR.steps[n])) : (skipOf(n) ? 'пропущен' : (s==='work' ? 'в работе' : (s==='wait' ? 'ждёт материалов/мастера' : (n === tfirstOpen() ? 'СЕЙЧАС' : 'впереди'))));
       lines.push('Этап '+n+' · '+t+' — '+mark + (TR.notes[n] ? ('\n  заметка: '+TR.notes[n]) : ''));
     }
     lines.push('');
@@ -1739,11 +1752,12 @@
   function renderGreet(){
     if(!GREET) return;
     var dn = tdoneCount(), fo = tfirstOpen();
-    var pct = Math.round(dn/12*100);
+    var tot = ttotal();
+    var pct = Math.round(dn/tot*100);
     var html = '<div class="tprogwrap">'
       + '<div class="tprog"><div class="tprog-fill" style="width:'+pct+'%"></div></div>'
-      + '<p class="tcount">Пройдено '+dn+' из 12 этапов'+(pct ? ' · '+pct+'%' : '')+'</p></div>';
-    if(dn === 12){
+      + '<p class="tcount">Пройдено '+dn+' из '+tot+' этапов'+(pct ? ' · '+pct+'%' : '')+'</p></div>';
+    if(dn === tot){
       html += '<h2 class="tgr">Ремонт завершён 🎉</h2>'
         + '<p class="gsub">Все 12 этапов отмечены. Сохраните итог — список с заметками пригодится при следующем ремонте или приёмке у подрядчика.</p>'
         + '<p class="tga"><button type="button" class="btn" data-tcopy="1">📋 Скопировать мой ремонт</button>'
@@ -1755,7 +1769,7 @@
         + '<button type="button" class="btn ghost" data-tcopy="1">📋 Скопировать мой ремонт</button></p>';
     } else {
       var nm = T_NAMES[fo] || ('этап '+fo);
-      var left = 12-dn;
+      var left = tot-dn;
       html += '<h2 class="tgr">Продолжить с этапа '+fo+': '+nm+'</h2>'
         + '<p class="gsub">Осталось '+left+(left === 1 ? ' этап' : ' этапа')+'. Отметки и заметки сохраняются в браузере — возвращайтесь в любой момент.</p>'
         + '<p class="tga"><button type="button" class="btn" data-tgo="'+fo+'">Перейти к этапу '+fo+'</button>'
@@ -1787,6 +1801,7 @@
     }
     var ta = box.querySelector('.tnote');
     if(ta && document.activeElement !== ta) ta.value = TR.notes[n] || '';
+    renderStatBox(box, n);
   }
   function renderAll(){
     if(!BOXES.length) return;
@@ -1860,7 +1875,7 @@
     if(!TR) TR = tload();
     if(b.hasAttribute('data-done')){
       var n = +b.getAttribute('data-done');
-      if(TR.steps[n]){ delete TR.steps[n]; tgoal('track_undone', {stage:n}); }
+      if(TR.steps[n]){ delete TR.steps[n]; if(TR.stat) delete TR.stat[n]; tgoal('track_undone', {stage:n}); }
       else { TR.steps[n] = Date.now(); tgoal('track_done', {stage:n}); }
       tsave(); renderAll();
       return;
@@ -1873,12 +1888,12 @@
     if(b.hasAttribute('data-tcopy')){ tshare(); return; }
     if(b.hasAttribute('data-treset')){
       if(window.confirm && !confirm('Начать новый ремонт? Отметки и заметки будут удалены.')) return;
-      TR = { steps:{}, notes:{} }; tsave(); renderAll(); tgoal('track_reset');
+      TR = { steps:{}, notes:{}, plan:{}, fact:{}, extras:{}, reserve:12, stat:{}, skip:{}, mode:'', depOk:{} }; tsave(); renderAll(); tgoal('track_reset');
       return;
     }
     if(b.hasAttribute('data-tgl')){
       var n2 = +b.getAttribute('data-tgl');
-      if(TR.steps[n2]){ delete TR.steps[n2]; tgoal('track_undone', {stage:n2}); }
+      if(TR.steps[n2]){ delete TR.steps[n2]; if(TR.stat) delete TR.stat[n2]; tgoal('track_undone', {stage:n2}); }
       else { TR.steps[n2] = Date.now(); tgoal('track_done', {stage:n2}); }
       tsave();
       var done2 = !!TR.steps[n2];
@@ -1889,4 +1904,311 @@
       return;
     }
   });
+  // ---------- Мой ремонт: финансы этапа (план/факт, допы, резерв) ----------
+  var FKEY_PCT = [10, 12, 15];
+  var EXTRAS = {
+    1:[['Аренда лазерного уровня, день', 800], ['Печать плана в копицентре', 400]],
+    2:[['Допчасы грузчиков (+2 часа)', 2000], ['Контейнер для мусора 8 м³', 4500], ['Вынос сантехники и мебели на утилизацию', 2500]],
+    3:[['Автоматы и щиток: замена или допы', 10000], ['Комплектующие к точкам: розетки, выключатели', 12000], ['Кабель, гофра и короб (материалы)', 20000]],
+    4:[['Гидроизоляция санузла', 4500], ['Грунтовка стен и пола', 4000], ['Доставка сухих смесей', 2500]],
+    5:[['Откосы и подоконник (за окно)', 3000], ['Отлив (за окно)', 600], ['Демонтаж старых окон (за окно)', 1200]],
+    6:[['Обводы труб и закладные', 600], ['Углы и вставки полотна', 300], ['Уборка после монтажа', 1000]],
+    7:[['Грунтовка под обои или краску', 2200], ['Клей для обоев (пачки)', 900], ['Доставка рулонов и краски', 1500]],
+    8:[['Подложка под ламинат', 11000], ['Пороги и стыковки', 600]],
+    9:[['Гидроизоляция и профили', 3000], ['Клей и затирка', 3000], ['Ревизионные люки', 1500]],
+    10:[['Доборы (если не в комплекте, за дверь)', 2200], ['Замки и ручки (за дверь)', 1800]],
+    11:[['Карнизы и гардины', 5000], ['Лицевые розетки и выключатели (за шт)', 250]],
+    12:[['Уборка после ремонта', 7000]]
+  };
+  function tguideArea(){ var g = tguides(); return (g && g.area) ? +g.area : 0; }
+  function torient(n, area){
+    var a = area || 49, pts = Math.max(20, Math.round(a*1.2)), bath = a > 60 ? 8 : 5,
+        peri = Math.round(4*Math.sqrt(a)), lights = Math.max(4, Math.round(pts/3)),
+        qwin = Math.max(1, Math.round(a/17)), dqty = Math.min(4, Math.max(2, Math.round(a/18))),
+        wall = Math.max(20, Math.round(peri*2.7 - 10));
+    var O = {
+      1:[0,0],
+      2: tmode() === 'novostroyka' ? [0,0] : (tmode() === 'dom' ? [10400,15000] : [8000,11500]),
+      3:[pts*400, pts*800],
+      4:[Math.round(a*13000), Math.round(a*16500)],
+      5:[qwin*20300, qwin*28800],
+      6:[Math.round(a*400+lights*500+360), Math.round(a*580+lights*670+670)],
+      7:[Math.round(wall*100), Math.round(wall*350)],
+      8:[Math.round(a*970), Math.round(a*1900)],
+      9:[bath*1300+12000, bath*1500+bath*2500+11000],
+      10:[dqty*9700+peri*300, dqty*15500+peri*500],
+      11:[15000,40000],
+      12:[0,0]
+    };
+    return O[n] || [0,0];
+  }
+  function tfmt(v){ return String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₽'; }
+  function torange(o){ return (o[1] > o[0]*1.15) ? '~' + tfmt(o[0]) + '–' + tfmt(o[1]) : '~' + tfmt(o[0]); }
+  function texSum(n){
+    var sum = 0, arr = EXTRAS[n] || [], ex = TR.extras[n] || [];
+    for(var i=0;i<arr.length;i++){ if(ex[i]) sum += arr[i][1]; }
+    return sum;
+  }
+  function tstagePlan(n, area){
+    var o = torient(n, area), mid = Math.round((o[0]+o[1])/2);
+    return (TR.plan[n] != null && TR.plan[n] !== '') ? +TR.plan[n] : (mid + texSum(n));
+  }
+  function tstageFact(n){ return (+TR.fact[n] || 0); }
+  function renderFin(){
+    if(!BOXES.length) return;
+    var area = tguideArea(), tsumEl = document.getElementById('tsum');
+    var oMin = 0, oMax = 0, planSum = 0, factSum = 0, over = 0;
+    for(var i=0;i<BOXES.length;i++){
+      var n = +BOXES[i].getAttribute('data-n');
+      var o = torient(n, area);
+      oMin += o[0]; oMax += o[1]; planSum += tstagePlan(n, area); factSum += tstageFact(n);
+    }
+    for(var j=0;j<BOXES.length;j++){
+      var n2 = +BOXES[j].getAttribute('data-n');
+      over += Math.max(0, tstageFact(n2) - tstagePlan(n2, area));
+    }
+    var pct = TR.reserve || 12;
+    var reserve = Math.round(planSum*pct/100);
+    var left = Math.max(0, reserve - over);
+    var fp = planSum > 0 ? Math.min(100, Math.round(factSum/planSum*100)) : 0;
+    if(tsumEl){
+      var om = (oMax > oMin*1.15) ? '~' + tfmt(oMin) + '–' + tfmt(oMax) : '~' + tfmt(oMin);
+      var sc = statCounts(), md = tmode(), tot = ttotal();
+      tsumEl.innerHTML = '<h2>Бюджет ремонта' + (area ? ' — ' + area + ' м²' : '') + '</h2>'
+        + '<div class="tmodebtn noprint">' + ['novostroyka','vtorichka','dom'].map(function(mk){
+            return '<button type="button" data-mode="' + mk + '"' + (mk === md ? ' class="on"' : '') + '>' + MODES[mk] + '</button>';
+          }).join('')
+        + '<span class="tord">— режим помечает лишние шаги: в новостройке демонтаж (этап 2) не нужен</span></div>'
+        + '<div class="tsumrow"><span>Готово: <b>' + sc.done + '/' + tot + '</b></span><span>В работе: <b>' + sc.work + '</b></span><span>Ждёт: <b>' + sc.wait + '</b></span>'
+        + '<span>Ориентир этапов: <b>' + om + '</b></span>'
+        + '<span>План: <b>' + tfmt(planSum) + '</b></span>'
+        + '<span>Потрачено: <b>' + tfmt(factSum) + '</b> <span class="tpct">' + fp + '%</span></span>'
+        + '<span>Резерв ' + pct + '%: <b>' + tfmt(reserve) + '</b></span>'
+        + '<span>Осталось резерва: <b>' + tfmt(left) + '</b></span></div>'
+        + '<div class="tbar"><div class="tbar-fill" style="width:' + fp + '%"></div></div>'
+        + '<div class="tresbtn noprint">' + FKEY_PCT.map(function(p){ return '<button type="button" data-res="' + p + '"' + (p===pct?' class="on"':'') + '>Резерв ' + p + '%</button>'; }).join('') + '</div>'
+        + '<p class="tord" style="margin-top:8px">Ориентир — вилки бюджета этапов по прайсам Тюмени (декабрь 2026). Перерасход этапа сверх плана вычитается из резерва.</p>';
+    }
+    for(var k=0;k<BOXES.length;k++){
+      var box = BOXES[k], n3 = +box.getAttribute('data-n');
+      var fin = box.querySelector('.tfin');
+      if(!fin || fin.dataset.built) continue;
+      fin.dataset.built = '1';
+      var o3 = torient(n3, area), ex = EXTRAS[n3] || [], exArr = TR.extras[n3] || [], exs = texSum(n3);
+      var h = '<div class="tfin-row">'
+        + '<label>План, ₽ <input type="number" inputmode="numeric" min="0" step="500" class="tin" data-f="plan" data-n="' + n3 + '" value="' + (TR.plan[n3] != null ? TR.plan[n3] : '') + '" placeholder="' + Math.round((o3[0]+o3[1])/2 + exs) + '"></label>'
+        + '<label>Факт, ₽ <input type="number" inputmode="numeric" min="0" step="500" class="tin" data-f="fact" data-n="' + n3 + '" value="' + (TR.fact[n3] != null ? TR.fact[n3] : '') + '" placeholder="потрачено"></label>'
+        + '<span class="tord">Ориентир: <b>' + torange(o3) + '</b></span>'
+        + '</div>';
+      if(ex.length){
+        h += '<details class="textras"><summary>Частые допы этапа <span class="texsum">' + (exs ? '+' + tfmt(exs) : '') + '</span></summary>'
+          + ex.map(function(x, i2){
+              return '<label class="texitem"><input type="checkbox" data-x="' + n3 + ':' + i2 + '"' + (exArr[i2] ? ' checked' : '') + '> ' + x[0] + ' <span>~' + tfmt(x[1]) + '</span></label>';
+            }).join('')
+          + '<p class="tord" style="margin-top:6px">Отмеченные допы прибавляются к плану, пока вы не вписали свою сумму плана.</p></details>';
+      }
+      fin.innerHTML = h;
+    }
+  }
+  document.addEventListener('input', function(e){
+    var t = e.target;
+    if(!t.classList || !t.classList.contains('tin')) return;
+    var n = +t.getAttribute('data-n'), f = t.getAttribute('data-f');
+    var v = t.value === '' ? null : Math.max(0, +t.value || 0);
+    if(!TR[f]) TR[f] = {};
+    if(v === null) delete TR[f][n]; else TR[f][n] = v;
+    tsave(); renderFin();
+    if(v !== null && f === 'fact' && !TR.factSent){ TR.factSent = true; tsave(); tgoal('track_finance'); }
+  });
+  document.addEventListener('change', function(e){
+    var t = e.target;
+    if(!t.getAttribute || !t.getAttribute('data-x')) return;
+    var p = t.getAttribute('data-x').split(':'), n = +p[0], i = +p[1];
+    if(!TR.extras) TR.extras = {};
+    if(!TR.extras[n]) TR.extras[n] = [];
+    TR.extras[n][i] = t.checked ? 1 : 0;
+    tsave(); renderFin();
+    if(t.checked && !TR.exSent){ TR.exSent = true; tsave(); tgoal('track_extras'); }
+  });
+  document.addEventListener('click', function(e){
+    if(!e.target.closest) return;
+    var b = e.target.closest('[data-res]');
+    if(!b) return;
+    TR.reserve = +b.getAttribute('data-res');
+    tsave(); renderFin(); tgoal('track_reserve');
+  });
+  if(BOXES.length){
+    if(!TR.plan) TR.plan = {};
+    if(!TR.fact) TR.fact = {};
+    if(!TR.extras) TR.extras = {};
+    if(!TR.reserve) TR.reserve = 12;
+    if(!TR.stat) TR.stat = {};
+    if(!TR.skip) TR.skip = {};
+    if(!TR.mode) TR.mode = '';
+    if(!TR.depOk) TR.depOk = {};
+  }
+  // ---------- Мой ремонт: статусы этапов, режим жилья, предупреждения о зависимостях ----------
+  var DEPS = {
+    2:{dep:[], msg:''},
+    3:{dep:[1], msg:'Без утверждённого плана розеток и света электрику лучше не запускать — переделки обойдутся дороже. Сначала зафиксируйте план (этап 1).'},
+    4:{dep:[3], msg:'Электрику и разводку воды делают до штукатурки и стяжки: штробить готовые стены — двойная работа.'},
+    5:{dep:[], msg:'Окна и входную дверь ставят до чистовой отделки: откосы, подоконники и отливы портят свежие обои.'},
+    6:{dep:[3], msg:'Натяжное полотно тянут после закладных для светильников из этапа электрики.'},
+    7:{dep:[6], msg:'Обои и краску — после натяжного потолка: капли от полотна не должны попасть на свежее покрытие.'},
+    8:{dep:[4], msg:'Чистовой пол кладут по готовому основанию из этапа штукатурки и стяжки.'},
+    9:{dep:[4], msg:'Мокрые работы в санузле идут до установки дверей и плинтуса.'},
+    10:{dep:[9], msg:'Двери и плинтус ставят после готовых мокрых работ в санузле.'},
+    11:{dep:[3,6], msg:'Люстры и светильники крепятся на закладные из этапов электрики и потолка.'},
+    12:{dep:[], msg:''}
+  };
+  function tmode(){
+    if(TR.mode && MODES[TR.mode]) return TR.mode;
+    var g = tguides();
+    if(g && (g.state === 'chernovaya' || g.state === 'predchistovaya')) return 'novostroyka';
+    return 'vtorichka';
+  }
+  function ttotal(){ return 12 - (tmode() === 'novostroyka' ? 1 : 0); }
+  function statOf(n){ var st = TR.stat || {}; return st[n] || (TR.steps[n] ? 'done' : ''); }
+  function skipOf(n){ var sk = TR.skip || {}; return sk[n] === 1; }
+  function statCounts(){
+    var work = 0, wait = 0, done = 0;
+    for(var i=0;i<BOXES.length;i++){
+      var n = +BOXES[i].getAttribute('data-n');
+      if(skipOf(n)) continue;
+      var s = statOf(n);
+      if(s === 'done') done++; else if(s === 'work') work++; else if(s === 'wait') wait++;
+    }
+    return { work:work, wait:wait, done:done };
+  }
+  function renderStatBox(box, n){
+    if(!TR.stat) TR.stat = {};
+    if(!TR.skip) TR.skip = {};
+    if(!TR.depOk) TR.depOk = {};
+    var st = box.querySelector('.tstate');
+    var btn = box.querySelector('.tdone');
+    var seg = box.querySelector('.tseg');
+    var mode = tmode();
+    var isSkippable = (n === 2 && mode === 'novostroyka');
+    if(!seg && btn){
+      seg = document.createElement('div');
+      seg.className = 'tseg noprint';
+      seg.innerHTML = '<button type="button" data-stat="work">▶ В работе</button>'
+        + '<button type="button" data-stat="wait">⏳ Ждёт</button>'
+        + '<button type="button" data-stat="done">✓ Готово</button>';
+      btn.parentNode.insertBefore(seg, btn);
+    }
+    if(btn) btn.style.display = 'none';
+    if(isSkippable){
+      box.classList.add('tskip');
+      if(seg) seg.style.display = 'none';
+      if(st){
+        st.textContent = skipOf(n) ? '⏭ Пропущен' : '⏭ Не нужен: в новостройке демонтаж обычно не требуется';
+        st.style.display = 'inline-block';
+        st.classList.toggle('tskipmark', !skipOf(n));
+      }
+      if(!box.querySelector('[data-skip="2"]')){
+        var sb = document.createElement('button');
+        sb.type = 'button';
+        sb.className = 'btn ghost noprint';
+        sb.setAttribute('data-skip', '2');
+        if(seg && seg.parentNode) seg.parentNode.insertBefore(sb, seg.nextSibling);
+        else if(btn && btn.parentNode) btn.parentNode.insertBefore(sb, btn);
+      }
+      var skb = box.querySelector('[data-skip="2"]');
+      if(skb) skb.textContent = skipOf(n) ? 'Вернуть этап' : 'Пропустить этап';
+      var dep = box.querySelector('.tdep');
+      if(dep) dep.remove();
+      return;
+    }
+    box.classList.remove('tskip');
+    if(seg) seg.style.display = 'flex';
+    var skb2 = box.querySelector('[data-skip="2"]');
+    if(skb2) skb2.remove();
+    var s = statOf(n);
+    if(st){
+      st.textContent = s === 'done' ? ('✓ Готово · ' + tdate(TR.steps[n])) : (skipOf(n) ? '⏭ Пропущен' : (s === 'work' ? '▶ В работе' : (s === 'wait' ? '⏳ Ждёт материалов' : '')));
+      st.style.display = s ? 'inline-block' : 'none';
+      st.classList.remove('tskipmark');
+    }
+    if(seg){
+      [].slice.call(seg.querySelectorAll('[data-stat]')).forEach(function(b){
+        var v = b.getAttribute('data-stat');
+        b.classList.toggle('on', s === v);
+        b.title = (s === v) ? 'Нажмите, чтобы сбросить статус' : 'Установить статус';
+      });
+    }
+    var dep2 = box.querySelector('.tdep');
+    if(PENDING && PENDING.n === n){
+      if(!dep2){
+        dep2 = document.createElement('div');
+        dep2.className = 'tdep noprint';
+        box.appendChild(dep2);
+      }
+      dep2.innerHTML = '<b>Зависимость:</b> ' + PENDING.msg
+        + '<div class="tdepbtns"><button type="button" class="btn ghost" data-doyes="1">Всё равно отметить</button>'
+        + '<button type="button" class="btn ghost" data-docancel="1">Отмена</button></div>';
+    } else if(dep2){
+      dep2.remove();
+    }
+  }
+  document.addEventListener('click', function(e){
+    if(!e.target.closest) return;
+    var mb = e.target.closest('[data-mode]');
+    if(mb){
+      var nm = mb.getAttribute('data-mode');
+      TR.mode = (MODES[nm] && TR.mode !== nm) ? nm : '';
+      tsave(); renderAll(); renderFin(); tgoal('track_mode');
+      return;
+    }
+    var skb3 = e.target.closest('[data-skip]');
+    if(skb3){
+      var n1 = +skb3.getAttribute('data-skip');
+      if(skipOf(n1)) delete TR.skip[n1];
+      else { TR.skip[n1] = 1; tgoal('track_skip', {stage:n1}); }
+      tsave(); renderAll(); renderFin();
+      return;
+    }
+    var stb = e.target.closest('[data-stat]');
+    if(stb){
+      var host = stb.closest('.tstage');
+      if(!host) return;
+      var n2 = +host.getAttribute('data-n');
+      var s2 = stb.getAttribute('data-stat');
+      if(statOf(n2) === s2 && !TR.steps[n2]){
+        delete TR.stat[n2];
+      } else {
+        var d = DEPS[n2], blocked = [];
+        if(d && d.dep && d.dep.length){
+          for(var i=0;i<d.dep.length;i++){
+            var m = d.dep[i];
+            if(statOf(m) !== 'done' && !skipOf(m)) blocked.push(m);
+          }
+        }
+        if(blocked.length && !TR.depOk[n2]){
+          PENDING = { n:n2, stat:s2, msg:d.msg };
+          renderAll();
+          return;
+        }
+        TR.stat[n2] = s2;
+        if(s2 === 'done'){ TR.steps[n2] = Date.now(); tgoal('track_done', {stage:n2}); }
+      }
+      tsave(); renderAll();
+      return;
+    }
+    if(e.target.closest('[data-doyes]') && PENDING){
+      TR.depOk[PENDING.n] = 1;
+      TR.stat[PENDING.n] = PENDING.stat;
+      if(PENDING.stat === 'done'){ TR.steps[PENDING.n] = Date.now(); tgoal('track_done', {stage:PENDING.n}); }
+      tgoal('track_dep_over', {stage:PENDING.n});
+      PENDING = null;
+      tsave(); renderAll();
+      return;
+    }
+    if(e.target.closest('[data-docancel]')){
+      PENDING = null;
+      renderAll();
+      return;
+    }
+  });
+  if(BOXES.length){ renderFin(); renderAll(); }
 })();
