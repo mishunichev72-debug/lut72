@@ -1734,7 +1734,12 @@
       if(done) dn++;
       var s = statOf(n);
       var mark = s==='done' ? ('готово '+tdate(TR.steps[n])) : (skipOf(n) ? 'пропущен' : (s==='work' ? 'в работе' : (s==='wait' ? 'ждёт материалов/мастера' : (n === tfirstOpen() ? 'СЕЙЧАС' : 'впереди'))));
-      lines.push('Этап '+n+' · '+t+' — '+mark + (TR.notes[n] ? ('\n  заметка: '+TR.notes[n]) : ''));
+      var extra = [];
+      if((TR.buy || {})[n]) extra.push('купить: ' + TR.buy[n]);
+      if((TR.ask || {})[n]) extra.push('вопросы: ' + TR.ask[n]);
+      if((TR.contacts || {})[n]) extra.push('контакты: ' + TR.contacts[n]);
+      if((TR.links || {})[n]) extra.push('ссылки: ' + TR.links[n]);
+      lines.push('Этап '+n+' · '+t+' — '+mark + (TR.notes[n] ? ('\n  заметка: '+TR.notes[n]) : '') + (extra.length ? ('\n  ' + extra.join('\n  ')) : ''));
     }
     lines.push('');
     lines.push('Пройдено '+dn+' из 12 · https://lut72.ru/moy-remont.html');
@@ -1801,6 +1806,12 @@
     }
     var ta = box.querySelector('.tnote');
     if(ta && document.activeElement !== ta) ta.value = TR.notes[n] || '';
+    var tf = [['tbuy','buy'],['task','ask'],['tcontact','contacts'],['tlinks','links']];
+    for(var fi=0; fi<tf.length; fi++){
+      var fe = box.querySelector('[data-'+tf[fi][0]+']');
+      if(fe && document.activeElement !== fe) fe.value = ((TR[tf[fi][1]] || {})[n]) || '';
+    }
+    renderTcl(box, n);
     renderStatBox(box, n);
   }
   function renderAll(){
@@ -1867,6 +1878,18 @@
       tsave();
       if(!TR.noteSent){ TR.noteSent = true; tgoal('track_note'); tsave(); }
     });
+    var tfields = [['tbuy','buy'],['task','ask'],['tcontact','contacts'],['tlinks','links']];
+    tfields.forEach(function(pair){
+      var fe = box.querySelector('[data-'+pair[0]+']');
+      if(!fe) return;
+      fe.addEventListener('input', function(){
+        var n = +box.getAttribute('data-n');
+        if(!TR[pair[1]]) TR[pair[1]] = {};
+        TR[pair[1]][n] = fe.value.replace(/^\s+|\s+$/g, '');
+        tsave(); renderTcl(box, n);
+        if(!TR.orgSent){ TR.orgSent = true; tgoal('track_org'); }
+      });
+    });
   });
   document.addEventListener('click', function(e){
     if(!e.target.closest) return;
@@ -1888,7 +1911,7 @@
     if(b.hasAttribute('data-tcopy')){ tshare(); return; }
     if(b.hasAttribute('data-treset')){
       if(window.confirm && !confirm('Начать новый ремонт? Отметки и заметки будут удалены.')) return;
-      TR = { steps:{}, notes:{}, plan:{}, fact:{}, extras:{}, reserve:12, stat:{}, skip:{}, mode:'', depOk:{} }; tsave(); renderAll(); tgoal('track_reset');
+      TR = { steps:{}, notes:{}, plan:{}, fact:{}, extras:{}, reserve:12, stat:{}, skip:{}, mode:'', depOk:{}, buy:{}, ask:{}, contacts:{}, links:{}, accOk:{} }; tsave(); renderAll(); tgoal('track_reset');
       return;
     }
     if(b.hasAttribute('data-tgl')){
@@ -2046,6 +2069,11 @@
     if(!TR.skip) TR.skip = {};
     if(!TR.mode) TR.mode = '';
     if(!TR.depOk) TR.depOk = {};
+    if(!TR.buy) TR.buy = {};
+    if(!TR.ask) TR.ask = {};
+    if(!TR.contacts) TR.contacts = {};
+    if(!TR.links) TR.links = {};
+    if(!TR.accOk) TR.accOk = {};
   }
   // ---------- Мой ремонт: статусы этапов, режим жилья, предупреждения о зависимостях ----------
   var DEPS = {
@@ -2061,6 +2089,43 @@
     11:{dep:[3,6], msg:'Люстры и светильники крепятся на закладные из этапов электрики и потолка.'},
     12:{dep:[], msg:''}
   };
+  var CHECKS = {
+    1:['Фото и обмеры всех комнат с размерами сохранены', 'План расстановки мебели и розеток согласован с семьёй', 'Понятно, где ввод воды, счётчик и щиток'],
+    2:['Все коммуникации перекрыты и помечены', 'Мусор вывезен, контейнер убран', 'Фото «до» сохранены — пригодятся при спорах'],
+    3:['Фото трасс проводки до заштукатуривания', 'Автоматы и УЗО подписаны в щитке', 'Точки проверены тестером или лампочкой', 'Вода опрессована до заделки штроб'],
+    4:['Правило 2 м: просветы не больше 3–4 мм', 'Маяки сняты, штробы заделаны', 'Фото до финишной отделки сохранены'],
+    5:['Створки открываются, ручки и замки работают', 'Пена закрыта, отливы с уклоном от стены', 'Акт монтажа и гарантия на руках'],
+    6:['Стыки полотна и углы ровные', 'Закладные светильников на месте', 'Реальная высота уточнена (обычно минус 3–5 см)'],
+    7:['Швы и углы обоев ровные', 'На полотне нет капель и подтёков', 'Фото после поклейки сохранены'],
+    8:['Стыки ровные, пороги на месте', 'Пустот нет — простук даёт глухой звук', 'Плинтус примыкает без щелей'],
+    9:['Плитка по уровню, швы ровные', 'Герметик по периметру ванны', 'Слив проверен: вода уходит свободно'],
+    10:['Дверь не заедает, зазоры ровные', 'Ручки и замки работают', 'Наличники и порожки на месте'],
+    11:['Свет работает со всех клавиш', 'Розетки проверены нагрузкой (чайник, зарядка)', 'Мелочи: уголки, наличники, декор на месте'],
+    12:['Акт приёмки подписан или дефекты зафиксированы', 'Фото всего ремонта в облаке', 'Гарантийные документы собраны в одном месте']
+  };
+  function tesc(s){
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function renderTcl(box, n){
+    var cl = box.querySelector('[data-tcl]');
+    if(!cl) return;
+    var html = '';
+    var cts = (((TR.contacts || {})[n]) || '').split('\n');
+    for(var i=0;i<cts.length;i++){
+      var c = cts[i].trim();
+      if(!c) continue;
+      var tel = (c.match(/[\d][\d\s\-\(\)]{5,}\d/) || [''])[0];
+      html += '<span class="tchip">' + tesc(c) + (tel ? ' <button type="button" class="tchipbtn" data-copytel="' + tesc(tel) + '">Копировать номер</button>' : '') + '</span>';
+    }
+    var lns = (((TR.links || {})[n]) || '').split('\n');
+    for(var j=0;j<lns.length;j++){
+      var u = lns[j].trim();
+      if(!u) continue;
+      var safe = /^https?:\/\//i.test(u);
+      html += safe ? '<a class="tchip tlink" href="' + tesc(u) + '" target="_blank" rel="noopener">' + tesc(u) + '</a>' : '<span class="tchip">' + tesc(u) + '</span>';
+    }
+    cl.innerHTML = html;
+  }
   function tmode(){
     if(TR.mode && MODES[TR.mode]) return TR.mode;
     var g = tguides();
@@ -2144,15 +2209,41 @@
         dep2.className = 'tdep noprint';
         box.appendChild(dep2);
       }
-      dep2.innerHTML = '<b>Зависимость:</b> ' + PENDING.msg
-        + '<div class="tdepbtns"><button type="button" class="btn ghost" data-doyes="1">Всё равно отметить</button>'
-        + '<button type="button" class="btn ghost" data-docancel="1">Отмена</button></div>';
+      if(PENDING.ck){
+        var accItems = CHECKS[n] || [];
+        dep2.innerHTML = '<b>Приёмка этапа — проверьте перед отметкой:</b><ul class="taclist">'
+          + accItems.map(function(c, i){ return '<li><label><input type="checkbox" data-acc="' + i + '"> ' + c + '</label></li>'; }).join('')
+          + '</ul><div class="tdepbtns"><button type="button" class="btn ghost" data-doyes="1">Всё верно, отметить готовым</button>'
+          + '<button type="button" class="btn ghost" data-docancel="1">Отмена</button></div>';
+      } else {
+        dep2.innerHTML = '<b>Зависимость:</b> ' + PENDING.msg
+          + '<div class="tdepbtns"><button type="button" class="btn ghost" data-doyes="1">Всё равно отметить</button>'
+          + '<button type="button" class="btn ghost" data-docancel="1">Отмена</button></div>';
+      }
     } else if(dep2){
       dep2.remove();
     }
   }
   document.addEventListener('click', function(e){
     if(!e.target.closest) return;
+    var ct = e.target.closest('[data-copytel]');
+    if(ct){
+      var tel = ct.getAttribute('data-copytel');
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(tel).catch(function(){});
+      } else {
+        var tmp = document.createElement('textarea');
+        tmp.value = tel;
+        document.body.appendChild(tmp);
+        tmp.select();
+        try { document.execCommand('copy'); } catch(err) {}
+        document.body.removeChild(tmp);
+      }
+      ct.textContent = 'Скопировано';
+      setTimeout(function(){ ct.textContent = 'Копировать номер'; }, 1500);
+      tgoal('track_copytel');
+      return;
+    }
     var mb = e.target.closest('[data-mode]');
     if(mb){
       var nm = mb.getAttribute('data-mode');
@@ -2189,6 +2280,11 @@
           renderAll();
           return;
         }
+        if(s2 === 'done' && CHECKS[n2] && CHECKS[n2].length && !TR.accOk[n2]){
+          PENDING = { n:n2, stat:s2, ck:1 };
+          renderAll();
+          return;
+        }
         TR.stat[n2] = s2;
         if(s2 === 'done'){ TR.steps[n2] = Date.now(); tgoal('track_done', {stage:n2}); }
       }
@@ -2196,10 +2292,16 @@
       return;
     }
     if(e.target.closest('[data-doyes]') && PENDING){
-      TR.depOk[PENDING.n] = 1;
-      TR.stat[PENDING.n] = PENDING.stat;
-      if(PENDING.stat === 'done'){ TR.steps[PENDING.n] = Date.now(); tgoal('track_done', {stage:PENDING.n}); }
-      tgoal('track_dep_over', {stage:PENDING.n});
+      var pn = PENDING.n, ps = PENDING.stat;
+      if(PENDING.msg){ TR.depOk[pn] = 1; tgoal('track_dep_over', {stage:pn}); }
+      if(PENDING.ck){ TR.accOk[pn] = 1; }
+      if(!PENDING.ck && CHECKS[pn] && CHECKS[pn].length && !TR.accOk[pn]){
+        PENDING = { n:pn, stat:ps, ck:1 };
+        renderAll();
+        return;
+      }
+      TR.stat[pn] = ps;
+      if(ps === 'done'){ TR.steps[pn] = Date.now(); tgoal('track_done', {stage:pn}); }
       PENDING = null;
       tsave(); renderAll();
       return;

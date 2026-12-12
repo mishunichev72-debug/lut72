@@ -515,3 +515,20 @@ td.qty{font-weight:700;white-space:normal;color:var(--acc);text-align:right;font
 .tdepbtns .btn{padding:7px 12px;font-size:12.5px}
 @media print{.tseg,.tmodebtn,.tdep{display:none!important}}
 
+/* Мой ремонт: органайзер этапа и чек-лист приёмки (сборка 89) */
+.torg{margin-top:12px;border:1.5px solid var(--line-2);border-radius:var(--radius-sm);padding:10px 12px;background:rgba(255,255,255,.4)}
+.torg>summary{cursor:pointer;font-weight:700;font-size:13.5px;color:var(--ink)}
+.torgrow{margin-top:10px}
+.torgrow label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:4px}
+.torgrow .tin{width:100%;font:inherit;font-size:13.5px}
+.tcl{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.tcl:empty{display:none}
+.tchip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:rgba(16,148,100,.12);font-size:12.5px;font-weight:600;color:var(--ink);max-width:100%;overflow-wrap:anywhere}
+.tchipbtn{padding:3px 8px;border-radius:999px;border:1px solid var(--acc);background:#fff;color:var(--acc);font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.tlink{color:var(--acc);text-decoration:none}
+.taclist{margin:8px 0 0;padding-left:20px}
+.taclist li{margin:4px 0;font-size:13.5px}
+.taclist label{display:inline;cursor:pointer}
+.taclist input[type=checkbox]{margin-right:6px}
+@media print{.torg,.tchip,.tchipbtn,.tcl{display:none!important}}
+
