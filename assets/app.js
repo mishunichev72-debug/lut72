@@ -1543,7 +1543,7 @@
       html += '<div class="grow gtotal"><span>Итого по учтённым этапам</span><b>'+money(tot)+'</b></div>';
       html += '<div class="grow"><span>+ резерв на непредвиденное (10%)</span><b>'+money([tot[0]*0.1, tot[1]*0.1])+'</b></div>';
       html += '<p class="gsub">Не учтено (считается по количеству, без цены): смеси, ламинат, краска, плитка и панели, плинтус — расход этих материалов считает страница «Калькуляторы материалов».</p>';
-      html += '<p class="gnav"><button type="button" class="btn" data-gshow="1">Показать весь маршрут</button> <button type="button" class="btn ghost" data-gshare="1">Поделиться</button> <button type="button" class="btn ghost" data-greset="1">Начать сначала</button></p>';
+      html += '<p class="gnav"><a class="btn" href="moy-remont.html">Мой ремонт</a> <button type="button" class="btn ghost" data-gshare="1">Поделиться</button> <button type="button" class="btn ghost" data-greset="1">Начать сначала</button></p>';
       return html;
     }
 
