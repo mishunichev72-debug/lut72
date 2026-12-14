@@ -1701,9 +1701,40 @@
     }
     return { x: bestX ? bestX.d : 0, y: bestY ? bestY.d : 0 };
   }
+  /* магнит ребра поли при перетаскивании: прилипание к параллельным стенам соседей (осевым и наклонным) */
+  function polyEdgeMagnet(R, drag, eD){
+    var aO = drag.orig[drag.ei], bO = drag.orig[(drag.ei+1)%R.poly.length];
+    var ux = bO[0]-aO[0], uy = bO[1]-aO[1], uL = Math.hypot(ux,uy);
+    if (uL < 0.02) return eD;
+    var uX = ux/uL, uY = uy/uL;
+    var best = null, i, j;
+    for (i=0;i<state.rooms.length;i++){
+      var N = state.rooms[i];
+      if (N.id === R.id) continue;
+      var nb;
+      if (isPoly(N)) nb = N.poly;
+      else { var pN = norm(N); nb = [[pN.x,pN.y],[pN.x+pN.w,pN.y],[pN.x+pN.w,pN.y+pN.h],[pN.x,pN.y+pN.h]]; }
+      for (j=0;j<nb.length;j++){
+        var q1 = nb[j], q2 = nb[(j+1)%nb.length];
+        var vx = q2[0]-q1[0], vy = q2[1]-q1[1], vL = Math.hypot(vx,vy);
+        if (vL < 0.02) continue;
+        var wX = vx/vL, wY = vy/vL;
+        if (Math.abs(wX*uY - wY*uX) > 0.005) continue;
+        var d0 = drag.nx*(q1[0]-aO[0]) + drag.ny*(q1[1]-aO[1]);
+        if (Math.abs(d0) <= 0.06) continue;
+        var s1 = (q1[0]-aO[0])*uX + (q1[1]-aO[1])*uY;
+        var s2 = (q2[0]-aO[0])*uX + (q2[1]-aO[1])*uY;
+        var ov = Math.min(Math.max(s1,s2), uL) - Math.max(Math.min(s1,s2), 0);
+        if (ov < 0.5) continue;
+        var gap = Math.abs(d0 - eD);
+        if (gap <= MAGNET && (!best || gap < best.gap)) best = { gap: gap, d0: r2(d0) };
+      }
+    }
+    return best ? best.d0 : eD;
+  }
   /* сосед с совпадающей стеной: перетаскивание ребра поли двигает и его (общая стена) */
-  function polyWallNeighbor(R, ei){
-    var pts = R.poly, a = pts[ei], b = pts[(ei+1)%pts.length];
+  function polyWallNeighbor(R, ei, ptsSrc){
+    var pts = ptsSrc || R.poly, a = pts[ei], b = pts[(ei+1)%pts.length];
     var horiz = Math.abs(b[1]-a[1]) < 0.005, vert = Math.abs(b[0]-a[0]) < 0.005;
     if (!horiz && !vert) return null; /* общая стена — только осевые рёбра */
     var coord = horiz ? a[1] : a[0], lo, hi;
@@ -2450,6 +2481,7 @@
         if (drag.horiz) eD = r2(snap(m.y - drag.my));
         else if (drag.vert) eD = r2(snap(m.x - drag.mx));
         else eD = r2((m.x - drag.mx)*drag.nx + (m.y - drag.my)*drag.ny);
+        eD = polyEdgeMagnet(ePw, drag, eD);
         if (eD){
           var eC = drag.orig.map(function(q){ return [q[0], q[1]]; });
           var eI1 = drag.ei, eI2 = (drag.ei+1) % ePw.poly.length;
@@ -2457,7 +2489,7 @@
           else if (drag.vert){ eC[eI1][0] = r2(eC[eI1][0]+eD); eC[eI2][0] = r2(eC[eI2][0]+eD); }
           else { eC[eI1][0] = r2(eC[eI1][0]+eD*drag.nx); eC[eI1][1] = r2(eC[eI1][1]+eD*drag.ny); eC[eI2][0] = r2(eC[eI2][0]+eD*drag.nx); eC[eI2][1] = r2(eC[eI2][1]+eD*drag.ny); }
           if (polyAreaOf(eC) >= 0.3){
-            var eN = polyWallNeighbor(ePw, drag.ei);
+            var eN = polyWallNeighbor(ePw, drag.ei, drag.orig);
             ePw.poly = eC;
             if (eN && Math.abs(eD) > 0.001){
               if (eN.kind === 'rect'){
