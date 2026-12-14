@@ -378,7 +378,7 @@
   function pidOf(e){ return (e.pointerId !== undefined && e.pointerId !== null) ? e.pointerId : 'pointer'; }
   var state = { rooms: [], ops: [], gaps: [], segs: [], furn: [], nextId: 1, fnext: 5001, ptitle: '', pfloor: '', bg: null, bgop: 0.35 };
   var bgVis = true, bgHidden = false, bgImg = null;
-  var tool = 'room', drag = { mode: null }, selId = null, hover = null, wallHover = null, wallSel = null, msgTimer = null, selFurn = null, polyDraw = null, polyEdgeSel = null;
+  var tool = 'room', drag = { mode: null }, selId = null, hover = null, wallHover = null, wallSel = null, msgTimer = null, selFurn = null, polyDraw = null, polyEdgeSel = null, polyCornerSel = null;
   var PAL_D = { bg:'#0f1613', grid:'#1e2b24', deep:'#3fe6a6', blue:'#5db3f5', warn:'#f2a25c', mut:'#7d8f86', ink:'#c3d1c9', band:'#cdd8d2', fFill:'#1b2a22', fStroke:'#93a79d', fDet:'#6f8178', fLbl:'#c3d1c9', fSub:'#7d8f86', hStroke:'#0f1613', gDoor:'rgba(63,230,166,.28)', gWin:'rgba(93,179,245,.30)' };
   var PAL_L = { bg:'#f7faf7', grid:'#eef3f0', deep:'#0e6b4f', blue:'#1565c0', warn:'#f2a25c', mut:'#5d6a63', ink:'#16211c', band:'#8d9a94', fFill:'#eef1f0', fStroke:'#4a5a66', fDet:'#8fa3ad', fLbl:'#37474f', fSub:'#5d6a63', hStroke:'#fff', gDoor:'rgba(14,107,79,.30)', gWin:'rgba(21,101,192,.30)' };
   var pal = PAL_D;
@@ -484,7 +484,7 @@
   function undo(){
     if (!state.history || !state.history.length) return;
     var s = JSON.parse(state.history.pop());
-    state.rooms=s.rooms; state.ops=s.ops; state.gaps=s.gaps||[]; state.segs=s.segs||[]; state.furn=s.furn||[]; state.nextId=s.nextId; selId=null; selFurn=null; polyEdgeSel=null; syncFurnEd(); render();
+    state.rooms=s.rooms; state.ops=s.ops; state.gaps=s.gaps||[]; state.segs=s.segs||[]; state.furn=s.furn||[]; state.nextId=s.nextId; selId=null; selFurn=null; polyEdgeSel=null; polyCornerSel=null; syncFurnEd(); render();
     syncEditor();
   }
   /* замкнутый контур из линий → комната. Концы линий сшиваются с точностью 0.12 м;
@@ -1429,6 +1429,30 @@
     if (wallHover && !drag.mode){ var hw = byId(wallHover.roomId); if (hw){ var wLo = wallHover.gap ? wallHover.gapLo : wallHover.segLo, wHi = wallHover.gap ? wallHover.gapHi : wallHover.segHi; strokeWallSeg(norm(hw), wallHover.side, wLo, wHi, wallHover.otherId ? '#2bd392' : pal.blue, 5); } }
     var sr = byId(selId); if (sr && !isPoly(sr)) drawHandles(sr);
     if (sr && isPoly(sr)) drawPolyEdges(sr);
+    if (polyEdgeSel && sr && isPoly(sr) && polyEdgeSel.roomId === sr.id){
+      var swN = polyWallNeighbor(sr, polyEdgeSel.ei);
+      if (swN){
+        var swA, swB;
+        if (swN.kind === 'poly'){
+          var swPts = swN.room.poly;
+          swA = swPts[swN.ei]; swB = swPts[(swN.ei+1)%swPts.length];
+        } else {
+          var swp = norm(swN.room);
+          if (swN.side === 'top'){ swA = [swp.x, swp.y]; swB = [swp.x+swp.w, swp.y]; }
+          else if (swN.side === 'bottom'){ swA = [swp.x, swp.y+swp.h]; swB = [swp.x+swp.w, swp.y+swp.h]; }
+          else if (swN.side === 'left'){ swA = [swp.x, swp.y]; swB = [swp.x, swp.y+swp.h]; }
+          else { swA = [swp.x+swp.w, swp.y]; swB = [swp.x+swp.w, swp.y+swp.h]; }
+        }
+        var swvx = swB[0]-swA[0], swvy = swB[1]-swA[1], swL = Math.hypot(swvx,swvy) || 1;
+        var swnx = swvy/swL, swny = -swvx/swL, sww = 0.07;
+        ctx.fillStyle = 'rgba(63,230,166,.32)'; ctx.beginPath();
+        ctx.moveTo(px(swA[0]+swnx*sww), px(swA[1]+swny*sww));
+        ctx.lineTo(px(swB[0]+swnx*sww), px(swB[1]+swny*sww));
+        ctx.lineTo(px(swB[0]-swnx*sww), px(swB[1]-swny*sww));
+        ctx.lineTo(px(swA[0]-swnx*sww), px(swA[1]-swny*sww));
+        ctx.closePath(); ctx.fill();
+      }
+    }
     ctx.restore();
     updateTotals();
   }
@@ -1715,10 +1739,11 @@
     return res;
   }
   /* магнит точки контура «Формы» к осевым стенам соседей — «строго от стены» */
-  function polySnapPoint(m){
+  function polySnapPoint(m, skipId){
     var bx = null, by = null, i, k;
     for (i=0;i<state.rooms.length;i++){
       var N = state.rooms[i];
+      if (N.id === skipId) continue;
       var eH = polyAxisEdges(N, true);
       for (k=0;k<eH.length;k++){
         var e = eH[k];
@@ -1775,6 +1800,47 @@
     }
     return best;
   }
+  /* ближайший угол поли-комнаты под курсором — растягивание за вершину */
+  function polyCornerAt(m){
+    var best = null, ri, i;
+    for (ri=0; ri<state.rooms.length; ri++){
+      var rC = state.rooms[ri];
+      if (!isPoly(rC)) continue;
+      var ptsC = rC.poly;
+      for (i=0;i<ptsC.length;i++){
+        var d = Math.hypot(m.x-ptsC[i][0], m.y-ptsC[i][1]);
+        if (d <= 0.3 && (!best || d < best.d)) best = { d:d, roomId:rC.id, vi:i };
+      }
+    }
+    return best;
+  }
+  /* поли-сосед с ребром на линии двигаемой стены прямоугольника — общая стена в обе стороны */
+  function rectPolyNeighbor(R, side, c){
+    var horiz = (side === 'top' || side === 'bottom');
+    var res = null, i, k, pR = norm(R);
+    for (i=0;i<state.rooms.length;i++){
+      var N = state.rooms[i];
+      if (N.id === R.id || !isPoly(N)) continue;
+      var ps = N.poly;
+      for (k=0;k<ps.length;k++){
+        var a = ps[k], b = ps[(k+1)%ps.length];
+        if (horiz){
+          if (Math.abs(a[1]-b[1]) > 0.005) continue;
+          if (Math.abs(a[1] - c) > 0.06) continue;
+          var lo = Math.min(a[0],b[0]), hi = Math.max(a[0],b[0]);
+          if (Math.min(pR.x+pR.w, hi) - Math.max(pR.x, lo) < 0.5) continue;
+          if (!res) res = { room:N, ei:k, horiz:true };
+        } else {
+          if (Math.abs(a[0]-b[0]) > 0.005) continue;
+          if (Math.abs(a[0] - c) > 0.06) continue;
+          var lo2 = Math.min(a[1],b[1]), hi2 = Math.max(a[1],b[1]);
+          if (Math.min(pR.y+pR.h, hi2) - Math.max(pR.y, lo2) < 0.5) continue;
+          if (!res) res = { room:N, ei:k, horiz:false };
+        }
+      }
+    }
+    return res;
+  }
   /* ближайшее ребро поли-комнаты под курсором — «стена полигона» для выделения и перетаскивания */
   function polyEdgeAt(m){
     var best = null, i, ri;
@@ -1819,6 +1885,13 @@
         ctx.fillStyle = pal.deep; ctx.font = '600 11px Inter, Arial, sans-serif'; ctx.textAlign='center';
         ctx.fillText(fmt(r2(L))+' м', px((a[0]+b[0])/2 + nx*0.28), px((a[1]+b[1])/2 + ny*0.28));
       }
+    }
+    if (polyCornerSel && polyCornerSel.roomId === r.id && polyCornerSel.vi < r.poly.length){
+      var cPv = r.poly[polyCornerSel.vi];
+      ctx.fillStyle = pal.deep; ctx.beginPath();
+      ctx.arc(px(cPv[0]), px(cPv[1]), 7, 0, 6.2832); ctx.fill();
+      ctx.strokeStyle = 'rgba(43,211,146,.9)'; ctx.lineWidth = 2; ctx.beginPath();
+      ctx.arc(px(cPv[0]), px(cPv[1]), 10, 0, 6.2832); ctx.stroke();
     }
   }
   function handleAt(m){
@@ -2170,6 +2243,17 @@
       render();
     } else if (tool==='select'){
       var h = handleAt(m);
+      var pcn = polyCornerAt(m);
+      if (pcn){
+        pushHistory();
+        selId = pcn.roomId;
+        polyCornerSel = { roomId: pcn.roomId, vi: pcn.vi };
+        drag = { mode:'polycorner', roomId: pcn.roomId, vi: pcn.vi, mx: m.x, my: m.y, pushed:false };
+        flash('Угол полигона — тащите, чтобы изменить форму');
+        wallSel = null; polyEdgeSel = null;
+        syncEditor(); syncWallEditor(); render();
+        return;
+      }
       var pe = polyEdgeAt(m);
       if (pe){
         pushHistory();
@@ -2213,7 +2297,7 @@
       if (fh){ selFurn = fh.f.id; syncFurnEd(); render(); drag = { mode:'furnmove', id:fh.f.id, offX:m.x-fh.f.x, offY:m.y-fh.f.y, pushed:false }; return; }
       var bgHit = state.bg && m.x>=state.bg.x && m.x<=state.bg.x+state.bg.w && m.y>=state.bg.y && m.y<=state.bg.y+state.bg.w/(state.bg.ratio || 1);
       if (bgHit){ drag = { mode:'bgmove', offX:m.x-state.bg.x, offY:m.y-state.bg.y }; return; }
-      wallSel = null; polyEdgeSel = null; syncWallEditor();
+      wallSel = null; polyEdgeSel = null; polyCornerSel = null; syncWallEditor();
       var hitId = null;
       for (var i=state.rooms.length-1;i>=0;i--){
         if (isPoly(state.rooms[i])){ if (pointInPoly(m.x, m.y, state.rooms[i].poly)){ hitId=state.rooms[i].id; break; } continue; }
@@ -2332,6 +2416,17 @@
       if (Math.abs(rr.y2-rr.y1) < 0.3){ rr.y1 = prev.y1; rr.y2 = prev.y2; }
       render();
     }
+    else if (drag.mode==='polycorner'){
+      var cR = byId(drag.roomId);
+      if (!cR || !isPoly(cR) || drag.vi >= cR.poly.length){ drag = { mode:null }; }
+      else {
+        if (!drag.pushed){ pushHistory(); drag.pushed = true; }
+        var cP = cR.poly.map(function(q){ return [q[0], q[1]]; });
+        var cSn = polySnapPoint({ x: snap(m.x), y: snap(m.y) }, cR.id);
+        cP[drag.vi] = [ r2(cSn.x), r2(cSn.y) ];
+        if (polyAreaOf(cP) >= 0.3){ cR.poly = cP; render(); }
+      }
+    }
     else if (drag.mode==='polywall'){
       var ePw = byId(drag.roomId);
       if (!ePw || !isPoly(ePw) || drag.ei >= ePw.poly.length){ drag = { mode:null }; }
@@ -2394,6 +2489,17 @@
       var axis = drag.horiz ? 'y' : 'x';
       if (gR > 0) pushByWall([R.id], gR, axis);
       if (B && -gR > 0) pushByWall([B.id], -gR, axis);
+      /* общая стена в обе стороны: поли с ребром на этой линии едет вместе со стеной прямоугольника */
+      var pN = rectPolyNeighbor(R, drag.side, drag.p0);
+      if (pN && Math.abs(dz) > 0.001){
+        var pP = pN.room, pPts = pP.poly, p1 = pN.ei, p2 = (pN.ei+1) % pPts.length;
+        if (pN.horiz){ pPts[p1][1] = r2(pPts[p1][1] + dz); pPts[p2][1] = r2(pPts[p2][1] + dz); }
+        else { pPts[p1][0] = r2(pPts[p1][0] + dz); pPts[p2][0] = r2(pPts[p2][0] + dz); }
+        if (polyAreaOf(pPts) < 0.3){
+          if (pN.horiz){ pPts[p1][1] = r2(pPts[p1][1] - dz); pPts[p2][1] = r2(pPts[p2][1] - dz); }
+          else { pPts[p1][0] = r2(pPts[p1][0] - dz); pPts[p2][0] = r2(pPts[p2][0] - dz); }
+        }
+      }
       render();
     }
     else if (tool==='door' || tool==='window'){
@@ -2516,7 +2622,7 @@
   document.querySelectorAll('.tool').forEach(function(b){
     b.addEventListener('click', function(){
       document.querySelectorAll('.tool').forEach(function(x){x.classList.remove('active');});
-      b.classList.add('active'); tool = b.dataset.tool; drag={mode:null}; hover=null; wallHover=null; wallSel=null; polyEdgeSel=null; if (tool!=='poly') polyDraw=null; syncWallEditor();
+      b.classList.add('active'); tool = b.dataset.tool; drag={mode:null}; hover=null; wallHover=null; wallSel=null; polyEdgeSel=null; polyCornerSel=null; if (tool!=='poly') polyDraw=null; syncWallEditor();
       var fkr = document.getElementById('fkrow'); if (fkr) fkr.style.display = (tool==='furn') ? 'flex' : 'none';
       if (tool!=='furn'){ selFurn = null; syncFurnEd(); }
       document.getElementById('hintMsg').textContent = {
