@@ -1632,6 +1632,78 @@
     var sx = rect.width ? CW/rect.width : 1, sy = rect.height ? CH/rect.height : 1;
     return { x: (e.clientX-rect.left)*sx/SCALE + view.x, y: (e.clientY-rect.top)*sy/SCALE + view.y };
   }
+  /* магнит прилипания поли-комнаты: осевые рёбра поли к осевым рёбрам соседей */
+  function polyAxisEdges(N, horiz){
+    var out = [];
+    if (isPoly(N)){ polyAligned(N).forEach(function(e){ if (e.horiz === horiz) out.push({ coord:e.coord, lo:e.lo, hi:e.hi }); }); return out; }
+    var p = norm(N);
+    if (horiz){ out.push({ coord:p.y, lo:p.x, hi:p.x+p.w }, { coord:p.y+p.h, lo:p.x, hi:p.x+p.w }); }
+    else { out.push({ coord:p.x, lo:p.y, hi:p.y+p.h }, { coord:p.x+p.w, lo:p.y, hi:p.y+p.h }); }
+    return out;
+  }
+  function polyMagnet(R, dx, dy){
+    var bestY = null, bestX = null, pts = R.poly, i, j, k;
+    for (i=0;i<pts.length;i++){
+      var a = pts[i], b = pts[(i+1)%pts.length];
+      var horiz = Math.abs(b[1]-a[1]) < 0.005, vert = Math.abs(b[0]-a[0]) < 0.005;
+      if (!horiz && !vert) continue;
+      var lo, hi, coord;
+      if (horiz){ coord = a[1] + dy; lo = Math.min(a[0],b[0]) + dx; hi = Math.max(a[0],b[0]) + dx; }
+      else { coord = a[0] + dx; lo = Math.min(a[1],b[1]) + dy; hi = Math.max(a[1],b[1]) + dy; }
+      for (j=0;j<state.rooms.length;j++){
+        var N = state.rooms[j];
+        if (N.id === R.id) continue;
+        var edges = polyAxisEdges(N, horiz);
+        for (k=0;k<edges.length;k++){
+          var e = edges[k];
+          if (Math.min(e.hi, hi) - Math.max(e.lo, lo) < 0.5) continue;
+          var d = r2(e.coord - coord);
+          if (Math.abs(d) > MAGNET) continue;
+          if (horiz){ if (!bestY || Math.abs(d) < Math.abs(bestY.d)) bestY = { d:d }; }
+          else { if (!bestX || Math.abs(d) < Math.abs(bestX.d)) bestX = { d:d }; }
+        }
+      }
+    }
+    return { x: bestX ? bestX.d : 0, y: bestY ? bestY.d : 0 };
+  }
+  /* сосед с совпадающей стеной: перетаскивание ребра поли двигает и его (общая стена) */
+  function polyWallNeighbor(R, ei){
+    var pts = R.poly, a = pts[ei], b = pts[(ei+1)%pts.length];
+    var horiz = Math.abs(b[1]-a[1]) < 0.005, vert = Math.abs(b[0]-a[0]) < 0.005;
+    if (!horiz && !vert) return null; /* общая стена — только осевые рёбра */
+    var coord = horiz ? a[1] : a[0], lo, hi;
+    if (horiz){ lo = Math.min(a[0],b[0]); hi = Math.max(a[0],b[0]); }
+    else { lo = Math.min(a[1],b[1]); hi = Math.max(a[1],b[1]); }
+    var res = null, i, j;
+    for (i=0;i<state.rooms.length;i++){
+      var N = state.rooms[i];
+      if (N.id === R.id) continue;
+      if (isPoly(N)){
+        var ps = N.poly;
+        for (j=0;j<ps.length;j++){
+          var c = ps[j], dd = ps[(j+1)%ps.length];
+          if (horiz){ if (Math.abs(c[1]-dd[1]) > 0.005) continue; if (Math.abs(c[1]-coord) > 0.06) continue; }
+          else { if (Math.abs(c[0]-dd[0]) > 0.005) continue; if (Math.abs(c[0]-coord) > 0.06) continue; }
+          var nlo = horiz ? Math.min(c[0],dd[0]) : Math.min(c[1],dd[1]);
+          var nhi = horiz ? Math.max(c[0],dd[0]) : Math.max(c[1],dd[1]);
+          if (Math.min(nhi, hi) - Math.max(nlo, lo) < 0.5) continue;
+          if (!res) res = { kind:'poly', room:N, ei:j, horiz:horiz, coord:(horiz ? c[1] : c[0]) };
+        }
+      } else {
+        var pN = norm(N);
+        var list = polyAxisEdges(N, horiz);
+        for (j=0;j<list.length;j++){
+          var e2 = list[j];
+          if (Math.abs(e2.coord - coord) > 0.06) continue;
+          if (Math.min(e2.hi, hi) - Math.max(e2.lo, lo) < 0.5) continue;
+          if (res) continue;
+          var side = horiz ? (Math.abs(e2.coord - pN.y) <= 0.06 ? 'top' : 'bottom') : (Math.abs(e2.coord - pN.x) <= 0.06 ? 'left' : 'right');
+          res = { kind:'rect', room:N, side:side, horiz:horiz, coord:e2.coord };
+        }
+      }
+    }
+    return res;
+  }
   /* ближайшее ребро поли-комнаты под курсором — «стена полигона» для выделения и перетаскивания */
   function polyEdgeAt(m){
     var best = null, i, ri;
@@ -2033,7 +2105,8 @@
         drag = { mode:'polywall', roomId: pe.roomId, ei: pe.ei, horiz: pe.horiz, vert: pe.vert, nx: pe.nx, ny: pe.ny, mx: m.x, my: m.y, pushed:false,
                  orig: byId(pe.roomId).poly.map(function(q){ return [q[0], q[1]]; }) };
         flash('Стена полигона: ' + fmt(r2(pe.len)) + ' м — тащите перпендикулярно, чтобы изменить');
-        syncEditor(); render();
+        wallSel = null;
+        syncEditor(); syncWallEditor(); render();
         return;
       }
       var wg = wallGrabAt(m);
@@ -2067,7 +2140,7 @@
       if (fh){ selFurn = fh.f.id; syncFurnEd(); render(); drag = { mode:'furnmove', id:fh.f.id, offX:m.x-fh.f.x, offY:m.y-fh.f.y, pushed:false }; return; }
       var bgHit = state.bg && m.x>=state.bg.x && m.x<=state.bg.x+state.bg.w && m.y>=state.bg.y && m.y<=state.bg.y+state.bg.w/(state.bg.ratio || 1);
       if (bgHit){ drag = { mode:'bgmove', offX:m.x-state.bg.x, offY:m.y-state.bg.y }; return; }
-      wallSel = null; syncWallEditor();
+      wallSel = null; polyEdgeSel = null; syncWallEditor();
       var hitId = null;
       for (var i=state.rooms.length-1;i>=0;i--){
         if (isPoly(state.rooms[i])){ if (pointInPoly(m.x, m.y, state.rooms[i].poly)){ hitId=state.rooms[i].id; break; } continue; }
@@ -2164,6 +2237,8 @@
       if (isPoly(r)){
         var pb = norm(r);
         var ddx = r2(snap(m.x - drag.offX) - pb.x), ddy = r2(snap(m.y - drag.offY) - pb.y);
+        var sticky = polyMagnet(r, ddx, ddy);
+        ddx = r2(ddx + sticky.x); ddy = r2(ddy + sticky.y);
         if (ddx || ddy){ r.poly = r.poly.map(function(q){ return [r2(q[0]+ddx), r2(q[1]+ddy)]; }); render(); }
       } else {
       var nx = snap(m.x - drag.offX), ny = snap(m.y - drag.offY);
@@ -2199,7 +2274,31 @@
           if (drag.horiz){ eC[eI1][1] = r2(eC[eI1][1]+eD); eC[eI2][1] = r2(eC[eI2][1]+eD); }
           else if (drag.vert){ eC[eI1][0] = r2(eC[eI1][0]+eD); eC[eI2][0] = r2(eC[eI2][0]+eD); }
           else { eC[eI1][0] = r2(eC[eI1][0]+eD*drag.nx); eC[eI1][1] = r2(eC[eI1][1]+eD*drag.ny); eC[eI2][0] = r2(eC[eI2][0]+eD*drag.nx); eC[eI2][1] = r2(eC[eI2][1]+eD*drag.ny); }
-          if (polyAreaOf(eC) >= 0.3){ ePw.poly = eC; render(); }
+          if (polyAreaOf(eC) >= 0.3){
+            var eN = polyWallNeighbor(ePw, drag.ei);
+            ePw.poly = eC;
+            if (eN && Math.abs(eD) > 0.001){
+              if (eN.kind === 'rect'){
+                var rN = eN.room;
+                if (eN.horiz){
+                  if (eN.side === 'top'){ if (eN.coord + eD <= rN.y2 - 0.3) rN.y1 = r2(eN.coord + eD); }
+                  else { if (eN.coord + eD >= rN.y1 + 0.3) rN.y2 = r2(eN.coord + eD); }
+                } else {
+                  if (eN.side === 'left'){ if (eN.coord + eD <= rN.x2 - 0.3) rN.x1 = r2(eN.coord + eD); }
+                  else { if (eN.coord + eD >= rN.x1 + 0.3) rN.x2 = r2(eN.coord + eD); }
+                }
+              } else {
+                var pN2 = eN.room, ptsN = pN2.poly, j1 = eN.ei, j2 = (eN.ei+1) % ptsN.length;
+                if (eN.horiz){ ptsN[j1][1] = r2(ptsN[j1][1] + eD); ptsN[j2][1] = r2(ptsN[j2][1] + eD); }
+                else { ptsN[j1][0] = r2(ptsN[j1][0] + eD); ptsN[j2][0] = r2(ptsN[j2][0] + eD); }
+                if (polyAreaOf(ptsN) < 0.3){
+                  if (eN.horiz){ ptsN[j1][1] = r2(ptsN[j1][1] - eD); ptsN[j2][1] = r2(ptsN[j2][1] - eD); }
+                  else { ptsN[j1][0] = r2(ptsN[j1][0] - eD); ptsN[j2][0] = r2(ptsN[j2][0] - eD); }
+                }
+              }
+            }
+            render();
+          }
         }
       }
     }
@@ -2645,6 +2744,26 @@ if (state.ptitle || state.pfloor) lines.push((state.ptitle ? 'Тип: '+state.pt
   }
   function syncWallEditor(){
     var el = document.getElementById('walled');
+    if (!wallSel && polyEdgeSel){
+      var pE = byId(polyEdgeSel.roomId);
+      if (pE && isPoly(pE) && polyEdgeSel.ei < pE.poly.length){
+        var aE = pE.poly[polyEdgeSel.ei], bE2 = pE.poly[(polyEdgeSel.ei+1)%pE.poly.length];
+        el.style.display='block';
+        document.getElementById('wtitle').textContent = 'Стена полигона';
+        document.getElementById('wlab').textContent = 'Длина, м';
+        document.getElementById('wl').value = r2(Math.hypot(bE2[0]-aE[0], bE2[1]-aE[1])).toFixed(2);
+        document.getElementById('wsub').textContent = 'впишите длину или тащите стену на плане';
+        document.getElementById('wrowH').style.display='none';
+        document.getElementById('wrowS').style.display='none';
+        document.getElementById('wrowD').style.display='none';
+        document.getElementById('wswing').style.display='none';
+        document.getElementById('wout').style.display='none';
+        document.getElementById('wentry').style.display='none';
+        document.getElementById('warch').style.display='none';
+        return;
+      }
+      polyEdgeSel = null;
+    }
     if (!wallSel){ el.style.display='none'; return; }
     var R = byId(wallSel.roomId);
     if (!R){ wallSel = null; el.style.display='none'; return; }
@@ -2713,6 +2832,24 @@ if (state.ptitle || state.pfloor) lines.push((state.ptitle ? 'Тип: '+state.pt
     document.getElementById('wsub').textContent = (B ? 'общая · ' : '') + where + subTail;
   }
   document.getElementById('wl').addEventListener('change', function(){
+    if (polyEdgeSel){
+      var pR = byId(polyEdgeSel.roomId);
+      if (!pR || !isPoly(pR) || polyEdgeSel.ei >= pR.poly.length){ polyEdgeSel = null; syncWallEditor(); return; }
+      var wA = pR.poly[polyEdgeSel.ei], wB = pR.poly[(polyEdgeSel.ei+1)%pR.poly.length];
+      var wLen = Math.hypot(wB[0]-wA[0], wB[1]-wA[1]);
+      var wV = parseFloat(this.value);
+      if (!(wV >= 0.3)){ this.value = r2(wLen).toFixed(2); flash('Минимальная длина стены — 0,3 м'); return; }
+      if (Math.abs(r2(wV) - r2(wLen)) < 0.005){ return; }
+      var wDir = [(wB[0]-wA[0])/wLen, (wB[1]-wA[1])/wLen];
+      var eC = pR.poly.map(function(q){ return [q[0], q[1]]; });
+      eC[(polyEdgeSel.ei+1)%eC.length] = [ r2(wA[0] + wDir[0]*r2(wV)), r2(wA[1] + wDir[1]*r2(wV)) ];
+      if (polyAreaOf(eC) < 0.3){ this.value = r2(wLen).toFixed(2); flash('Комната слишком мала — стена не меняется'); return; }
+      pushHistory();
+      pR.poly = eC;
+      render(); syncWallEditor();
+      flash('Длина стены изменена — соседние стены подстроились');
+      return;
+    }
     if (!wallSel) return;
     var R = byId(wallSel.roomId); if (!R) return;
     var p = norm(R);
