@@ -157,6 +157,7 @@ footer a{color:var(--bright)}
 <p class="hint">Расценки — ориентиры по тюменским прайсам (декабрь 2026): пол 750–2000 ₽/м² у частников, от 2800 ₽ у фирм; стены 1070–2000 ₽/м²; надбавки: смещение +350, диагональ +450, ёлочка +700 ₽/м². Всё редактируется.</p>
 </div>
 <div class="stage">
+<div class="seg" id="viewSeg" style="margin-bottom:10px"><button type="button" data-view="2d">Схема 2D</button><button type="button" data-view="3d">3D-модель</button></div>
 <canvas id="cv" width="640" height="420"></canvas>
 <div class="res">
 <div class="big" id="resbig">—</div>
@@ -199,7 +200,7 @@ var S={
  mode:'quick',sel:0,
  zones:[{name:'Пол ванной',type:'floor',w:2.5,h:2.0,per:9,hh:2.7,openings:[]}],
  tile:{a:600,b:600,thick:9,pack:4,packM2:0,pricePack:0},
- joint:2,scheme:'direct',waste:0,start:'corner',
+ joint:2,scheme:'direct',waste:0,start:'corner',view:'2d',
  extras:{svp:false,primer:false,hydro:false,plinth:false,dem:false,saw:false,trash:false,level:false},
  prices:{layFloor:1200,layWall:1400,grout:200,dem:350,saw45:750,trash:200,primer:100,level:0},
  mat:{glue:350,grout:250,cross:60,svp:450,primer:900,hydro:2600,plinth:350}
@@ -370,6 +371,7 @@ function renderTile(){
  el('tjoint').value=S.joint;el('twaste').value=S.waste;
  el('schemeSeg').querySelectorAll('button').forEach(function(b){b.className=b.dataset.scheme===S.scheme?'on':'';});
  el('startSeg').querySelectorAll('button').forEach(function(b){b.className=b.dataset.start===S.start?'on':'';});
+ el('viewSeg').querySelectorAll('button').forEach(function(b){b.className=b.dataset.view===S.view?'on':'';});
  var ex=S.extras;
  [['xsvp','svp'],['xprimer','primer'],['xhydro','hydro'],['xplinth','plinth'],['xdem','dem'],['xsaw','saw'],['xtrash','trash'],['xlevel','level']].forEach(function(p){el(p[0]).checked=!!ex[p[1]];});
  ['layFloor','layWall','grout','dem','saw45','trash','primer','level'].forEach(function(k){el('p_'+k).value=S.prices[k];});
@@ -385,6 +387,7 @@ function bindAll(){
   S.joint=+el('tjoint').value;S.waste=+el('twaste').value;render();save();});});
  el('tpreset').addEventListener('change',function(){var v=el('tpreset').value;if(v==='')return;var p=PRESETS[+v];S.tile.a=p[1];S.tile.b=p[2];S.tile.thick=p[3];S.tile.pack=p[4];render();save();});
  el('schemeSeg').addEventListener('click',function(e){if(!e.target.dataset.scheme)return;S.scheme=e.target.dataset.scheme;render();save();});
+ el('viewSeg').addEventListener('click',function(e){if(!e.target.dataset.view)return;S.view=e.target.dataset.view;render();save();});
  el('startSeg').addEventListener('click',function(e){if(!e.target.dataset.start)return;S.start=e.target.dataset.start;render();save();});
  ['xsvp','xprimer','xhydro','xplinth','xdem','xsaw','xtrash','xlevel'].forEach(function(id){el(id).addEventListener('change',function(){
   S.extras[id.slice(1)]=el(id).checked;render();save();});});
@@ -417,6 +420,7 @@ function renderResult(c){
  var wb=el('warnbox');wb.innerHTML=c.warnings.map(function(w){return '<div style="margin:4px 0">⚠ '+w+'</div>';}).join('');wb.className=c.warnings.length?'warnbox show':'warnbox';
 }
 function drawZone(c){
+ if(S.view==='3d'){drawIso(c);return;}
  var cv=el('cv');var z=S.zones[S.sel];if(!z)return;
  var r=c.zr[S.sel];if(!r)return;
  var W=r.W,H=r.H;
@@ -448,6 +452,116 @@ function drawZone(c){
  ctx.fillStyle='#93a49b';ctx.font='22px sans-serif';
  ctx.fillText(fmt(W/1000,2)+' м',ox+W*k/2-30,oy-12);
  ctx.save();ctx.translate(ox-16,oy+H*k/2);ctx.rotate(-Math.PI/2);ctx.fillText(fmt(H/1000,2)+' м',-40,0);ctx.restore();
+}
+function drawIso(c){
+ var cv=el('cv');var z=S.zones[S.sel];if(!z)return;
+ var r=c.zr[S.sel];if(!r)return;
+ var cw=cv.clientWidth||640;
+ var cssH=Math.min(cw*0.72,520);
+ cv.width=cw*2;cv.height=cssH*2;cv.style.height=cssH+'px';
+ var ctx=cv.getContext('2d');
+ var W2=cv.width,H2=cv.height;
+ var W=r.W,H=r.H,a=S.tile.a,b=S.tile.b,j=S.joint;
+ var cosA=0.866,sinA=0.5;
+ var isWall=(z.type==='wall');
+ var wallH=isWall?H:Math.min(z.hh*1000||2700,2800);
+ var sxSpan=isWall?W*cosA:(W+H)*cosA;
+ var sySpan=isWall?W*sinA+wallH:(W+H)*sinA+wallH;
+ var pad=56;
+ var k=Math.min((W2-pad*2)/Math.max(sxSpan,1),(H2-pad*2)/Math.max(sySpan,1));
+ var ox=isWall?pad:pad+H*cosA*k;
+ var oy=pad+(isWall?wallH:wallH)*k;
+ function P(x,y,zh){return [ox+(x-y)*cosA*k,oy+(x+y)*sinA*k-zh*k];}
+ function poly(pts){ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(var i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.closePath();}
+ function genTiles(Lw,Lh){
+  var out=[];
+  if(S.scheme==='diag'){
+   var SQ2=Math.sqrt(2);
+   var umin=0,umax=(Lw+Lh)/SQ2,vmin=-Lw/SQ2,vmax=Lh/SQ2;
+   var i0=Math.floor(umin/(a+j))-1,i1=Math.ceil(umax/(a+j))+1;
+   var k0=Math.floor(vmin/(b+j))-1,k1=Math.ceil(vmax/(b+j))+1;
+   for(var i=i0;i<=i1;i++)for(var q=k0;q<=k1;q++){
+    var u=i*(a+j),v=q*(b+j);
+    var pts=[[u,v],[u+a,v],[u+a,v+b],[u,v+b]].map(function(p){return [(p[0]-p[1])/SQ2,(p[0]+p[1])/SQ2];});
+    var cx=(pts[0][0]+pts[2][0])/2,cy=(pts[0][1]+pts[2][1])/2;
+    if(cx>=-a/2&&cx<=Lw+a/2&&cy>=-b/2&&cy<=Lh+b/2)out.push({pts:pts,tone:(i+q)&1});
+   }
+   return out;
+  }
+  var sh=(S.scheme==='offset')?(a+j)/2:(b+j)/3;
+  var qmax=Math.ceil((Lh+j)/(b+j));
+  for(var qq=0;qq<qmax;qq++){
+   var off=(S.scheme==='offset')?sh*(qq%2):(S.scheme==='herring')?sh*(qq%3):0;
+   var y=qq*(b+j),h=Math.min(b,Lh-y);if(h<=0)break;
+   var imin=Math.floor(-off/(a+j))-1,imax=Math.ceil(Lw/(a+j))+1;
+   for(var ii=imin;ii<=imax;ii++){
+    var x=ii*(a+j)+off,x0=Math.max(x,0),w=Math.min(a,Lw-x0);
+    if(w<=0)continue;
+    out.push({pts:[[x0,y],[x0+w,y],[x0+w,y+h],[x0,y+h]],tone:(ii+qq)&1});
+   }
+  }
+  return out;
+ }
+ function drawPlane(Lw,Lh,toXY,jointBg,tA,tB){
+  var b0=toXY(0,0),b1=toXY(Lw,0),b2=toXY(Lw,Lh),b3=toXY(0,Lh);
+  poly([b0,b1,b2,b3]);ctx.fillStyle=jointBg;ctx.fill();
+  var tiles=genTiles(Lw,Lh);
+  var heavy=tiles.length>2500;
+  ctx.save();poly([b0,b1,b2,b3]);ctx.clip();
+  tiles.forEach(function(t){
+   poly(t.pts.map(function(p){return toXY(p[0],p[1]);}));
+   ctx.fillStyle=t.tone?tA:tB;ctx.fill();
+   if(!heavy){ctx.strokeStyle=jointBg;ctx.lineWidth=1;ctx.stroke();}
+  });
+  ctx.restore();
+ }
+ ctx.fillStyle='#0f1613';ctx.fillRect(0,0,W2,H2);
+ if(!isWall){
+  drawPlane(W,wallH,function(s,t){return P(s,0,t);},'#16211c','#2c4d41','#325448');
+  drawPlane(H,wallH,function(s,t){return P(0,s,t);},'#16211c','#294639','#2e4c40');
+  drawPlane(W,H,function(s,t){return P(s,t,0);},'#101b15','#2e5044','#345a4c');
+  if(z.openings.length){
+   var tot=0;z.openings.forEach(function(o){tot+=o.w*1000;});
+   var free=Math.max(W-tot-j*z.openings.length,0),gap=free/(z.openings.length+1),s0=gap;
+   z.openings.forEach(function(o){
+    var w=o.w*1000,h=Math.min(o.h*1000,wallH);
+    poly([P(s0,0,0),P(s0+w,0,0),P(s0+w,0,h),P(s0,0,h)]);
+    ctx.fillStyle='#0b120e';ctx.fill();
+    ctx.strokeStyle='#f2a25c';ctx.lineWidth=2;ctx.stroke();
+    s0+=w+gap+j*4;
+   });
+   ctx.fillStyle='#f2a25c';ctx.font='20px sans-serif';
+   ctx.fillText('проёмы схематично',20,26);
+  }
+ }else{
+  drawPlane(W,H,function(s,t){return P(s,0,t);},'#16211c','#2c4d41','#325448');
+  if(z.openings.length){
+   var tot2=0;z.openings.forEach(function(o){tot2+=o.w*1000;});
+   var free2=Math.max(W-tot2-j*z.openings.length,0),gap2=free2/(z.openings.length+1),s02=gap2;
+   z.openings.forEach(function(o){
+    var w=o.w*1000,h=Math.min(o.h*1000,H);
+    poly([P(s02,0,0),P(s02+w,0,0),P(s02+w,0,h),P(s02,0,h)]);
+    ctx.fillStyle='#0b120e';ctx.fill();
+    ctx.strokeStyle='#f2a25c';ctx.lineWidth=2;ctx.stroke();
+    s02+=w+gap2+j*4;
+   });
+  }
+ }
+ ctx.strokeStyle='#3fe6a6';ctx.lineWidth=3;
+ poly([P(W,0,0),P(W,H,0)]);ctx.stroke();
+ poly([P(0,H,0),P(W,H,0)]);ctx.stroke();
+ if(!isWall){poly([P(0,H,0),P(0,H,wallH)]);ctx.stroke();}
+ ctx.fillStyle='#93a49b';ctx.font='22px sans-serif';
+ if(isWall){
+  var w1=P(W/2,0,0),w2=P(W,0,wallH/2);
+  ctx.fillText(fmt(W/1000,2)+' м',w1[0]-24,w1[1]+26);
+  ctx.fillText(fmt(H/1000,2)+' м',w2[0]+10,w2[1]);
+ }else{
+  var m1=P(W,H/2,0),m2=P(W/2,H,0),m3=P(0,H,wallH/2);
+  ctx.fillText(fmt(W/1000,2)+' м',m1[0]+10,m1[1]+20);
+  ctx.fillText(fmt(H/1000,2)+' м',m2[0]-34,m2[1]+26);
+  ctx.fillText(fmt(wallH/1000,2)+' м',m3[0]-12,m3[1]-8);
+ }
 }
 function save(){try{localStorage.setItem('lut72_tile_v1',JSON.stringify(S));}catch(e){}}
 function load(){
