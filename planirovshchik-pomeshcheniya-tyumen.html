@@ -1741,7 +1741,7 @@
   }
   /* магнит точки контура «Формы» к осевым стенам соседей — «строго от стены» */
   function polySnapPoint(m, skipId){
-    var bx = null, by = null, i, k;
+    var bx = null, by = null, dsk = null, i, k;
     for (i=0;i<state.rooms.length;i++){
       var N = state.rooms[i];
       if (N.id === skipId) continue;
@@ -1759,6 +1759,26 @@
         var d2 = Math.abs(m.x - e2.coord);
         if (d2 <= MAGNET && (!bx || d2 < bx.d)) bx = { d:d2, x:e2.coord };
       }
+      /* наклонные рёбра поли-соседа: магнит проекцией на отрезок — состыковка со скошенными стенами */
+      if (isPoly(N)){
+        var pts = N.poly;
+        for (k=0;k<pts.length;k++){
+          var q = pts[k], n2 = pts[(k+1)%pts.length];
+          if (Math.abs(q[1]-n2[1]) < 0.005 || Math.abs(q[0]-n2[0]) < 0.005) continue;
+          var dx = n2[0]-q[0], dy = n2[1]-q[1], L = dx*dx+dy*dy;
+          var pad = 0.3/Math.sqrt(L);
+          var t = ((m.x-q[0])*dx + (m.y-q[1])*dy) / L;
+          if (t < -pad || t > 1+pad) continue;
+          t = Math.max(0, Math.min(1, t));
+          var cx = q[0]+t*dx, cy = q[1]+t*dy;
+          var d3 = Math.hypot(m.x-cx, m.y-cy);
+          if (d3 <= MAGNET && (!dsk || d3 < dsk.d)) dsk = { d:d3, x:r2(cx), y:r2(cy) };
+        }
+      }
+    }
+    if (dsk){
+      var dA = Math.min(bx ? bx.d : 99, by ? by.d : 99);
+      if (dsk.d <= dA) return { x: dsk.x, y: dsk.y };
     }
     return { x: bx ? bx.x : m.x, y: by ? by.y : m.y };
   }
