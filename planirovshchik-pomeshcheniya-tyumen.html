@@ -286,10 +286,10 @@
     <div class="stage" id="stageBox">
       <div class="floatbar left">
         <button class="fbtn tool active" data-tool="room">🧱 Комната<span class="sub">зажмите и тяните по сетке</span></button>
+        <button class="fbtn tool" data-tool="poly">📐 Форма<span class="sub">кликайте вершины; замыкание — клик по первой точке или Enter; Esc — отмена</span></button>
         <button class="fbtn tool" data-tool="door">🚪 Дверь<span class="sub">кликните по стене</span></button>
         <button class="fbtn tool" data-tool="window">🪟 Окно<span class="sub">кликните по стене</span></button>
         <button class="fbtn tool" data-tool="wall">✂ Стена<span class="sub">убрать общую стену двух комнат</span></button>
-<button class="fbtn tool" data-tool="seg">─ Линия<span class="sub">тяните — отдельная стена; клик по линии — удалить</span></button>
         <button class="fbtn tool" data-tool="select">✋ Рука<span class="sub">двигать, тянуть за углы и стены</span></button>
 <button class="fbtn tool" data-tool="furn">🛋 Мебель<span class="sub">выберите вид и кликните по плану</span></button>
       </div>
@@ -378,7 +378,7 @@
   function pidOf(e){ return (e.pointerId !== undefined && e.pointerId !== null) ? e.pointerId : 'pointer'; }
   var state = { rooms: [], ops: [], gaps: [], segs: [], furn: [], nextId: 1, fnext: 5001, ptitle: '', pfloor: '', bg: null, bgop: 0.35 };
   var bgVis = true, bgHidden = false, bgImg = null;
-  var tool = 'room', drag = { mode: null }, selId = null, hover = null, wallHover = null, wallSel = null, msgTimer = null, selFurn = null;
+  var tool = 'room', drag = { mode: null }, selId = null, hover = null, wallHover = null, wallSel = null, msgTimer = null, selFurn = null, polyDraw = null;
   var PAL_D = { bg:'#0f1613', grid:'#1e2b24', deep:'#3fe6a6', blue:'#5db3f5', warn:'#f2a25c', mut:'#7d8f86', ink:'#c3d1c9', band:'#cdd8d2', fFill:'#1b2a22', fStroke:'#93a79d', fDet:'#6f8178', fLbl:'#c3d1c9', fSub:'#7d8f86', hStroke:'#0f1613', gDoor:'rgba(63,230,166,.28)', gWin:'rgba(93,179,245,.30)' };
   var PAL_L = { bg:'#f7faf7', grid:'#eef3f0', deep:'#0e6b4f', blue:'#1565c0', warn:'#f2a25c', mut:'#5d6a63', ink:'#16211c', band:'#8d9a94', fFill:'#eef1f0', fStroke:'#4a5a66', fDet:'#8fa3ad', fLbl:'#37474f', fSub:'#5d6a63', hStroke:'#fff', gDoor:'rgba(14,107,79,.30)', gWin:'rgba(21,101,192,.30)' };
   var pal = PAL_D;
@@ -578,6 +578,26 @@
     flash('Замкнутый контур стал комнатой · '+fmt(ar)+' м² — впишите название и тип');
     render(); syncEditor();
     return true;
+  }
+  function polyPerimOf(pts){
+    var L = 0, i;
+    for (i=0;i<pts.length;i++){ var q=pts[i], n=pts[(i+1)%pts.length]; L += Math.hypot(n[0]-q[0], n[1]-q[1]); }
+    return L;
+  }
+  function closePoly(){
+    if (!polyDraw || polyDraw.pts.length < 3){ flash('Минимум 3 вершины для замыкания'); return; }
+    var pts = tidyPoly(polyDraw.pts.slice());
+    if (pts.length < 3){ flash('Минимум 3 вершины для замыкания'); return; }
+    var ar = polyAreaOf(pts);
+    if (ar < 0.3){ flash('Слишком маленькая площадь — продолжите контур'); return; }
+    pushHistory();
+    var rtEl = document.getElementById('rtype');
+    var room = { id: state.nextId++, poly: pts, type: (rtEl && rtEl.value) || 'Жилая', label: '' };
+    state.rooms.push(room);
+    selId = room.id;
+    polyDraw = null;
+    flash('Комната создана: '+fmt(ar)+' м², периметр '+fmt(polyPerimOf(pts))+' м — можно двигать и тянуть вершины «Рукой»');
+    render(); syncEditor();
   }
   function polyAreaOf(pts){
     var a = 0, i;
@@ -1340,6 +1360,37 @@
       ctx.fillText(fmt(x2-x1)+'×'+fmt(y2-y1)+' м', px((x1+x2)/2), px(y1)-14);
       ctx.restore(); ctx.textAlign='left';
     }
+    if (tool==='poly' && polyDraw && (polyDraw.pts.length || polyDraw.cur)){
+      var pv = polyDraw.pts, pc = polyDraw.cur;
+      ctx.save();
+      if (pv.length){
+        ctx.setLineDash([7,5]); ctx.strokeStyle='rgba(43,211,146,.85)'; ctx.lineWidth=2.5;
+        ctx.beginPath(); ctx.moveTo(px(pv[0][0]),px(pv[0][1]));
+        for (var pi2=1; pi2<pv.length; pi2++) ctx.lineTo(px(pv[pi2][0]),px(pv[pi2][1]));
+        if (pc && pv.length>=2) ctx.lineTo(px(pc[0]),px(pc[1]));
+        ctx.stroke(); ctx.setLineDash([]);
+        if (pc && pv.length>=2){
+          var near0 = Math.hypot(pc[0]-pv[0][0], pc[1]-pv[0][1]) <= 0.18;
+          if (near0){
+            ctx.setLineDash([4,4]); ctx.strokeStyle=pal.deep; ctx.lineWidth=3;
+            ctx.beginPath(); ctx.moveTo(px(pc[0]),px(pc[1])); ctx.lineTo(px(pv[0][0]),px(pv[0][1])); ctx.stroke(); ctx.setLineDash([]);
+          }
+        }
+        var tmp = pv.slice(); if (pc) tmp.push(pc);
+        if (tmp.length >= 3){
+          var bbx1=tmp[0][0], bby1=tmp[0][1], bbx2=tmp[0][0], bby2=tmp[0][1];
+          for (var bi=1; bi<tmp.length; bi++){ bbx1=Math.min(bbx1,tmp[bi][0]); bby1=Math.min(bby1,tmp[bi][1]); bbx2=Math.max(bbx2,tmp[bi][0]); bby2=Math.max(bby2,tmp[bi][1]); }
+          ctx.fillStyle='rgba(43,211,146,.9)'; ctx.font='bold 12px sans-serif'; ctx.textAlign='center';
+          ctx.fillText(fmt(polyAreaOf(tmp))+' м² · '+fmt(polyPerimOf(tmp))+' м', px((bbx1+bbx2)/2), px(bby1)-14);
+        }
+      }
+      ctx.fillStyle = pal.deep;
+      for (var pv2=0; pv2<pv.length; pv2++){
+        ctx.beginPath(); ctx.arc(px(pv[pv2][0]), px(pv[pv2][1]), pv2===0?6:4, 0, 6.3); ctx.fill();
+        if (pv2===0){ ctx.strokeStyle='rgba(43,211,146,.9)'; ctx.lineWidth=2; ctx.stroke(); }
+      }
+      ctx.restore(); ctx.textAlign='left';
+    }
     if (hover) drawWallPreview(hover, tool==='door'?'door':'window');
     /* новичку: пока комнат нет — призрак-подсказка прямо на сетке */
     if (!state.rooms.length){
@@ -1885,6 +1936,23 @@
     if (tool==='room'){
       pushHistory();
       drag = { mode:'draw', start:{ x: mg(snap(m.x),'x'), y: mg(snap(m.y),'y') }, cur:null };
+    } else if (tool==='poly'){
+      var p0 = segSnap(m);
+      var pp = polyDraw ? polyDraw.pts : [];
+      if (pp.length >= 3 && Math.hypot(p0.x-pp[0][0], p0.y-pp[0][1]) <= 0.18){
+        closePoly();
+      } else {
+        var last = pp.length ? pp[pp.length-1] : null;
+        if (last && Math.hypot(p0.x-last[0], p0.y-last[1]) < 0.2){
+          flash('Вершина слишком близко к предыдущей');
+        } else {
+          if (!polyDraw) polyDraw = { pts: [], cur: null };
+          polyDraw.pts.push([p0.x, p0.y]);
+          polyDraw.cur = p0;
+          flash(polyDraw.pts.length===1 ? 'Контур начат — кликайте по углам плана; замыкание — клик по первой точке или Enter' : 'Вершина '+(polyDraw.pts.length-1)+' — продолжайте контур');
+        }
+      }
+      render();
     } else if (tool==='door' || tool==='window'){
       placeOpening(tool, m.x, m.y);
     } else if (tool==='wall'){
@@ -2009,7 +2077,8 @@
       var ntM = spanM > 0 ? a0M/spanM : 0;                        /* t — доля стены, без округления: точность даёт a0 в сантиметрах */
       if (Math.abs(ntM - ooMove.t) >= 0.005){ ooMove.t = ntM; render(); }
     }
-    if (tool==='room' && drag.mode==='draw'){ drag.cur = { x: mg(snap(m.x),'x'), y: mg(snap(m.y),'y') }; render(); }
+    if (tool==='poly' && polyDraw){ polyDraw.cur = segSnap(m); render(); }
+    else if (tool==='room' && drag.mode==='draw'){ drag.cur = { x: mg(snap(m.x),'x'), y: mg(snap(m.y),'y') }; render(); }
     else if (tool==='seg' && drag.mode==='segdraw'){ drag.cur = segSnap(m); cv.style.cursor='crosshair'; render(); }
     else if (drag.mode==='segmove'){
       if (!drag.pushed){ pushHistory(); drag.pushed = true; }
@@ -2159,6 +2228,8 @@
   window.addEventListener('keydown', function(e){
     if ((e.target.tagName==='INPUT'||e.target.tagName==='SELECT')) return;
     if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='z'){ e.preventDefault(); undo(); }
+    if (e.key==='Escape' && polyDraw){ e.preventDefault(); polyDraw=null; render(); }
+    if (e.key==='Enter' && polyDraw){ e.preventDefault(); closePoly(); }
     if ((e.key==='Delete'||e.key==='Backspace') && selId){ e.preventDefault(); delRoom(selId); }
   });
 
@@ -2196,7 +2267,7 @@
   document.querySelectorAll('.tool').forEach(function(b){
     b.addEventListener('click', function(){
       document.querySelectorAll('.tool').forEach(function(x){x.classList.remove('active');});
-      b.classList.add('active'); tool = b.dataset.tool; drag={mode:null}; hover=null; wallHover=null; wallSel=null; syncWallEditor();
+      b.classList.add('active'); tool = b.dataset.tool; drag={mode:null}; hover=null; wallHover=null; wallSel=null; if (tool!=='poly') polyDraw=null; syncWallEditor();
       var fkr = document.getElementById('fkrow'); if (fkr) fkr.style.display = (tool==='furn') ? 'flex' : 'none';
       if (tool!=='furn'){ selFurn = null; syncFurnEd(); }
       document.getElementById('hintMsg').textContent = {

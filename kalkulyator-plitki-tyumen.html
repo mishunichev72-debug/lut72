@@ -93,6 +93,7 @@ footer a{color:var(--bright)}
 <div class="row" id="qfloorrow">
 <div class="fld"><label>Ширина зоны, м</label><input type="number" id="qw" step="0.01" value="2.5" class="wide"></div>
 <div class="fld"><label>Длина зоны, м</label><input type="number" id="qh" step="0.01" value="2.0" class="wide"></div>
+<div class="fld"><label>Высота потолка, м</label><input type="number" id="qceil" step="0.05" value="2.7" class="wide"></div>
 </div>
 <div class="row" id="qwallrow" style="display:none">
 <div class="fld"><label>Периметр, м.п.</label><input type="number" id="qper" step="0.1" value="9" class="wide"></div>
@@ -106,7 +107,7 @@ footer a{color:var(--bright)}
 <div id="zoneEdit" style="display:none">
 <h3 class="sec">Редактор зоны</h3>
 <div class="row"><input type="text" id="zname" class="wide" value="Пол ванной"><select id="ztype"><option value="floor">Пол</option><option value="wall">Стены</option></select></div>
-<div class="row"><div class="fld"><label id="zwlab">Ширина, м</label><input type="number" id="zw" step="0.01" value="2.5" class="wide"></div><div class="fld"><label id="zhlab">Длина, м</label><input type="number" id="zh" step="0.01" value="2.0" class="wide"></div></div>
+<div class="row"><div class="fld"><label id="zwlab">Ширина, м</label><input type="number" id="zw" step="0.01" value="2.5" class="wide"></div><div class="fld"><label id="zhlab">Длина, м</label><input type="number" id="zh" step="0.01" value="2.0" class="wide"></div><div class="fld"><label>Высота потолка, м</label><input type="number" id="zceil" step="0.05" value="2.7" class="wide"></div></div>
 <h3 class="sec">Вычеты: проёмы, короба, сантехника</h3>
 <div id="oplist"></div>
 <div class="row"><input type="number" id="opw" step="0.01" value="0.7" style="width:60px"> × <input type="number" id="oph" step="0.01" value="2" style="width:60px"> м <input type="text" id="oplab" placeholder="что это (дверь, короб…)" class="wide"><button type="button" class="btn mini ghost" id="addop">+ Вычет</button></div>
@@ -158,6 +159,7 @@ footer a{color:var(--bright)}
 </div>
 <div class="stage">
 <div class="seg" id="viewSeg" style="margin-bottom:10px"><button type="button" data-view="2d">Схема 2D</button><button type="button" data-view="3d">3D-модель</button></div>
+<div class="row" id="ceilRow" style="display:none;margin:0 0 10px;padding:0 2px"><span style="color:#93a49b;font-size:13px;white-space:nowrap">Высота потолка</span><input type="range" id="ceilSlide" min="2.2" max="3.5" step="0.05" style="flex:1;min-width:0"><b id="ceilVal" style="color:#3fe6a6;font-size:14px;min-width:66px;text-align:right">2,70 м</b></div>
 <canvas id="cv" width="640" height="420"></canvas>
 <div class="res">
 <div class="big" id="resbig">—</div>
@@ -308,7 +310,7 @@ function syncQuick(){
  if(z.type==='wall'){el('qtype').value='wall';el('qper').value=z.per;el('qhh').value=z.hh;
   var d=z.openings[0];el('qdoorw').value=d?d.w:0;el('qdoorh').value=d?d.h:0;
   el('qfloorrow').style.display='none';el('qwallrow').style.display='flex';}
- else{el('qtype').value='floor';el('qw').value=z.w;el('qh').value=z.h;
+ else{el('qtype').value='floor';el('qw').value=z.w;el('qh').value=z.h;el('qceil').value=z.hh||2.7;
   el('qfloorrow').style.display='flex';el('qwallrow').style.display='none';}
 }
 function bindQuick(){
@@ -322,12 +324,12 @@ function bindQuick(){
    var dw=+el('qdoorw').value||0,dh=+el('qdoorh').value||0;
    z.openings=(dw>0&&dh>0)?[{w:dw,h:dh,label:'дверь'}]:[];
   }else{
-   z.type='floor';z.w=+el('qw').value||2.5;z.h=+el('qh').value||2;
+   z.type='floor';z.w=+el('qw').value||2.5;z.h=+el('qh').value||2;z.hh=+el('qceil').value||2.7;
   }
   render();save();};
- ['qtype','qw','qh','qper','qhh','qdoorw','qdoorh'].forEach(function(id){el(id).addEventListener('change',upd);});
+ ['qtype','qw','qh','qceil','qper','qhh','qdoorw','qdoorh'].forEach(function(id){el(id).addEventListener('change',upd);});
 }
-function renderQuickVis(){el('quickBox').style.display=S.mode==='quick'?'block':'none';el('planBox').style.display=S.mode==='plan'?'block':'none';var ze=el('zoneEdit');if(ze)ze.style.display=(S.mode==='plan'&&S.zones[S.sel])?'block':'none';}
+function renderQuickVis(){el('quickBox').style.display=S.mode==='quick'?'block':'none';el('planBox').style.display=S.mode==='plan'?'block':'none';var ze=el('zoneEdit');if(ze)ze.style.display=(S.mode==='plan'&&S.zones[S.sel])?'block':'none';var cr=el('ceilRow');if(cr){cr.style.display=S.view==='3d'?'flex':'none';var zz=S.zones[S.sel];if(zz){var hv=zz.hh||2.7;el('ceilSlide').value=hv;el('ceilVal').textContent=fmt(hv,2)+' м';}}}
 function renderZones(){
  var box=el('zlist');box.innerHTML='';
  S.zones.forEach(function(z,i){
@@ -344,15 +346,17 @@ function renderZoneEdit(){
  el('zw').value=z.type==='wall'?z.per:z.w;el('zh').value=z.type==='wall'?z.hh:z.h;
  el('zwlab').textContent=z.type==='wall'?'Периметр, м.п.':'Ширина, м';
  el('zhlab').textContent=z.type==='wall'?'Высота, м':'Длина, м';
+ el('zceil').value=z.hh||2.7;
+ el('zceil').parentNode.style.display=z.type==='wall'?'none':'block';
  var ol=el('oplist');ol.innerHTML='';
  z.openings.forEach(function(o,k){var d=document.createElement('div');d.className='row';d.innerHTML='<input type=number step=0.01 value="'+o.w+'" data-ow="'+k+'" style="width:60px"> × <input type=number step=0.01 value="'+o.h+'" data-oh="'+k+'" style="width:60px"> м — <span class="opr">'+(o.label||'проём')+'</span><span class="zx" data-oop="'+k+'">✕</span>';ol.appendChild(d);});
 }
 function bindZoneEdit(){
  var upd=function(){var z=S.zones[S.sel];if(!z)return;z.name=el('zname').value;z.type=el('ztype').value;
   var a=parseFloat(el('zw').value)||0,b=parseFloat(el('zh').value)||0;
-  if(z.type==='wall'){z.per=a;z.hh=b;}else{z.w=a;z.h=b;}
+  if(z.type==='wall'){z.per=a;z.hh=b;}else{z.w=a;z.h=b;z.hh=+el('zceil').value||2.7;}
   render();save();};
- ['zname','ztype','zw','zh'].forEach(function(id){el(id).addEventListener('change',upd);});
+ ['zname','ztype','zw','zh','zceil'].forEach(function(id){el(id).addEventListener('change',upd);});
  el('addop').addEventListener('click',function(){var z=S.zones[S.sel];if(!z)return;var w=parseFloat(el('opw').value)||0.7,h=parseFloat(el('oph').value)||2;z.openings.push({w:w,h:h,label:el('oplab').value||'проём'});render();save();});
  el('oplist').addEventListener('click',function(e){var k=e.target.dataset.oop;if(k===undefined)return;S.zones[S.sel].openings.splice(+k,1);render();save();});
  el('oplist').addEventListener('change',function(e){
@@ -388,6 +392,8 @@ function bindAll(){
  el('tpreset').addEventListener('change',function(){var v=el('tpreset').value;if(v==='')return;var p=PRESETS[+v];S.tile.a=p[1];S.tile.b=p[2];S.tile.thick=p[3];S.tile.pack=p[4];render();save();});
  el('schemeSeg').addEventListener('click',function(e){if(!e.target.dataset.scheme)return;S.scheme=e.target.dataset.scheme;render();save();});
  el('viewSeg').addEventListener('click',function(e){if(!e.target.dataset.view)return;S.view=e.target.dataset.view;render();save();});
+ el('ceilSlide').addEventListener('input',function(){var z=S.zones[S.sel];if(!z)return;z.hh=+el('ceilSlide').value;el('ceilVal').textContent=fmt(z.hh,2)+' м';render();});
+ el('ceilSlide').addEventListener('change',function(){save();});
  el('startSeg').addEventListener('click',function(e){if(!e.target.dataset.start)return;S.start=e.target.dataset.start;render();save();});
  ['xsvp','xprimer','xhydro','xplinth','xdem','xsaw','xtrash','xlevel'].forEach(function(id){el(id).addEventListener('change',function(){
   S.extras[id.slice(1)]=el(id).checked;render();save();});});
