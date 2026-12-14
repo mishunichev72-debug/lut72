@@ -327,6 +327,7 @@
         <button class="btn mini ghost" id="clear">🗑 Очистить</button>
         <button class="btn mini ghost" id="save">💾 Сохранить</button>
         <button class="btn mini ghost" id="share">🔗 Поделиться</button>
+        <button class="btn mini ghost" id="savepng">🖼 PNG</button>
         <button class="btn mini ghost" id="png">📄 PDF</button>
         <button class="btn mini ghost" id="fs">⛶ На весь экран</button>
       </div>
@@ -2881,6 +2882,128 @@ if (state.ptitle || state.pfloor) lines.push((state.ptitle ? 'Тип: '+state.pt
     a.href = 'data:application/pdf;base64,' + btoa(pdfStr);
     a.click();
     flash('PDF готов — план со всеми размерами');
+  });
+  document.getElementById('savepng').addEventListener('click', function(){
+    /* сборка 115: фирменный PNG — тёмный лист в стилистике сайта, крупные подписи всех размеров */
+    function rrect(c, x, y, w, h, r){
+      c.beginPath();
+      c.moveTo(x+r, y);
+      c.arcTo(x+w, y, x+w, y+h, r);
+      c.arcTo(x+w, y+h, x, y+h, r);
+      c.arcTo(x, y+h, x, y, r);
+      c.arcTo(x, y, x+w, y, r);
+      c.closePath();
+    }
+    var bx1=1e9, by1=1e9, bx2=-1e9, by2=-1e9, has=false;
+    state.rooms.forEach(function(r){ var p=norm(r); has=true;
+      bx1=Math.min(bx1,p.x); by1=Math.min(by1,p.y); bx2=Math.max(bx2,p.x+p.w); by2=Math.max(by2,p.y+p.h); });
+    var oScale = SCALE, oView = view, oSel = selId, oWallSel = wallSel, oHover = hover, oTool = tool, oCW = CW, oCH = CH;
+    var exUsed = SCALE;
+    var s2 = areaSummary();
+    var ceil = document.getElementById('ch').value;
+    var lines = [];
+    lines.push('Общая площадь: '+fmt(s2.area)+' м² · периметр: '+fmt(s2.per)+' м · потолок '+fmt(parseFloat(ceil)||2.7)+' м');
+    if (state.ptitle || state.pfloor) lines.push((state.ptitle ? 'Тип: '+state.ptitle : '') + ((state.ptitle && state.pfloor) ? ' · ' : '') + (state.pfloor ? 'Этаж: '+state.pfloor : ''));
+    if (!state.rooms.length) lines.push('Комнат не нарисовано.');
+    state.rooms.forEach(function(r){
+      var p = norm(r);
+      var opsR = state.ops.filter(function(o){ return o.roomId === r.id; });
+      var extra = opsR.length ? ' · ' + opsR.map(opDesc).join(', ') : '';
+      if (isPoly(r)) lines.push((r.label || r.type)+' — '+fmt(polyArea(r))+' м²'+extra);
+      else lines.push((r.label || r.type)+' — '+fmt(p.w)+'×'+fmt(p.h)+' м · '+fmt(p.w*p.h)+' м²'+extra);
+    });
+    /* комнаты: не более 9 строк, дальше — сводка */
+    if (lines.length > 2 + 9){
+      var cut = lines.splice(2 + 9);
+      lines.push('и ещё '+cut.length+' комнат — полный список в PDF-экспорте');
+    }
+    var headH = 128, K = 2.6;
+    var footH = 36 + 44 + (has ? 46 : 0) + (lines.length - 1)*36 + 78;
+    var bh = has ? (by2 - by1) : 4;
+    var ch2 = Math.round(Math.min(1150, Math.max(560, (bh + 3.2)*40)));
+    var W = 1800, H = headH + ch2 + footH;
+    var CWv = Math.round((W - 88)/K), CHv = Math.round(ch2/K);
+    if (has){
+      SCALE = Math.max(8, Math.min(120, Math.floor(Math.min(CWv/(bx2-bx1+3.2), CHv/(by2-by1+3.2)))));
+      exUsed = SCALE;
+      view = { x: r2((bx1+bx2)/2 - CWv/(2*SCALE)), y: r2((by1+by2)/2 - CHv/(2*SCALE)) };
+    }
+    selId = null; wallSel = null; hover = null; tool = 'select';
+    CW = CWv; CH = CHv;
+    var oCv = cv, oCtx = ctx;
+    var tCv = document.createElement('canvas'); tCv.width = Math.round(CWv*K); tCv.height = Math.round(CHv*K);
+    cv = tCv; ctx = tCv.getContext('2d');
+    ctx.scale(K, K);
+    bgHidden = true;
+    render();
+    cv = oCv; ctx = oCtx;
+    bgHidden = false;
+    selId = oSel; wallSel = oWallSel; hover = oHover; tool = oTool;
+    SCALE = oScale; view = oView; CW = oCW; CH = oCH;
+    render();
+    var eCv = document.createElement('canvas'); eCv.width = W; eCv.height = H;
+    var ec = eCv.getContext('2d');
+    var FF = '-apple-system,"Segoe UI",system-ui,Roboto,"Helvetica Neue",Arial,sans-serif';
+    ec.fillStyle = '#0c110e'; ec.fillRect(0, 0, W, H);
+    var g1 = ec.createRadialGradient(W*0.86, -40, 60, W*0.86, -40, 660);
+    g1.addColorStop(0, 'rgba(43,211,146,.10)'); g1.addColorStop(1, 'rgba(43,211,146,0)');
+    ec.fillStyle = g1; ec.fillRect(0, 0, W, H);
+    var g2 = ec.createRadialGradient(-30, H*0.2, 40, -30, H*0.2, 500);
+    g2.addColorStop(0, 'rgba(43,211,146,.07)'); g2.addColorStop(1, 'rgba(43,211,146,0)');
+    ec.fillStyle = g2; ec.fillRect(0, 0, W, H);
+    /* шапка: бейдж-домик + бренд, справа — план и дата */
+    rrect(ec, 44, 36, 54, 54, 16);
+    ec.fillStyle = '#2bd392'; ec.fill();
+    ec.strokeStyle = '#0c110e'; ec.lineWidth = 4; ec.lineJoin = 'round'; ec.lineCap = 'round';
+    ec.beginPath();
+    ec.moveTo(59, 64); ec.lineTo(71, 49); ec.lineTo(83, 64);
+    ec.moveTo(63, 62); ec.lineTo(63, 76); ec.lineTo(79, 76); ec.lineTo(79, 62);
+    ec.stroke();
+    ec.textAlign = 'left';
+    ec.fillStyle = '#f3f7f5'; ec.font = 'bold 38px '+FF;
+    ec.fillText('Честный калькулятор 72', 118, 66);
+    ec.fillStyle = '#93a49b'; ec.font = '21px '+FF;
+    ec.fillText('планировщик помещения · план со всеми размерами', 118, 92);
+    var tshow = state.ptitle ? (state.ptitle.length > 26 ? state.ptitle.slice(0,25)+'…' : state.ptitle) : 'План помещения';
+    ec.textAlign = 'right';
+    ec.fillStyle = '#2bd392'; ec.font = 'bold 30px '+FF;
+    ec.fillText(tshow, W - 44, 64);
+    var dd = new Date(), tw = function(x){ return (x < 10 ? '0' : '') + x; };
+    var dstr = tw(dd.getDate())+'.'+tw(dd.getMonth()+1)+'.'+dd.getFullYear();
+    ec.fillStyle = '#93a49b'; ec.font = '21px '+FF;
+    ec.fillText('Тюмень · '+dstr, W - 44, 92);
+    ec.strokeStyle = '#263129'; ec.lineWidth = 2;
+    ec.beginPath(); ec.moveTo(0, headH - 12); ec.lineTo(W, headH - 12); ec.stroke();
+    /* карточка с планом */
+    rrect(ec, 44, headH, W - 88, ch2, 26);
+    ec.fillStyle = '#151c18'; ec.fill();
+    ec.strokeStyle = '#263129'; ec.lineWidth = 3; ec.stroke();
+    ec.save(); rrect(ec, 44, headH, W - 88, ch2, 26); ec.clip();
+    ec.drawImage(tCv, 44, headH, Math.round(CWv*K), Math.round(CHv*K));
+    ec.restore();
+    /* подвал: сводка, масштаб печати, комнаты с проёмами, бренд-полоса */
+    var fy = headH + ch2 + 36;
+    ec.textAlign = 'left';
+    ec.font = 'bold 26px '+FF; ec.fillStyle = '#f3f7f5';
+    ec.fillText(lines[0], 44, fy); fy += 44;
+    if (has){
+      var planPxM = (bx2 - bx1)*exUsed*K;
+      var mmPerM = planPxM*297/W;
+      var den = Math.round(1000/mmPerM);
+      ec.font = '21px '+FF; ec.fillStyle = '#93a49b';
+      ec.fillText('Масштаб печати на A4 ≈ 1:'+den, 44, fy); fy += 46;
+    }
+    for (var li = 1; li < lines.length; li++){
+      ec.font = '21px '+FF; ec.fillStyle = '#93a49b';
+      ec.fillText(lines[li], 44, fy); fy += 36;
+    }
+    ec.fillStyle = '#2bd392'; ec.fillRect(0, H - 58, W, 4);
+    ec.fillStyle = '#6f7f77'; ec.font = '20px '+FF;
+    ec.fillText('Сделано в планировщике lut72.ru · честный калькулятор ремонта в Тюмени · '+dstr, 44, H - 20);
+    var du = eCv.toDataURL('image/png');
+    var a = document.createElement('a'); a.download = 'plan-lut72.png';
+    a.href = du; a.click();
+    flash('PNG готов — план со всеми размерами');
   });
   document.getElementById('tplGo').addEventListener('click', function(){
     var t = TEMPLATES[document.getElementById('tpl').value];
