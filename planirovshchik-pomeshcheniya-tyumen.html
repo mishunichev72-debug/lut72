@@ -1377,6 +1377,16 @@
           }
         }
         var tmp = pv.slice(); if (pc) tmp.push(pc);
+        if (pc){
+          var dW = polyDistWall(pc), dO = polyDistOp(pc);
+          var msgs = [];
+          if (dW !== null && dW <= 2) msgs.push('стена ' + fmt(r2(dW)) + ' м');
+          if (dO !== null && dO <= 3) msgs.push('проём ' + fmt(r2(dO)) + ' м');
+          if (msgs.length){
+            ctx.fillStyle='rgba(43,211,146,.9)'; ctx.font='bold 11px sans-serif'; ctx.textAlign='center';
+            ctx.fillText(msgs.join(' · '), px(pc[0]), px(pc[1]) - 26);
+          }
+        }
         if (tmp.length >= 3){
           var bbx1=tmp[0][0], bby1=tmp[0][1], bbx2=tmp[0][0], bby2=tmp[0][1];
           for (var bi=1; bi<tmp.length; bi++){ bbx1=Math.min(bbx1,tmp[bi][0]); bby1=Math.min(bby1,tmp[bi][1]); bbx2=Math.max(bbx2,tmp[bi][0]); bby2=Math.max(bby2,tmp[bi][1]); }
@@ -1703,6 +1713,67 @@
       }
     }
     return res;
+  }
+  /* магнит точки контура «Формы» к осевым стенам соседей — «строго от стены» */
+  function polySnapPoint(m){
+    var bx = null, by = null, i, k;
+    for (i=0;i<state.rooms.length;i++){
+      var N = state.rooms[i];
+      var eH = polyAxisEdges(N, true);
+      for (k=0;k<eH.length;k++){
+        var e = eH[k];
+        if (m.x < e.lo - 0.3 || m.x > e.hi + 0.3) continue;
+        var d = Math.abs(m.y - e.coord);
+        if (d <= MAGNET && (!by || d < by.d)) by = { d:d, y:e.coord };
+      }
+      var eV = polyAxisEdges(N, false);
+      for (k=0;k<eV.length;k++){
+        var e2 = eV[k];
+        if (m.y < e2.lo - 0.3 || m.y > e2.hi + 0.3) continue;
+        var d2 = Math.abs(m.x - e2.coord);
+        if (d2 <= MAGNET && (!bx || d2 < bx.d)) bx = { d:d2, x:e2.coord };
+      }
+    }
+    return { x: bx ? bx.x : m.x, y: by ? by.y : m.y };
+  }
+  /* расстояние до ближайшей осевой стены (точка-отрезок) — для метки при рисовании */
+  function polyDistWall(m){
+    var best = null, i, k;
+    for (i=0;i<state.rooms.length;i++){
+      var N = state.rooms[i];
+      var eH = polyAxisEdges(N, true);
+      for (k=0;k<eH.length;k++){
+        var e = eH[k];
+        var t = Math.min(1, Math.max(0, (m.x - e.lo) / (e.hi - e.lo || 1)));
+        var q = Math.hypot(m.x - (e.lo + t*(e.hi-e.lo)), m.y - e.coord);
+        if (!best || q < best) best = q;
+      }
+      var eV = polyAxisEdges(N, false);
+      for (k=0;k<eV.length;k++){
+        var e2 = eV[k];
+        var t2 = Math.min(1, Math.max(0, (m.y - e2.lo) / (e2.hi - e2.lo || 1)));
+        var q2 = Math.hypot(m.y - (e2.lo + t2*(e2.hi-e2.lo)), m.x - e2.coord);
+        if (!best || q2 < best) best = q2;
+      }
+    }
+    return best;
+  }
+  /* расстояние до ближайшего проёма (центр отрезка проёма на стене прямоугольной комнаты) */
+  function polyDistOp(m){
+    var best = null, i;
+    for (i=0;i<state.ops.length;i++){
+      var oo = state.ops[i];
+      var R = byId(oo.roomId); if (!R) continue;
+      var p = norm(R);
+      var cx, cy;
+      if (oo.side === 'top'){ cx = p.x + oo.t*(p.w - oo.w) + oo.w/2; cy = p.y; }
+      else if (oo.side === 'bottom'){ cx = p.x + oo.t*(p.w - oo.w) + oo.w/2; cy = p.y + p.h; }
+      else if (oo.side === 'left'){ cx = p.x; cy = p.y + oo.t*(p.h - oo.w) + oo.w/2; }
+      else { cx = p.x + p.w; cy = p.y + oo.t*(p.h - oo.w) + oo.w/2; }
+      var q = Math.hypot(m.x - cx, m.y - cy);
+      if (!best || q < best) best = q;
+    }
+    return best;
   }
   /* ближайшее ребро поли-комнаты под курсором — «стена полигона» для выделения и перетаскивания */
   function polyEdgeAt(m){
@@ -2057,6 +2128,8 @@
       drag = { mode:'draw', start:{ x: mg(snap(m.x),'x'), y: mg(snap(m.y),'y') }, cur:null };
     } else if (tool==='poly'){
       var p0 = segSnap(m);
+      var pw0 = polySnapPoint(p0);
+      p0 = { x: r2(pw0.x), y: r2(pw0.y) };
       var pp = polyDraw ? polyDraw.pts : [];
       if (pp.length >= 3 && Math.hypot(p0.x-pp[0][0], p0.y-pp[0][1]) <= 0.18){
         closePoly();
@@ -2208,7 +2281,7 @@
       var ntM = spanM > 0 ? a0M/spanM : 0;                        /* t — доля стены, без округления: точность даёт a0 в сантиметрах */
       if (Math.abs(ntM - ooMove.t) >= 0.005){ ooMove.t = ntM; render(); }
     }
-    if (tool==='poly' && polyDraw){ polyDraw.cur = segSnap(m); render(); }
+    if (tool==='poly' && polyDraw){ var pvS = segSnap(m); var pvS2 = polySnapPoint(pvS); polyDraw.cur = { x: r2(pvS2.x), y: r2(pvS2.y) }; render(); }
     else if (tool==='room' && drag.mode==='draw'){ drag.cur = { x: mg(snap(m.x),'x'), y: mg(snap(m.y),'y') }; render(); }
     else if (tool==='seg' && drag.mode==='segdraw'){ drag.cur = segSnap(m); cv.style.cursor='crosshair'; render(); }
     else if (drag.mode==='segmove'){
