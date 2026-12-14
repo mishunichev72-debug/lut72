@@ -60,6 +60,8 @@ canvas{display:block;width:100%;border:1px solid var(--line);border-radius:10px;
 .prc{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;font-size:13px}
 .prc input{width:84px;text-align:right}
 .hint{font-size:12px;color:var(--muted);margin-top:8px}
+.fld input{width:100%}
+summary.sec{cursor:pointer;list-style:none;user-select:none}summary.sec::-webkit-details-marker{display:none}summary.sec::after{content:' \25BE';color:var(--muted2)}details[open]>summary.sec::after{content:' \25B4'}
 .seo{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:22px 0}
 .seo h2{font-size:19px;margin-bottom:10px}
 .seo p{color:#c8d4cd;font-size:14.5px;margin:8px 0}
@@ -68,7 +70,7 @@ canvas{display:block;width:100%;border:1px solid var(--line);border-radius:10px;
 footer{border-top:1px solid var(--line);padding:16px 0 34px;font-size:13px;color:var(--muted)}
 footer a{color:var(--bright)}
 .actbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-@media(max-width:860px){.panel,.stage{flex:1 1 100%;width:auto}.layout{flex-direction:column}.stage{order:-1}}
+@media(max-width:860px){.panel,.stage{flex:1 1 100%;width:auto}.layout{flex-direction:column}.stage{order:-1}.panel{padding:12px}.seg button{flex:1 1 40%}.tbl{font-size:12.5px}.prc{font-size:12.5px}.prc input{width:76px}.res .big{font-size:19px}}
 @media print{.panel,.badge,.actbar,.noprint{display:none!important}body{background:#fff;color:#16211c}.banner h1{color:#16211c;-webkit-text-fill-color:initial}}
 </style>
 </head>
@@ -130,7 +132,7 @@ footer a{color:var(--bright)}
 <label><input type="checkbox" id="xtrash"> Вывоз мусора</label>
 <label><input type="checkbox" id="xlevel"> Выравнивание</label>
 </div>
-<h3 class="sec">Стоимость работ, ₽ (правьте под своего мастера)</h3>
+<details id="prdWork" class="prd" open><summary class="sec">Стоимость работ, ₽ (правьте под своего мастера)</summary>
 <div class="prc">
 <span>Пол, ₽/м²</span><input type="number" id="p_layFloor" value="1200">
 <span>Стены, ₽/м²</span><input type="number" id="p_layWall" value="1400">
@@ -140,8 +142,8 @@ footer a{color:var(--bright)}
 <span>Вывоз мусора, ₽/м²</span><input type="number" id="p_trash" value="200">
 <span>Грунтовка, ₽/м²</span><input type="number" id="p_primer" value="100">
 <span>Выравнивание, ₽/м²</span><input type="number" id="p_level" value="0">
-</div>
-<h3 class="sec">Цены материалов, ₽ (правьте под магазин)</h3>
+</div></details>
+<details id="prdMat" class="prd" open><summary class="sec">Цены материалов, ₽ (правьте под магазин)</summary>
 <div class="prc">
 <span>Плитка, ₽ за упаковку</span><input type="number" id="tprice" value="0">
 <span>Клей, мешок 25 кг</span><input type="number" id="m_glue" value="350">
@@ -151,7 +153,7 @@ footer a{color:var(--bright)}
 <span>Грунт, 5 л</span><input type="number" id="m_primer" value="900">
 <span>Гидроизоляция, 14 кг</span><input type="number" id="m_hydro" value="2600">
 <span>Плинтус, 2 м</span><input type="number" id="m_plinth" value="350">
-</div>
+</div></details>
 <p class="hint">Расценки — ориентиры по тюменским прайсам (декабрь 2026): пол 750–2000 ₽/м² у частников, от 2800 ₽ у фирм; стены 1070–2000 ₽/м²; надбавки: смещение +350, диагональ +450, ёлочка +700 ₽/м². Всё редактируется.</p>
 </div>
 <div class="stage">
@@ -324,7 +326,7 @@ function bindQuick(){
   render();save();};
  ['qtype','qw','qh','qper','qhh','qdoorw','qdoorh'].forEach(function(id){el(id).addEventListener('change',upd);});
 }
-function renderQuickVis(){el('quickBox').style.display=S.mode==='quick'?'block':'none';el('planBox').style.display=S.mode==='plan'?'block':'none';}
+function renderQuickVis(){el('quickBox').style.display=S.mode==='quick'?'block':'none';el('planBox').style.display=S.mode==='plan'?'block':'none';var ze=el('zoneEdit');if(ze)ze.style.display=(S.mode==='plan'&&S.zones[S.sel])?'block':'none';}
 function renderZones(){
  var box=el('zlist');box.innerHTML='';
  S.zones.forEach(function(z,i){
@@ -476,6 +478,7 @@ function copyEstimate(){
  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,done);}else{done();}
 }
 (function(){var sel=document.getElementById('tpreset');PRESETS.forEach(function(p,i){var o=document.createElement('option');o.value=i;o.textContent=p[0];sel.appendChild(o);});var o0=document.createElement('option');o0.value='';o0.textContent='— свой формат A×B —';sel.appendChild(o0);})();
+if(window.innerWidth<=860){var dw1=document.getElementById('prdWork'),dw2=document.getElementById('prdMat');if(dw1)dw1.open=false;if(dw2)dw2.open=false;}
 load();bindAll();render();
 
 </script>
