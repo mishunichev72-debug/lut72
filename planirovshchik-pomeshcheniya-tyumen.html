@@ -2257,6 +2257,9 @@
       }
       var pe = polyEdgeAt(m);
       if (pe){
+        /* проём на общей стене важнее ребра поли: тап по двери/окну открывает проём, а не стену полигона */
+        var peWg = wallGrabAt(m);
+        if (peWg && peWg.opening){ openOpeningGrab(peWg, m); return; }
         pushHistory();
         selId = pe.roomId;
         polyEdgeSel = { roomId: pe.roomId, ei: pe.ei };
@@ -2278,17 +2281,7 @@
         return;
       }
       if (wg && wg.opening){
-        /* тап по проёму выбирает сам проём; зажатие и сдвиг переносит его по стене */
-        var wR = byId(wg.roomId), wp = norm(wR);
-        var wL = wg.horiz ? wp.w : wp.h;
-        var wAlong = wg.horiz ? (m.x - wp.x) : (m.y - wp.y);
-        var wop = state.ops.filter(function(o){ return o.id===wg.opId; })[0];
-        wallSel = { roomId: wg.roomId, side: wg.side, horiz: wg.horiz, openingOp: wg.opId };
-        selId = wg.roomId;
-        syncEditor(); syncWallEditor(); render();
-        flash(wop && wop.kind==='window' ? 'Окно выбрано — зажмите и тащите по стене; размеры под холстом' : 'Проём выбран — зажмите и тащите по стене; ширина под холстом');
-        drag = { mode:'opmove', roomId:wg.roomId, horiz:wg.horiz, opId:wg.opId,
-                 rel: wop ? wAlong - (wop.t*(wL - wop.w)) : wL/2, pushed:false };
+        openOpeningGrab(wg, m);
         return;
       }
       if (h){ pushHistory(); drag = { mode:'resize', corner:h, orig:norm(byId(selId)) }; wallSel=null; syncWallEditor(); return; }
@@ -3012,6 +3005,20 @@ if (state.ptitle || state.pfloor) lines.push((state.ptitle ? 'Тип: '+state.pt
     }
     var subTail = (wallSel.gapLo || wallSel.gapHi) ? ' — проход подстроится автоматически' : ' — проём подстроится автоматически';
     document.getElementById('wsub').textContent = (B ? 'общая · ' : '') + where + subTail;
+  }
+  /* выбор проёма тапом: панель + перенос по стене (используется и для стен рядом с поли-ребром) */
+  function openOpeningGrab(wgObj, m){
+    var wR = byId(wgObj.roomId), wp = norm(wR);
+    var wL = wgObj.horiz ? wp.w : wp.h;
+    var wAlong = wgObj.horiz ? (m.x - wp.x) : (m.y - wp.y);
+    var wop = state.ops.filter(function(o){ return o.id===wgObj.opId; })[0];
+    wallSel = { roomId: wgObj.roomId, side: wgObj.side, horiz: wgObj.horiz, openingOp: wgObj.opId };
+    selId = wgObj.roomId;
+    polyEdgeSel = null; polyCornerSel = null;
+    syncEditor(); syncWallEditor(); render();
+    flash(wop && wop.kind==='window' ? 'Окно выбрано — зажмите и тащите по стене; размеры под холстом' : 'Проём выбран — зажмите и тащите по стене; ширина под холстом');
+    drag = { mode:'opmove', roomId:wgObj.roomId, horiz:wgObj.horiz, opId:wgObj.opId,
+             rel: wop ? wAlong - (wop.t*(wL - wop.w)) : wL/2, pushed:false };
   }
   document.getElementById('wsplit').addEventListener('click', function(){
     if (!polyEdgeSel) return;
