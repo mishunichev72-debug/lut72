@@ -447,23 +447,18 @@
     }
     return out;
   }
-  /* есть ли у полигона реальная стена-ребро на стороне bbox, накрывающая отрезок [t1,t2] */
-  function polyCoversSideSpan(r, side, t1, t2){
-    var p = norm(r);
-    var horiz = (side==='top' || side==='bottom');
-    var coord = (side==='top') ? p.y : (side==='bottom') ? p.y+p.h : (side==='left') ? p.x : p.x+p.w;
-    var cover = null;
-    var es = polyAligned(r);
-    for (var i=0;i<es.length;i++){
+  /* реальный стык полигона с соседом: пересечение осевых рёбер на линии coord с отрезком [t1,t2];
+     vert=true — вертикальная стена (x=coord); возвращает самый длинный пересекшийся интервал или null */
+  function polySideSpan(r, vert, coord, t1, t2){
+    var es = polyAligned(r), best = null, i;
+    for (i=0;i<es.length;i++){
       var e = es[i];
-      if (e.horiz !== horiz || Math.abs(e.coord - coord) > 0.02) continue;
-      if (t1 >= e.lo - 0.02 && t2 <= e.hi + 0.02) return true;
-      if (cover && Math.abs(e.lo - cover.hi) < 0.03) cover = { lo: cover.lo, hi: e.hi };
-      else if (cover && Math.abs(e.hi - cover.lo) < 0.03) cover = { lo: e.lo, hi: cover.hi };
-      else cover = e;
-      if (t1 >= cover.lo - 0.02 && t2 <= cover.hi + 0.02) return true;
+      if (e.horiz === vert) continue; /* vert: стена x=coord — нужно вертикальное ребро (horiz:false) */
+      if (Math.abs(e.coord - coord) > 0.06) continue;
+      var lo = Math.max(e.lo, t1), hi = Math.min(e.hi, t2);
+      if (hi - lo > 0.2 && (!best || hi - lo > best.hi - best.lo)) best = { lo: lo, hi: hi };
     }
-    return false;
+    return best;
   }
   function norm(r){
     if (r && r.poly){
@@ -1525,10 +1520,15 @@
         if (c.horiz){ t1 = Math.max(A.y,B.y); t2 = Math.min(aB,bB); }
         else { t1 = Math.max(A.x,B.x); t2 = Math.min(aR,bR); }
         if (t2 - t1 <= 0.2) return;
-        /* у полигональной комнаты сторона должна быть реальным ребром, а не границей bbox */
+        /* у полигональной комнаты стык — пересечение осевых рёбер с bbox-стыком, а не весь bbox-стык */
         var rAi = state.rooms[i], rBi = state.rooms[j];
-        if (isPoly(rAi) && !polyCoversSideSpan(rAi, c.horiz ? (c.coord === A.x ? 'left' : 'right') : (c.coord === A.y ? 'top' : 'bottom'), t1, t2)) return;
-        if (isPoly(rBi) && !polyCoversSideSpan(rBi, c.horiz ? (Math.abs(c.coord - B.x) <= 0.06 ? 'left' : 'right') : (Math.abs(c.coord - B.y) <= 0.06 ? 'top' : 'bottom'), t1, t2)) return;
+        var sA = isPoly(rAi) ? polySideSpan(rAi, c.horiz, c.coord, t1, t2) : null;
+        var sB = isPoly(rBi) ? polySideSpan(rBi, c.horiz, c.coord, t1, t2) : null;
+        if (isPoly(rAi) && !sA) return;
+        if (isPoly(rBi) && !sB) return;
+        if (sA){ t1 = Math.max(t1, sA.lo); t2 = Math.min(t2, sA.hi); }
+        if (sB){ t1 = Math.max(t1, sB.lo); t2 = Math.min(t2, sB.hi); }
+        if (t2 - t1 <= 0.2) return;
         var pos = c.horiz ? myM : mxM;
         if (pos < t1 - 0.1 || pos > t2 + 0.1) return;
         var d = c.horiz ? Math.abs(mxM - c.coord) : Math.abs(myM - c.coord);
