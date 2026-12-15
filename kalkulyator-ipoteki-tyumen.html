@@ -512,7 +512,12 @@ function recalc(){
     '<small>\u043F\u0435\u0440\u0435\u043F\u043B\u0430\u0442\u0430 \u0431\u0435\u0437 \u0434\u043E\u0441\u0440\u043E\u0447\u043A\u0438: ' + rub(base.totalInterest) + '</small>';
   el('kTerm').innerHTML = M.monthsHuman(early.months) + '<small>\u0441\u043E\u043A\u0440\u0430\u0449\u0435\u043D\u0438\u0435: ' + M.monthsHuman(early.monthsSaved) + '</small>';
   var kPay = el('kPay');
-  if (S.st === 'term') kPay.innerHTML = rub(early.payment) + '<small>\u043D\u0435 \u043C\u0435\u043D\u044F\u0435\u0442\u0441\u044F</small>';
+  var lastPay = early.rows.length ? early.rows[early.rows.length - 1].payment : early.payment;
+  if (S.pt === 'diff') {
+    if (S.st === 'term') kPay.innerHTML = rub(early.payment) + ' \u2192 ' + rub(lastPay) + '<small>\u043F\u0435\u0440\u0432\u044B\u0439 \u2192 \u043F\u043E\u0441\u043B\u0435\u0434\u043D\u0438\u0439: \u043F\u043B\u0430\u0442\u0451\u0436 \u043F\u0430\u0434\u0430\u0435\u0442 \u043F\u043E \u043C\u0435\u0440\u0435 \u043F\u043E\u0433\u0430\u0448\u0435\u043D\u0438\u044F</small>';
+    else if (S.st === 'payment') kPay.innerHTML = rub(early.payment) + ' \u2192 ' + rub(lastPay) + '<small>\u043E\u0431\u044F\u0437\u0430\u0442\u0435\u043B\u044C\u043D\u044B\u0439 \u043F\u043E\u0441\u043B\u0435 \u043F\u0435\u0440\u0435\u0441\u0447\u0451\u0442\u0430 \u043F\u0430\u0434\u0430\u0435\u0442</small>';
+    else kPay.innerHTML = rub(early.payment) + ' \u2192 ' + rub(lastPay) + '<small>\u043E\u0431\u044F\u0437\u0430\u0442\u0435\u043B\u044C\u043D\u044B\u0439 \u043F\u043E\u0441\u043B\u0435 \u043F\u0435\u0440\u0435\u0441\u0447\u0451\u0442\u0430; \u0432\u043D\u043E\u0441\u0438\u0442\u0435 \u043F\u0440\u0435\u0436\u043D\u0438\u0435 ' + rub(early.payment + S.E) + '</small>';
+  } else if (S.st === 'term') kPay.innerHTML = rub(early.payment) + '<small>\u043D\u0435 \u043C\u0435\u043D\u044F\u0435\u0442\u0441\u044F</small>';
   else if (S.st === 'payment') kPay.innerHTML = rub(early.finalPayment) + '<small>\u0431\u044B\u043B ' + rub(early.payment) + '</small>';
   else kPay.innerHTML = rub(early.finalPayment) + '<small>\u043F\u043B\u0430\u0442\u0438\u0442\u0435 \u043F\u0440\u0435\u0436\u043D\u0438\u0435 ' + rub(early.payment + S.E) + '</small>';
   var vd = el('verdict');
