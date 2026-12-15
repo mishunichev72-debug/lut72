@@ -238,9 +238,14 @@
           <option value="bed2">Кровать 160×200</option>
           <option value="bed1">Кровать 90×200</option>
           <option value="sofa">Диван 220×90</option>
+          <option value="armchair">Кресло 80×85</option>
           <option value="table">Стол обеденный 120×80</option>
+          <option value="coffee">Журнальный столик 80×50</option>
+          <option value="chair">Стул 45×45</option>
           <option value="desk">Письменный стол 120×60</option>
           <option value="wardrobe">Шкаф 180×60</option>
+          <option value="kitchen">Кухонный гарнитур 240×60</option>
+          <option value="tvstand">ТВ-тумба 140×45</option>
           <option value="fridge">Холодильник 60×65</option>
           <option value="stove">Плита 60×60</option>
           <option value="sink">Мойка 60×50</option>
@@ -381,8 +386,8 @@
   var state = { rooms: [], ops: [], gaps: [], segs: [], furn: [], nextId: 1, fnext: 5001, ptitle: '', pfloor: '', bg: null, bgop: 0.35 };
   var bgVis = true, bgHidden = false, bgImg = null, gridOff = false;
   var tool = 'room', drag = { mode: null }, selId = null, hover = null, wallHover = null, wallSel = null, msgTimer = null, selFurn = null, polyDraw = null, polyEdgeSel = null, polyCornerSel = null;
-  var PAL_D = { bg:'#0f1613', grid:'#1e2b24', deep:'#3fe6a6', blue:'#5db3f5', warn:'#f2a25c', mut:'#7d8f86', ink:'#c3d1c9', band:'#cdd8d2', fFill:'#1b2a22', fStroke:'#93a79d', fDet:'#6f8178', fLbl:'#c3d1c9', fSub:'#7d8f86', hStroke:'#0f1613', gDoor:'rgba(63,230,166,.28)', gWin:'rgba(93,179,245,.30)' };
-  var PAL_L = { bg:'#f7faf7', grid:'#eef3f0', deep:'#0e6b4f', blue:'#1565c0', warn:'#f2a25c', mut:'#5d6a63', ink:'#16211c', band:'#8d9a94', fFill:'#eef1f0', fStroke:'#4a5a66', fDet:'#8fa3ad', fLbl:'#37474f', fSub:'#5d6a63', hStroke:'#fff', gDoor:'rgba(14,107,79,.30)', gWin:'rgba(21,101,192,.30)' };
+  var PAL_D = { bg:'#0f1613', grid:'#1e2b24', deep:'#3fe6a6', blue:'#5db3f5', warn:'#f2a25c', mut:'#7d8f86', ink:'#c3d1c9', band:'#cdd8d2', fFill:'#1b2a22', fFill2:'#243a2e', fStroke:'#93a79d', fDet:'#6f8178', fLbl:'#c3d1c9', fSub:'#7d8f86', hStroke:'#0f1613', gDoor:'rgba(63,230,166,.28)', gWin:'rgba(93,179,245,.30)' };
+  var PAL_L = { bg:'#f7faf7', grid:'#eef3f0', deep:'#0e6b4f', blue:'#1565c0', warn:'#f2a25c', mut:'#5d6a63', ink:'#16211c', band:'#8d9a94', fFill:'#eef1f0', fFill2:'#fbfdfc', fStroke:'#4a5a66', fDet:'#8fa3ad', fLbl:'#37474f', fSub:'#5d6a63', hStroke:'#fff', gDoor:'rgba(14,107,79,.30)', gWin:'rgba(21,101,192,.30)' };
   var pal = PAL_D;
   var RTYPES = {
     'Жилая':  { fill:'rgba(43,211,146,.14)', line:'deep' },
@@ -1044,9 +1049,14 @@
     bed2:     { name:'Кровать двуспальная', w:1.6, h:2.0 },
     bed1:     { name:'Кровать 90 см', w:0.9, h:2.0 },
     sofa:     { name:'Диван', w:2.2, h:0.9 },
+    armchair: { name:'Кресло', w:0.8, h:0.85 },
     table:    { name:'Стол обеденный', w:1.2, h:0.8 },
+    coffee:   { name:'Журнальный столик', w:0.8, h:0.5 },
+    chair:    { name:'Стул', w:0.45, h:0.45 },
     desk:     { name:'Письменный стол', w:1.2, h:0.6 },
     wardrobe: { name:'Шкаф', w:1.8, h:0.6 },
+    kitchen:  { name:'Кухонный гарнитур', w:2.4, h:0.6 },
+    tvstand:  { name:'ТВ-тумба', w:1.4, h:0.45 },
     fridge:   { name:'Холодильник', w:0.6, h:0.65 },
     stove:    { name:'Плита', w:0.6, h:0.6 },
     sink:     { name:'Мойка', w:0.6, h:0.5 },
@@ -1079,31 +1089,47 @@
     ctx.translate(cx, cy);
     ctx.rotate((f.rot || 0)*Math.PI/180);
     var w = px(f.w), h = px(f.h);
-    ctx.fillStyle = pal.fFill; ctx.strokeStyle = pal.fStroke; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.rect(-w/2, -h/2, w, h); ctx.fill(); ctx.stroke();
     var k = f.kind;
-    ctx.strokeStyle = pal.fDet; ctx.lineWidth = 1.2;
-    function rrect(x2, y2, w2, h2, r){
-      if (ctx.roundRect){ ctx.beginPath(); ctx.roundRect(x2, y2, w2, h2, r); ctx.stroke(); return; }
-      var rr = Math.min(r, w2/2, h2/2);
+    var boxR = Math.max(2, Math.min(4, w/10, h/10));
+    function pathR(x2, y2, w2, h2, r){
+      var rr = Math.max(0, Math.min(r, w2/2, h2/2));
       ctx.beginPath();
+      if (ctx.roundRect){ ctx.roundRect(x2, y2, w2, h2, rr); return; }
       ctx.moveTo(x2+rr, y2); ctx.lineTo(x2+w2-rr, y2); ctx.arcTo(x2+w2, y2, x2+w2, y2+rr, rr);
       ctx.lineTo(x2+w2, y2+h2-rr); ctx.arcTo(x2+w2, y2+h2, x2+w2-rr, y2+h2, rr);
       ctx.lineTo(x2+rr, y2+h2); ctx.arcTo(x2, y2+h2, x2, y2+h2-rr, rr);
       ctx.lineTo(x2, y2+rr); ctx.arcTo(x2, y2, x2+rr, y2, rr);
-      ctx.closePath(); ctx.stroke();
+      ctx.closePath();
+    }
+    function rrect(x2, y2, w2, h2, r, doFill){
+      if (w2 <= 0 || h2 <= 0) return;
+      pathR(x2, y2, w2, h2, r);
+      if (doFill){ ctx.save(); ctx.globalAlpha = 0.16; ctx.fillStyle = pal.fStroke; ctx.fill(); ctx.restore(); }
+      ctx.stroke();
+    }
+    /* корпус: мягкий вертикальный градиент и скруглённый контур */
+    var gr = ctx.createLinearGradient(0, -h/2, 0, h/2);
+    gr.addColorStop(0, pal.fFill2 || pal.fFill);
+    gr.addColorStop(1, pal.fFill);
+    ctx.fillStyle = gr; ctx.strokeStyle = pal.fStroke; ctx.lineWidth = 1.8;
+    pathR(-w/2, -h/2, w, h, boxR); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = pal.fDet; ctx.lineWidth = 1.1;
+    if (k==='wardrobe' || k==='kitchen' || k==='tvstand' || k==='coffee'){
+      pathR(-w/2+3, -h/2+3, w-6, h-6, Math.max(1, boxR-1)); ctx.stroke();
     }
     if (k==='bed2' || k==='bed1'){
       var ph = Math.min(h*0.16, px(0.4));
+      ctx.save(); ctx.globalAlpha = 0.18; ctx.fillStyle = pal.fStroke;
+      ctx.fillRect(-w/2+3, -h/2+3, w-6, Math.max(4, ph)); ctx.restore();
       ctx.lineWidth = 2.4;
       ctx.beginPath(); ctx.moveTo(-w/2+2, -h/2+2); ctx.lineTo(w/2-2, -h/2+2); ctx.stroke();
       ctx.lineWidth = 1.2;
       var pw = Math.min(w/2 - 8, px(0.6));
       if (k==='bed2' && w >= px(1.1)){
-        rrect(-w/2+4, -h/2+6, pw, Math.min(h*0.18, px(0.45)), 4);
-        rrect(w/2-4-pw, -h/2+6, pw, Math.min(h*0.18, px(0.45)), 4);
+        rrect(-w/2+4, -h/2+6, pw, Math.min(h*0.18, px(0.45)), 4, true);
+        rrect(w/2-4-pw, -h/2+6, pw, Math.min(h*0.18, px(0.45)), 4, true);
       } else {
-        rrect(-Math.min(pw, w/2-6), -h/2+6, Math.min(pw*2, w-12), Math.min(h*0.18, px(0.45)), 4);
+        rrect(-Math.min(pw, w/2-6), -h/2+6, Math.min(pw*2, w-12), Math.min(h*0.18, px(0.45)), 4, true);
       }
       ctx.lineWidth = 0.8;
       ctx.beginPath(); ctx.moveTo(-w/2+6, -h/2+ph+8); ctx.lineTo(w/2-6, h/2-10); ctx.stroke();
@@ -1112,21 +1138,75 @@
     } else if (k==='sofa'){
       var bs = Math.min(h*0.3, px(0.25));
       var al = Math.min(px(0.22), w*0.18);
-      rrect(-w/2+2, h/2-2-bs, w-4, bs, 3);
-      rrect(-w/2+2, -h/2+3, al, h-bs-8, 3);
-      rrect(w/2-2-al, -h/2+3, al, h-bs-8, 3);
+      rrect(-w/2+2, h/2-2-bs, w-4, bs, 3, true);
+      rrect(-w/2+2, -h/2+3, al, h-bs-8, 3, true);
+      rrect(w/2-2-al, -h/2+3, al, h-bs-8, 3, true);
       var sw2 = (w-8)/3;
-      rrect(-w/2+5, h/2-4-bs, sw2, Math.min(h*0.35, px(0.5)), 3);
-      rrect(-w/2+8+sw2, h/2-4-bs, sw2, Math.min(h*0.35, px(0.5)), 3);
+      rrect(-w/2+5, h/2-4-bs, sw2, Math.min(h*0.35, px(0.5)), 3, true);
+      rrect(-w/2+8+sw2, h/2-4-bs, sw2, Math.min(h*0.35, px(0.5)), 3, true);
+    } else if (k==='armchair'){
+      var bsA = Math.min(h*0.3, px(0.25));
+      var alA = Math.min(px(0.18), w*0.22);
+      rrect(-w/2+2, h/2-2-bsA, w-4, bsA, 3, true);
+      rrect(-w/2+2, -h/2+3, alA, h-bsA-8, 3, true);
+      rrect(w/2-2-alA, -h/2+3, alA, h-bsA-8, 3, true);
+      rrect(-w/2+4+alA, -h/2+5, w-8-2*alA, h-10-bsA, 4, true);
     } else if (k==='table'){
       var ch2 = Math.min(px(0.42), h*0.5), cw2 = Math.min(px(0.42), w*0.35);
-      rrect(-w/2+6, -h/2-ch2-2, cw2, ch2, 3);
-      rrect(w/2-6-cw2, -h/2-ch2-2, cw2, ch2, 3);
-      rrect(-w/2+6, h/2+2, cw2, ch2, 3);
-      rrect(w/2-6-cw2, h/2+2, cw2, ch2, 3);
+      rrect(-w/2+6, -h/2-ch2-2, cw2, ch2, 3, true);
+      rrect(w/2-6-cw2, -h/2-ch2-2, cw2, ch2, 3, true);
+      rrect(-w/2+6, h/2+2, cw2, ch2, 3, true);
+      rrect(w/2-6-cw2, h/2+2, cw2, ch2, 3, true);
+      pathR(-w/2+4, -h/2+4, w-8, h-8, 2); ctx.stroke();
+    } else if (k==='coffee'){
+      rrect(-w/2+5, -h/2+5, w-10, h-10, 5, true);
+      ctx.beginPath(); ctx.moveTo(-w/2+8, 0); ctx.lineTo(w/2-8, 0); ctx.stroke();
+      ctx.beginPath(); ctx.arc(-w/2+px(0.16), -h*0.12, 3, 0, Math.PI*2); ctx.stroke();
+    } else if (k==='chair'){
+      rrect(-w/2+3, -h/2+3, w-6, h-6, 4);
+      rrect(-w/2+5, -h/2+5, w-10, Math.max(3, h*0.24), 2, true);
+      rrect(-w/2+5, -h/2+5+Math.max(4, h*0.34), w-10, Math.max(2, h-h*0.34-12), 2, true);
     } else if (k==='desk'){
       rrect(-w/2+4, -h/2+4, w-8, h-8, 4);
       ctx.beginPath(); ctx.moveTo(0, -h/2+4); ctx.lineTo(0, -h/2+px(0.14)); ctx.stroke();
+      ctx.beginPath(); ctx.arc(-w/2+10, -h/2+px(0.24), 2.5, 0, Math.PI*2); ctx.stroke();
+    } else if (k==='kitchen'){
+      var nM = Math.max(1, Math.round(f.w / 0.6));
+      var mw = w / nM;
+      ctx.save(); ctx.globalAlpha = 0.5; ctx.strokeStyle = pal.fStroke; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(-w/2+2, -h/2+4.5); ctx.lineTo(w/2-2, -h/2+4.5); ctx.stroke();
+      ctx.restore();
+      ctx.lineWidth = 1.1;
+      for (var mi = 0; mi < nM; mi++){
+        var mx0 = -w/2 + mi*mw;
+        if (mi > 0){ ctx.beginPath(); ctx.moveTo(mx0, -h/2+2); ctx.lineTo(mx0, h/2-2); ctx.stroke(); }
+        var fx = mx0+3.5, fy = -h/2+8, fw2 = mw-7, fh2 = h-11;
+        rrect(fx, fy, fw2, fh2, 2.5, true);
+        if (nM >= 2 && mi === 0){
+          rrect(fx+fw2*0.16, fy+fh2*0.38, fw2*0.68, fh2*0.5, 4, true);
+          ctx.beginPath(); ctx.arc(fx+fw2/2, fy+fh2*0.63, Math.min(fw2, fh2)*0.13, 0, Math.PI*2); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(fx+fw2/2, fy+fh2*0.34); ctx.lineTo(fx+fw2/2, fy-2.5); ctx.stroke();
+          ctx.beginPath(); ctx.arc(fx+fw2/2+2.5, fy-2.5, 2.5, Math.PI, 0); ctx.stroke();
+        }
+        if (nM >= 3 && mi === nM-1){
+          var scc = Math.min(fw2, fh2)*0.17;
+          [[fx+fw2*0.32, fy+fh2*0.3],[fx+fw2*0.68, fy+fh2*0.3],[fx+fw2*0.32, fy+fh2*0.72],[fx+fw2*0.68, fy+fh2*0.72]].forEach(function(cc){
+            ctx.beginPath(); ctx.arc(cc[0], cc[1], scc, 0, Math.PI*2); ctx.stroke();
+            ctx.beginPath(); ctx.arc(cc[0], cc[1], scc*0.5, 0, Math.PI*2); ctx.stroke();
+          });
+        }
+        if (!(mi === 0 && nM >= 2) && !(mi === nM-1 && nM >= 3)){
+          ctx.beginPath(); ctx.moveTo(fx + fw2*0.3, fy + fh2*0.3); ctx.lineTo(fx + fw2*0.7, fy + fh2*0.3); ctx.stroke();
+        }
+      }
+    } else if (k==='tvstand'){
+      ctx.save(); ctx.globalAlpha = 0.25; ctx.fillStyle = pal.fStroke;
+      ctx.fillRect(-w*0.28, -h/2+4, w*0.56, h*0.3); ctx.restore();
+      pathR(-w*0.28, -h/2+4, w*0.56, h*0.3, 2); ctx.stroke();
+      rrect(-w/2+4, -h/2+h*0.36, w/2-7, Math.max(2, h*0.64-2), 3, true);
+      rrect(3, -h/2+h*0.36, w/2-7, Math.max(2, h*0.64-2), 3, true);
+      ctx.beginPath(); ctx.moveTo(-3, -h/2+h*0.36+h*0.12); ctx.lineTo(-3, -h/2+h*0.36+h*0.3); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(3, -h/2+h*0.36+h*0.12); ctx.lineTo(3, -h/2+h*0.36+h*0.3); ctx.stroke();
     } else if (k==='wardrobe'){
       ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(0, -h/2); ctx.lineTo(0, h/2); ctx.stroke();
@@ -1134,38 +1214,53 @@
       ctx.beginPath(); ctx.moveTo(-w/2+3, h/2-3); ctx.lineTo(2, 3); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(2, h/2-3); ctx.lineTo(w/2-3, 3); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(w/2-3, h/2-3); ctx.lineTo(2, 3); ctx.stroke();
-      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(-4, h*0.3); ctx.lineTo(-4, h*0.42); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(4, h*0.3); ctx.lineTo(4, h*0.42); ctx.stroke();
+      ctx.lineWidth = 1.1;
     } else if (k==='fridge'){
+      ctx.save(); ctx.globalAlpha = 0.14; ctx.fillStyle = pal.fStroke;
+      ctx.fillRect(-w/2+1, -h/2+1, w-2, h/3-2); ctx.restore();
       ctx.beginPath(); ctx.moveTo(-w/2, -h/2+h/3); ctx.lineTo(w/2, -h/2+h/3); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(-w/2+3, -h/2+h/6); ctx.lineTo(w/2-3, -h/2+h/6); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(w/2-7, -h/2+6); ctx.lineTo(w/2-7, -h/2+h/3-4); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(w/2-7, -h/2+h/3+3); ctx.lineTo(w/2-7, h/2-5); ctx.stroke();
     } else if (k==='stove'){
       [-0.15, 0.15].forEach(function(cx2){ [-0.15, 0.15].forEach(function(cy2){
         ctx.beginPath(); ctx.arc(px(cx2), px(cy2), px(0.08), 0, Math.PI*2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(px(cx2), px(cy2), px(0.04), 0, Math.PI*2); ctx.stroke();
       }); });
+      for (var pi2 = -1; pi2 <= 1; pi2++){ ctx.beginPath(); ctx.arc(pi2*7, h/2-4.5, 1.8, 0, Math.PI*2); ctx.stroke(); }
     } else if (k==='sink'){
       rrect(-w/2+3, -h/2+3, w-6, h-6, Math.min(6, h/2-3));
       ctx.beginPath(); ctx.arc(0, h*0.12, Math.min(w, h)*0.22, 0, Math.PI*2); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(-w/2+8, -h/2+4); ctx.lineTo(-w/2+8, -h/2+px(0.12)); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-w/2+8, -h/2+4); ctx.lineTo(-w/2+8, -h/2+px(0.12)); ctx.lineTo(-w/2+px(0.22), -h/2+px(0.12)); ctx.stroke();
     } else if (k==='wash'){
       rrect(-w/2+3, -h/2+3, w-6, h-6, Math.min(6, h/2-3));
       ctx.beginPath(); ctx.arc(0, 0, Math.min(w, h)*0.3, 0, Math.PI*2); ctx.stroke();
       ctx.beginPath(); ctx.arc(0, 0, Math.min(w, h)*0.16, 0, Math.PI*2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-w/2+5, -h/2+4.5); ctx.lineTo(w/2-5, -h/2+4.5); ctx.stroke();
+      ctx.beginPath(); ctx.arc(w/2-10, -h/2+4.5, 1.5, 0, Math.PI*2); ctx.stroke();
     } else if (k==='bath'){
       rrect(-w/2+2, -h/2+2, w-4, h-4, Math.min(8, h/4));
-      rrect(-w/2+7, -h/2+7, w-14, h-14, Math.min(10, (h-14)/2));
+      rrect(-w/2+7, -h/2+7, w-14, h-14, Math.min(10, (h-14)/2), true);
+      ctx.beginPath(); ctx.arc(-w/2+px(0.22), 0, 2.5, 0, Math.PI*2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(-w/2+px(0.18), -h/2+px(0.18), 2, 0, Math.PI*2); ctx.stroke();
     } else if (k==='shower'){
-      rrect(-w/2+2, -h/2+2, w-4, h-4, Math.min(6, h/4));
+      rrect(-w/2+2, -h/2+2, w-4, h-4, Math.min(6, h/4), true);
       ctx.beginPath(); ctx.arc(-w/2+px(0.28), -h/2+px(0.28), px(0.05), 0, Math.PI*2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(-w/2+px(0.28), -h/2+px(0.28), px(0.02), 0, Math.PI*2); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(w/2-2, -h/2+2); ctx.lineTo(-w/2+2, h/2-2); ctx.stroke();
     } else if (k==='wc'){
-      rrect(-w/2+2, -h/2+2, w-4, Math.max(5, h*0.22), 2);
+      rrect(-w/2+2, -h/2+2, w-4, Math.max(5, h*0.22), 2, true);
       ctx.beginPath();
       if (ctx.ellipse){ ctx.ellipse(0, h*0.12, Math.max(3, w/2-5), Math.max(3, h*0.3), 0, 0, Math.PI*2); }
       else { ctx.rect(-w/2+5, -h*0.15+4, w-10, h*0.4); }
       ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, -h/2+Math.max(5, h*0.22)/2, 1.8, 0, Math.PI*2); ctx.stroke();
     }
     ctx.textAlign = 'center';
-    if (w >= 50 && h >= 26){
+    var inside = w >= 50 && h >= 26 && k !== 'kitchen' && k !== 'tvstand';
+    if (inside){
       ctx.fillStyle = pal.fLbl; ctx.font = 'bold 9px sans-serif';
       ctx.fillText(fk.name, 0, -3);
       ctx.font = '9px sans-serif'; ctx.fillStyle = pal.fSub;
