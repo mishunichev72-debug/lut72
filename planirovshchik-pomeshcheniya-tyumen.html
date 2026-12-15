@@ -799,20 +799,58 @@
     ctx.lineTo(px(x1+nx-ex), px(y1+ny-ey));
     ctx.closePath(); ctx.fill();
   }
+  /* куски отрезка [v0,v1] после вырезания проходов (✂ Стена) — мировые координаты вдоль стены */
+  function piecesOf(v0, v1, skips){
+    var pieces = [[Math.min(v0,v1), Math.max(v0,v1)]];
+    (skips||[]).forEach(function(iv){
+      var out = [];
+      pieces.forEach(function(sg){
+        if (iv[1] <= sg[0]+0.001 || iv[0] >= sg[1]-0.001){ out.push(sg); return; }
+        if (iv[0] > sg[0]+0.001) out.push([sg[0], iv[0]]);
+        if (iv[1] < sg[1]-0.001) out.push([iv[1], sg[1]]);
+      });
+      pieces = out;
+    });
+    return pieces;
+  }
+  /* полоса стены с вырезами-проходами (✂ Стена); f0/f1 — вдоль стены, c — поперечная координата */
+  function bandSegWithGaps(f0, f1, c, horiz, skips){
+    piecesOf(f0, f1, skips).forEach(function(sg){
+      if (sg[1]-sg[0] <= 0.001) return;
+      if (horiz) wallBandSeg(sg[0], c, sg[1], c);
+      else wallBandSeg(c, sg[0], c, sg[1]);
+    });
+  }
   function drawWallBand(r){
     var p = norm(r);
     if (isPoly(r)){
       var pts = r.poly, i;
       for (i=0;i<pts.length;i++){
         var q1 = pts[i], q2 = pts[(i+1)%pts.length];
-        wallBandSeg(q1[0], q1[1], q2[0], q2[1]);
+        var sideP = null;
+        if (Math.abs(q1[1]-q2[1]) < 0.005 && Math.abs(q1[1]-p.y) < 0.005) sideP='top';
+        else if (Math.abs(q1[1]-q2[1]) < 0.005 && Math.abs(q1[1]-(p.y+p.h)) < 0.005) sideP='bottom';
+        else if (Math.abs(q1[0]-q2[0]) < 0.005 && Math.abs(q1[0]-p.x) < 0.005) sideP='left';
+        else if (Math.abs(q1[0]-q2[0]) < 0.005 && Math.abs(q1[0]-(p.x+p.w)) < 0.005) sideP='right';
+        var skips = sideP ? wallSkips(r, sideP) : null;
+        if (skips && skips.length){
+          var horizE = (sideP==='top' || sideP==='bottom');
+          var v0 = horizE ? q1[0] : q1[1], v1 = horizE ? q2[0] : q2[1];
+          piecesOf(v0, v1, skips).forEach(function(sg){
+            if (sg[1]-sg[0] <= 0.001) return;
+            if (horizE) wallBandSeg(sg[0], q1[1], sg[1], q1[1]);
+            else wallBandSeg(q1[0], sg[0], q1[0], sg[1]);
+          });
+        } else {
+          wallBandSeg(q1[0], q1[1], q2[0], q2[1]);
+        }
       }
       return;
     }
-    wallBandSeg(p.x, p.y, p.x+p.w, p.y);
-    wallBandSeg(p.x, p.y+p.h, p.x+p.w, p.y+p.h);
-    wallBandSeg(p.x, p.y, p.x, p.y+p.h);
-    wallBandSeg(p.x+p.w, p.y, p.x+p.w, p.y+p.h);
+    bandSegWithGaps(p.x, p.x+p.w, p.y, true, wallSkips(r,'top'));
+    bandSegWithGaps(p.x, p.x+p.w, p.y+p.h, true, wallSkips(r,'bottom'));
+    bandSegWithGaps(p.y, p.y+p.h, p.x, false, wallSkips(r,'left'));
+    bandSegWithGaps(p.y, p.y+p.h, p.x+p.w, false, wallSkips(r,'right'));
   }
   function drawOpening(o){
     var r = byId(o.roomId); if (!r) return;
