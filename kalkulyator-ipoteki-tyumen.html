@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Калькулятор досрочного погашения ипотеки — экономия и сокращение срока (2026) · Честный калькулятор 72</title>
+<meta name="description" content="Калькулятор досрочного погашения ипотеки: сколько сэкономите на процентах и на сколько сократится срок. Чит-коды: ежемесячная доплата, разовые платежи (вычет, премия, маткапитал), три стратегии — срок, платёж, гибрид. Сравнение с вкладом. Без телефона.">
+<meta name="robots" content="all">
+<link rel="canonical" href="https://lut72.ru/kalkulyator-ipoteki-tyumen.html">
+<link rel="icon" type="image/svg+xml" href="https://lut72.ru/assets/favicon.svg">
+<meta property="og:title" content="Калькулятор досрочного погашения ипотеки — Честный калькулятор 72">
+<meta property="og:description" content="Сколько сэкономите на процентах и на сколько сократится срок ипотеки при досрочном погашении. Три стратегии, сравнение с вкладом, честный расчёт без телефона.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://lut72.ru/kalkulyator-ipoteki-tyumen.html">
+<meta property="og:image" content="https://lut72.ru/assets/og.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "ru-RU", "mainEntity": [{"@type": "Question", "name": "Как досрочное погашение уменьшает переплату по ипотеке?", "acceptedAnswer": {"@type": "Answer", "text": "Проценты начисляются на остаток долга: каждый рубль, погашенный раньше срока, перестаёт наращивать проценты до конца кредита. Доплата 5 000 ₽ в месяц при ставке 16% на кредите 3,5 млн на 20 лет сокращает срок примерно на 7 лет и экономит около 3,4 млн ₽ процентов."}}, {"@type": "Question", "name": "Что выгоднее: уменьшать срок или уменьшать платёж?", "acceptedAnswer": {"@type": "Answer", "text": "При одинаковых досрочных платежах экономия почти одинакова: тело долга гасится по одним и тем же правилам. Разница — в рисках. «Уменьшение срока» дешевле психологически, «уменьшение платежа» создаёт подушку: если доход упадёт, обязательный платёж уже ниже. Гибрид совмещает: банк пересчитывает обязательный платёж вниз, а вы продолжаете платить прежнюю сумму — разница автоматически идёт в досрочку."}}, {"@type": "Question", "name": "Когда досрочное погашение выгоднее вклада?", "acceptedAnswer": {"@type": "Answer", "text": "Сравнивайте доходность: досрочка «приносит» ставку вашей ипотеки гарантированно, вклад — свою ставку минус НДФЛ 13% на процентный доход. При ипотеке под 16% и вкладе под 16% досрочка выигрывает: по вкладу налог съедает часть дохода, а после закрытия кредита вы и так можете откладывать весь платёж. Вклад выигрывает при низкой ставке ипотеки (ниже 8–10%) и высокой ставке вклада."}}, {"@type": "Question", "name": "Как оформить досрочный платёж в банке без проблем?", "acceptedAnswer": {"@type": "Answer", "text": "Подайте заявление на частичное досрочное погашение до даты списания (у банков это обычно 1–30 дней), выберите способ — сокращение срока или уменьшение платежа — и убедитесь, что новый график пришёл. Обычное пополнение счёта без заявления не считается досрочкой: деньги просто лежат на счёте."}}]}</script>
+<style>:root{--ink:#f3f7f5;--bg:#0c110e;--card:#151c18;--card2:#1a231e;--line:#263129;--line2:#314038;--green:#2bd392;--bright:#2bd392;--blue:#5db3f5;--orange:#f2a25c;--muted:#93a49b;--muted2:#6f7f77;--accSoft:rgba(43,211,146,.12)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45;background-image:radial-gradient(900px 420px at 85% -10%,rgba(43,211,146,.09),transparent 60%),radial-gradient(700px 380px at -10% 12%,rgba(43,211,146,.05),transparent 55%);background-repeat:no-repeat}
+.wrap{max-width:1240px;margin:0 auto;padding:0 14px}
+a{color:var(--bright)}
+.banner{padding:30px 0 8px}
+.banner h1{font-size:clamp(26px,5vw,38px);letter-spacing:-.03em;line-height:1.12;background:linear-gradient(92deg,#f3f7f5 55%,#7fe8bd 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.banner p{color:var(--muted);font-size:15px;max-width:680px;margin-top:10px}
+.badge{display:inline-flex;background:var(--accSoft);color:var(--bright);border:1px solid rgba(43,211,146,.25);border-radius:999px;padding:6px 13px;font-size:12px;margin-top:14px}
+.layout{display:flex;gap:16px;margin:16px 0 40px;flex-wrap:wrap;align-items:flex-start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;width:400px;flex:0 0 400px}
+.stage{flex:1 1 480px;min-width:320px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+h2{font-size:15px;margin:0 0 10px}
+h3.sec{font-size:12px;color:var(--muted);margin:14px 0 6px;text-transform:uppercase;letter-spacing:.06em}
+.row{display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap}
+label{font-size:13px;color:var(--muted)}
+select,input[type=number],input[type=text]{border:1px solid var(--line2);border-radius:8px;padding:8px 10px;font-size:14px;background:var(--card2);color:var(--ink)}
+input[type=number]{width:96px}
+input[type=range]{width:100%;accent-color:#2bd392;margin-top:6px}
+.wide{flex:1;min-width:0;width:0}
+.fld{flex:1;min-width:120px}
+.fld label{display:flex;justify-content:space-between;gap:8px;margin-bottom:4px}
+.fld label .u{color:var(--muted2);font-weight:400}
+.btn{display:inline-block;background:var(--green);color:#04110b;border:none;border-radius:10px;padding:10px 14px;font-size:13.5px;font-weight:700;cursor:pointer;text-decoration:none;text-align:center}
+.btn.ghost{background:transparent;color:var(--bright);border:1.5px solid rgba(43,211,146,.45)}
+.btn.mini{padding:6px 10px;font-size:12px;font-weight:600}
+.btn:disabled{opacity:.4;cursor:default}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-width:70px;border:1.5px solid var(--line);background:var(--card2);border-radius:10px;padding:9px 6px;font-size:12.5px;font-weight:600;color:var(--ink);cursor:pointer}
+.seg button.on{background:var(--green);border-color:var(--green);color:#04110b}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:4px}
+.kpi{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.kpi .t{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.kpi .v{font-size:21px;font-weight:800;margin-top:4px}
+.kpi .v small{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:3px}
+.kpi.g .v{color:var(--bright)}
+svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:#0f1613;margin-top:8px}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+.legend .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}
+.tbl td{padding:7px 0;border-bottom:1px dashed var(--line)}
+.tbl td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+.tbl tr.sum td{border-bottom:0;font-weight:800;font-size:16px;border-top:1.5px solid var(--green)}
+.tbl tr.h td{color:var(--muted);font-size:11.5px;letter-spacing:.05em;text-transform:uppercase}
+.verdict{border:1px solid rgba(43,211,146,.35);background:rgba(43,211,146,.08);border-radius:12px;padding:12px;font-size:14px;margin-top:10px}
+.verdict.vd-bad{border-color:rgba(242,162,92,.4);background:rgba(242,162,92,.08)}
+.oline{display:flex;gap:8px;align-items:center;padding:7px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0;background:var(--card2);font-size:13px}
+.oline input[type=number]{width:110px}
+.oline .month{width:64px;text-align:center}
+.oline .rm{margin-left:auto;color:var(--orange);cursor:pointer;border:none;background:none;font-size:16px}
+.tpls{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.tpls button{border:1px dashed var(--line2);background:var(--card2);color:var(--muted);border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer}
+.tpls button:hover{color:var(--bright);border-color:var(--bright)}
+.hint{font-size:12px;color:var(--muted);margin-top:8px}
+summary.sec{cursor:pointer;list-style:none;user-select:none}summary.sec::-webkit-details-marker{display:none}summary.sec::after{content:' \25BE';color:var(--muted2)}details[open]>summary.sec::after{content:' \25B4'}
+.seo{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:22px 0}
+.seo h2{font-size:19px;margin-bottom:10px}
+.seo p{color:#c8d4cd;font-size:14.5px;margin:8px 0}
+.qa{margin:10px 0}.qa b{display:block}.qa p{color:var(--muted);font-size:14px;margin-top:3px}
+.disclaimer{font-size:12px;color:var(--muted);padding:10px 0 26px}
+footer{border-top:1px solid var(--line);padding:16px 0 34px;font-size:13px;color:var(--muted)}
+footer a{color:var(--bright)}
+.actbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tgswitch{display:flex;gap:6px;margin-top:8px}
+.tgswitch button{flex:1;border:1.5px solid var(--line);background:var(--card2);border-radius:8px;padding:7px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer}
+.tgswitch button.on{background:var(--green);border-color:var(--green);color:#04110b}
+@media(max-width:860px){.panel,.stage{flex:1 1 100%;width:auto}.layout{flex-direction:column}.stage{order:-1}.panel{padding:12px}.seg button{flex:1 1 40%}.tbl{font-size:12.5px}.kpi .v{font-size:19px}}
+@media print{.panel,.badge,.actbar,.noprint{display:none!important}body{background:#fff;color:#16211c}.banner h1{color:#16211c;-webkit-text-fill-color:initial}svg{background:#fff}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<div class="banner">
+<h1>Калькулятор досрочного погашения ипотеки: экономия на процентах и срок</h1>
+<p>Показывает, сколько вы сэкономите на процентах и на сколько сократится срок при досрочных платежах. «Чит-коды»: ежемесячная доплата, разовые платежи (вычет, премия, маткапитал) и три стратегии — уменьшение срока, уменьшение платежа и гибрид. Пересчёт мгновенный, без регистрации и звонков.</p>
+<span class="badge">Чит-коды досрочки · 3 стратегии · сравнение с вкладом</span>
+</div>
+
+<div class="layout">
+<div class="panel">
+
+<h3 class="sec">Параметры кредита</h3>
+<div class="fld"><label>Сумма кредита <span class="u" id="pL"></span></label><input type="number" id="iP" step="50000" min="300000" max="50000000" value="3500000"></div>
+<input type="range" id="rP" min="300000" max="50000000" step="50000" value="3500000">
+<div class="fld"><label>Ставка, % годовых <span class="u" id="rL"></span></label><input type="number" id="iR" step="0.1" min="1" max="35" value="16"></div>
+<input type="range" id="rR" min="1" max="35" step="0.1" value="16">
+<div class="fld"><label>Срок, лет <span class="u" id="yL"></span></label><input type="number" id="iY" step="1" min="1" max="30" value="20"></div>
+<input type="range" id="rY" min="1" max="30" step="1" value="20">
+<div class="row"><div class="seg" id="segPay" style="width:100%">
+<button type="button" data-pt="annuity" class="on">Аннуитетный</button>
+<button type="button" data-pt="diff">Дифференцированный</button>
+</div></div>
+<div class="row"><div class="fld"><label>Первый платёж — месяц</label><select id="mM" class="wide"></select></div><div class="fld"><label>год</label><select id="mY" class="wide"></select></div></div>
+
+<h3 class="sec">Чит-коды досрочки</h3>
+<div class="fld"><label>Ежемесячная доплата, ₽ <span class="u" id="eL"></span></label><input type="number" id="iE" step="500" min="0" max="300000" value="5000"></div>
+<input type="range" id="rE" min="0" max="300000" step="500" value="5000">
+<div class="row"><button type="button" class="btn mini ghost" data-pres="+5000">+5 000 ₽</button><button type="button" class="btn mini ghost" data-pres="+10000">+10 000 ₽</button><button type="button" class="btn mini ghost" data-pres="+20000">+20 000 ₽</button><button type="button" class="btn mini ghost" data-pres="r1000">до кратности 1 000</button><button type="button" class="btn mini ghost" data-pres="r5000">до кратности 5 000</button></div>
+<div class="hint">Пресет «до кратности» округляет ваш платёж (аннуитет + доплата) вверх до круглой суммы — разница уходит в досрочку.</div>
+
+<h3 class="sec">Разовые досрочные платежи</h3>
+<div id="olList"></div>
+<div class="row"><button type="button" class="btn mini ghost" id="oAdd">+ Добавить платёж</button></div>
+<div class="tpls"><button type="button" data-tpl="vychet">Налоговый вычет</button><button type="button" data-tpl="premia">Премия / бонус</button><button type="button" data-tpl="matkap">Материнский капитал</button></div>
+<div class="hint">Месяц считается от старта кредита (1 = первый месяц). Сумму впишите свою — из расчёта вычета, приказа о премии или сертификата.</div>
+
+<h3 class="sec">Стратегия</h3>
+<div class="seg" id="segStr">
+<button type="button" data-st="term" class="on">Сокращать срок</button>
+<button type="button" data-st="payment">Уменьшать платёж</button>
+<button type="button" data-st="hybrid">Гибрид</button>
+</div>
+<div class="hint" id="sHint"></div>
+
+<details class="depsec" id="depBox" style="margin-top:6px">
+<summary class="sec"><b style="font-size:13px;color:var(--ink)">Досрочка vs вклад</b></summary>
+<div class="row"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="dOn" style="width:auto"> Сравнить досрочку с вкладом</label></div>
+<div id="depBody" style="display:none">
+<div class="fld"><label>Ставка вклада, % годовых</label><input type="number" id="iD" step="0.5" min="0" max="30" value="16"></div>
+<div class="row"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="dTax" style="width:auto"> С учётом НДФЛ 13% на проценты</label></div>
+<div class="hint">Упрощённо: налог считается на весь процентный доход за срок. Часть дохода может попадать под необлагаемый лимит — тогда реальная доходность вклада чуть выше, чем в расчёте.</div>
+</div>
+</details>
+
+</div>
+<div class="stage">
+
+<div class="kpis">
+<div class="kpi g"><div class="t">Экономия на процентах</div><div class="v" id="kSave">—</div></div>
+<div class="kpi"><div class="t">От базовой переплаты</div><div class="v" id="kPct">—</div></div>
+<div class="kpi g"><div class="t">Закроете за</div><div class="v" id="kTerm">—</div></div>
+<div class="kpi"><div class="t">Обязательный платёж</div><div class="v" id="kPay">—</div></div>
+</div>
+
+<div class="verdict" id="verdict" style="display:none"></div>
+
+<h3 class="sec">Остаток долга: было / стало</h3>
+<svg id="gDebt" viewBox="0 0 720 250" preserveAspectRatio="none" role="img" aria-label="График остатка долга по месяцам"></svg>
+<div class="legend"><span><span class="dot" style="background:#5a6b62"></span>без досрочки</span><span><span class="dot" style="background:#2bd392"></span>с досрочкой</span></div>
+
+<h3 class="sec">Доля процентов в платеже</h3>
+<svg id="gMix" viewBox="0 0 720 250" preserveAspectRatio="none" role="img" aria-label="Доля процентов в платеже по месяцам"></svg>
+<div class="legend"><span><span class="dot" style="background:#5a6b62"></span>без досрочки</span><span><span class="dot" style="background:#2bd392"></span>с досрочкой</span></div>
+
+<details id="tBox" style="margin-top:12px">
+<summary class="sec"><b style="font-size:13px;color:var(--ink)">График платежей</b></summary>
+<div class="tgswitch"><button type="button" id="tgYear" class="on">По годам</button><button type="button" id="tgMonth">По месяцам</button></div>
+<div id="tWrap" style="overflow-x:auto"><table class="tbl" id="tRows"></table></div>
+</details>
+
+<div class="actbar">
+<button type="button" class="btn ghost" id="sLink">Скопировать ссылку на расчёт</button>
+<button type="button" class="btn ghost" id="sPrint">Распечатать сводку</button>
+</div>
+<div class="hint">Расчёт справочно-информационный: банк может считать проценты по своей методике (день списания, правила округления). Уточняйте итоговый график в приложении банка.</div>
+
+</div>
+</div>
+
+<section class="seo"><h2>Срок, платёж или гибрид: какую стратегию выбрать</h2>
+<p>При одинаковом размере досрочных платежей экономия на процентах у всех трёх стратегий почти совпадает — тело долга гасится по одним и тем же правилам процентов на остаток. Разница в том, что вы получаете взамен.</p>
+<p><b>Сокращать срок</b> — самый быстрый путь к закрытию кредита. Ежемесячная нагрузка не меняется, а долг тает быстрее. Минус: если доход временно упадёт, платить придётся столько же, сколько раньше.</p>
+<p><b>Уменьшать платёж</b> — после каждого досрочного погашения банк пересчитывает обязательный платёж вниз на оставшийся срок. Это подушка безопасности: обязательная нагрузка снижается. Минус: если продолжать платить только обязательный минимум, срок тянется дольше, чем при стратегии «срок».</p>
+<p><b>Гибрид</b> — банк уменьшает обязательный платёж, но вы продолжаете вносить ту же комфортную сумму, что и раньше, а разница автоматически уходит в досрочку. Получаете и снижение обязательной нагрузки, и скорость «сокращения срока». Многие банки называют это «досрочным погашением с пересчётом платежа» — уточните в приложении банка.</p>
+<p>Практичный ориентир: если доход стабильный и вы уверены в нём на годы — «срок» или «гибрид». Если есть риск снижения дохода — «платёж».</p>
+</section>
+
+<section class="seo"><h2>Почему первые годы ипотеки решают больше всего</h2>
+<p>Проценты начисляются на остаток долга. Почти весь первый платёж уходит в проценты: при ставке 16% на кредите 3,5 млн — около 46 700 ₽ из 48 700 ₽ в первый месяц (96%). С каждым годом доля процентов падает, а доля тела растёт.</p>
+<p>Поэтому досрочный рубль в первый год экономит процентов больше, чем тот же рубль через десять лет: он перестаёт наращивать проценты не на один год, а на весь оставшийся срок. Доплата 5 000 ₽ с первого месяца экономит в нашем расчёте около 3,4 млн ₽ процентов; та же доплата с одиннадцатого года — примерно 0,66 млн ₽, в пять раз меньше.</p>
+<p>Из этого следует простой порядок приоритетов: сначала закройте более дорогие кредиты (потребкредит, кредитка), потом досрочьте ипотеку. И перед досрочкой соберите подушку безопасности — 3–6 месячных расходов: иначе при первом сбое придётся возвращаться к банку за рефинансированием на худших условиях.</p>
+</section>
+
+<section class="seo"><h2>Когда досрочное погашение выгоднее вклада, а когда — нет</h2>
+<p>Досрочное погашение — это гарантированная «доходность» на уровне ставки ипотеки: каждый досрочно погашенный рубль перестаёт наращивать проценты под 16% годовых. Вклад приносит свою ставку, но с неё удерживается НДФЛ 13% с процентного дохода (часть может попадать под необлагаемый лимит).</p>
+<p>Логика сравнения простая: если ставка вклада ниже ставки ипотеки — досрочка выигрывает почти всегда. Если ставка ипотеки низкая (льготная, ниже 8%), а вклад даёт сопоставимый или больший процент — может быть выгоднее класть деньги на вклад и держать «дешёвый» кредит подольше. Грубый ориентир: ставке ипотеки 16% соответствует вклад с доходностью около 18% годовых до налога.</p>
+<p>Есть и неочевидные факторы: ликвидность (деньги на вкладе доступны, в досрочку — уже нет), риск снижения дохода (низкий обязательный платёж — это страховка), субсидии и налоговые вычеты по ипотеке, которые продолжают начисляться, пока кредит открыт. Калькулятор выше сравнивает оба сценария при одинаковом ежемесячном оттоке — это честная база, а личные обстоятельства добавляйте сами.</p>
+</section>
+
+<section class="seo"><h2>Как вносить досрочные платежи без лишних проблем</h2>
+<div class="qa"><b>1. Проверьте правило банка о дате списания.</b><p>Большинство банков списывают досрочку вместе с плановым платежом в указанную дату — заявление нужно подать заранее (обычно за 1–30 дней, зависит от банка). Платёж, внесённый «между датами», может пролежать на счёте до списания без всякой пользы.</p></div>
+<div class="qa"><b>2. Заявление — обязательно.</b><p>Простое пополнение счёта, с которого банк списывает платежи, не является досрочным погашением: деньги лягут на счёт и покроют лишь плановый платёж. Заявление подаётся в приложении или на сайте банка — выберите тип: «с уменьшением срока» или «с уменьшением платежа».</p></div>
+<div class="qa"><b>3. После списания проверьте новый график.</b><p>Убедитесь, что график пересчитан: изменился срок или обязательный платёж, а проценты по новому графику меньше. Если банк «съел» досрочку без пересчёта — это повод писать в поддержку.</p></div>
+<div class="qa"><b>4. Помните о лимитах банков на частоту досрочек.</b><p>У некоторых банков есть ограничение на количество досрочных погашений или минимальную сумму. Ежемесячную доплату удобнее делать одним платежом в месяц с заявлением, а не дробить на части.</p></div>
+</section>
+
+<section class="seo"><h2>Что посчитать дальше</h2>
+<p>Спланировать квартиру под досрочку и переезд — в <a href="planirovshchik-pomeshcheniya-tyumen.html">планировщике помещения</a>. Прикинуть полную стоимость владения квартирой и возврат при перепродаже — в <a href="cena-vladeniya-kvartiry-tyumen.html">калькуляторе цены владения</a>. Смета ремонта — на <a href="./">главной</a>, приёмка этапов — в <a href="priemka-etapov-tyumen.html">чек-листе приёмки</a>. Разборы бюджета — в <a href="statyi-tyumen.html">статьях о ремонте</a>.</p>
+</section>
+
+<p class="disclaimer">Расчёт носит справочно-информационный характер и не является публичной офертой, финансовой или индивидуальной инвестиционной рекомендацией. Формулы соответствуют стандартному аннуитетному и дифференцированному графику; условия вашего банка (дата списания, методика пересчёта) могут отличаться. Проверяйте итоги в приложении банка.</p>
+
+<footer>Честный калькулятор 72 · <a href="./">Все калькуляторы</a> · <a href="cena-vladeniya-kvartiry-tyumen.html">Цена владения квартирой</a> · <a href="planirovshchik-pomeshcheniya-tyumen.html">Планировщик помещения</a> · Расчёт носит справочно-информационный характер и не является публичной офертой.</footer>
+
+</div>
+<script src="mortgage-core.js?v=20261215a"></script>
+<script>
+(function(){
+'use strict';
+var M = window.MortgageCalc;
+function el(id){ return document.getElementById(id); }
+function clampN(v, a, b){ return Math.min(b, Math.max(a, v)); }
+function fmt(v){ if(!isFinite(v)) v = 0; return Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+function fmt1(v){ if(!isFinite(v)) v = 0; return v.toFixed(1).replace('.', ','); }
+function rub(v){ return fmt(v) + ' \u20BD'; }
+var NM = ['\u044F\u043D\u0432\u0430\u0440\u044C','\u0444\u0435\u0432\u0440\u0430\u043B\u044C','\u043C\u0430\u0440\u0442','\u0430\u043F\u0440\u0435\u043B\u044C','\u043C\u0430\u0439','\u0438\u044E\u043D\u044C','\u0438\u044E\u043B\u044C','\u0430\u0432\u0433\u0443\u0441\u0442','\u0441\u0435\u043D\u0442\u044F\u0431\u0440\u044C','\u043E\u043A\u0442\u044F\u0431\u0440\u044C','\u043D\u043E\u044F\u0431\u0440\u044C','\u0434\u0435\u043A\u0430\u0431\u0440\u044C'];
+function calY(m){ var idx = (S.sm - 1) + (m - 1); return S.sy + Math.floor(idx / 12); }
+function calM(m){ var idx = (S.sm - 1) + (m - 1); return NM[idx % 12]; }
+function calDate(m){ return calM(m) + ' ' + calY(m); }
+
+var S = { P: 3500000, R: 16, Y: 20, pt: 'annuity',
+  sm: (new Date()).getMonth() + 1, sy: (new Date()).getFullYear(),
+  E: 5000, st: 'term', ot: [], depOn: false, depRate: 16, depTax: false, tg: 'year' };
+
+/* ---------- selects: месяц/год старта ---------- */
+(function(){
+  var mm = el('mM'), yy = el('mY');
+  NM.forEach(function(n, i){ var o = document.createElement('option'); o.value = String(i + 1); o.textContent = n; mm.appendChild(o); });
+  for (var y = 2026; y <= 2056; y++){ var o2 = document.createElement('option'); o2.value = String(y); o2.textContent = y; yy.appendChild(o2); }
+  mm.value = String(S.sm); yy.value = String(Math.max(2026, Math.min(2056, S.sy)));
+})();
+
+/* ---------- восстановление из ссылки ---------- */
+(function(){
+  try {
+    var q = new URLSearchParams(location.search);
+    var v;
+    v = parseFloat(q.get('p')); if (isFinite(v)) S.P = clampN(v, 300000, 50000000);
+    v = parseFloat(q.get('r')); if (isFinite(v)) S.R = clampN(v, 1, 35);
+    v = parseFloat(q.get('y')); if (isFinite(v)) S.Y = clampN(v, 1, 30);
+    if (q.get('pt') === 'd') S.pt = 'diff';
+    var ms = q.get('m');
+    if (ms) { var pa = String(ms).split('-'); var a = parseInt(pa[0], 10), b = parseInt(pa[1], 10);
+      if (a >= 1 && a <= 12) S.sm = a;
+      if (b >= 2026 && b <= 2056) S.sy = b; }
+    v = parseFloat(q.get('ex')); if (isFinite(v)) S.E = clampN(v, 0, 300000);
+    var st = q.get('st');
+    if (st === 'term' || st === 'payment' || st === 'hybrid') S.st = st;
+    v = parseFloat(q.get('dep'));
+    if (isFinite(v) && v > 0) { S.depOn = true; S.depRate = clampN(v, 0, 30); }
+    if (q.get('dtax') === '1') S.depTax = true;
+    var ot = q.get('ot');
+    if (ot) { S.ot = String(ot).split(';').map(function(t){
+        var b2 = String(t).split(':');
+        return { m: clampN(parseInt(b2[0], 10) || 1, 1, 600), sum: clampN(parseFloat(b2[1]) || 0, 0, 50000000) };
+      }).filter(function(t){ return t.sum > 0; }); }
+  } catch(e) {}
+})();
+
+/* ---------- биндинги полей и ползунков ---------- */
+var HINTS = {
+  term: '\u041F\u043B\u0430\u0442\u0451\u0436 \u043D\u0435 \u043C\u0435\u043D\u044F\u0435\u0442\u0441\u044F, \u0441\u0440\u043E\u043A \u0441\u043E\u043A\u0440\u0430\u0449\u0430\u0435\u0442\u0441\u044F \u2014 \u0441\u0430\u043C\u044B\u0439 \u0431\u044B\u0441\u0442\u0440\u044B\u0439 \u043F\u0443\u0442\u044C \u043A \u0437\u0430\u043A\u0440\u044B\u0442\u0438\u044E \u043A\u0440\u0435\u0434\u0438\u0442\u0430.',
+  payment: '\u041F\u043E\u0441\u043B\u0435 \u043A\u0430\u0436\u0434\u043E\u0433\u043E \u0434\u043E\u0441\u0440\u043E\u0447\u043D\u043E\u0433\u043E \u043F\u043B\u0430\u0442\u0435\u0436\u0430 \u043E\u0431\u044F\u0437\u0430\u0442\u0435\u043B\u044C\u043D\u044B\u0439 \u043F\u043B\u0430\u0442\u0451\u0436 \u043F\u0435\u0440\u0435\u0441\u0447\u0438\u0442\u044B\u0432\u0430\u0435\u0442\u0441\u044F \u0432\u043D\u0438\u0437 \u043D\u0430 \u043E\u0441\u0442\u0430\u0432\u0448\u0438\u0439\u0441\u044F \u0441\u0440\u043E\u043A \u2014 \u043D\u0430\u0433\u0440\u0443\u0437\u043A\u0430 \u043D\u0430 \u0431\u044E\u0434\u0436\u0435\u0442 \u043F\u0430\u0434\u0430\u0435\u0442.',
+  hybrid: '\u0411\u0430\u043D\u043A \u0443\u043C\u0435\u043D\u044C\u0448\u0430\u0435\u0442 \u043E\u0431\u044F\u0437\u0430\u0442\u0435\u043B\u044C\u043D\u044B\u0439 \u043F\u043B\u0430\u0442\u0451\u0436, \u0432\u044B \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0430\u0435\u0442\u0435 \u0432\u043D\u043E\u0441\u0438\u0442\u044C \u043F\u0440\u0435\u0436\u043D\u044E\u044E \u0441\u0443\u043C\u043C\u0443 \u2014 \u0440\u0430\u0437\u043D\u0438\u0446\u0430 \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438 \u0438\u0434\u0451\u0442 \u0432 \u0434\u043E\u0441\u0440\u043E\u0447\u043A\u0443.'
+};
+function sync(){
+  el('iP').value = S.P; el('rP').value = S.P;
+  el('iR').value = S.R; el('rR').value = S.R;
+  el('iY').value = S.Y; el('rY').value = S.Y;
+  el('iE').value = S.E; el('rE').value = S.E;
+  el('pL').textContent = fmt(S.P) + ' \u20BD';
+  el('rL').textContent = fmt1(S.R) + ' %';
+  el('yL').textContent = S.Y + ' \u0433.';
+  el('eL').textContent = fmt(S.E) + ' \u20BD/\u043C\u0435\u0441.';
+  el('mM').value = String(S.sm); el('mY').value = String(S.sy);
+  document.querySelectorAll('#segPay [data-pt]').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-pt') === (S.pt === 'diff' ? 'diff' : 'annuity')); });
+  document.querySelectorAll('#segStr [data-st]').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-st') === S.st); });
+  el('sHint').textContent = HINTS[S.st] || '';
+  el('dOn').checked = S.depOn;
+  el('depBody').style.display = S.depOn ? 'block' : 'none';
+  el('iD').value = S.depRate;
+  el('dTax').checked = S.depTax;
+}
+function pair(numId, rngId, key, lo, hi, dflt){
+  var n = el(numId), r = el(rngId);
+  n.addEventListener('input', function(){
+    var v = parseFloat(n.value);
+    if (isFinite(v)) S[key] = clampN(v, lo, hi);
+    syncLabelsOnly();
+    recalc();
+  });
+  n.addEventListener('change', function(){
+    var v = parseFloat(n.value);
+    S[key] = isFinite(v) ? clampN(v, lo, hi) : (isFinite(S[key]) ? S[key] : dflt);
+    n.value = S[key]; if (r) r.value = S[key];
+    recalc();
+  });
+  r.addEventListener('input', function(){
+    S[key] = clampN(parseFloat(r.value), lo, hi);
+    syncLabelsOnly();
+    recalc();
+  });
+}
+function syncLabelsOnly(){
+  el('pL').textContent = fmt(S.P) + ' \u20BD';
+  el('rL').textContent = fmt1(S.R) + ' %';
+  el('yL').textContent = S.Y + ' \u0433.';
+  el('eL').textContent = fmt(S.E) + ' \u20BD/\u043C\u0435\u0441.';
+}
+pair('iP', 'rP', 'P', 300000, 50000000, 3500000);
+pair('iR', 'rR', 'R', 1, 35, 16);
+pair('iY', 'rY', 'Y', 1, 30, 20);
+pair('iE', 'rE', 'E', 0, 300000, 5000);
+
+el('segPay').addEventListener('click', function(e){
+  var b = e.target.closest('[data-pt]'); if (!b) return;
+  S.pt = b.getAttribute('data-pt') === 'diff' ? 'diff' : 'annuity';
+  sync(); recalc();
+});
+el('segStr').addEventListener('click', function(e){
+  var b = e.target.closest('[data-st]'); if (!b) return;
+  S.st = b.getAttribute('data-st');
+  sync(); recalc();
+});
+el('mM').addEventListener('change', function(){ S.sm = clampN(parseInt(el('mM').value, 10) || 1, 1, 12); recalc(); });
+el('mY').addEventListener('change', function(){ S.sy = clampN(parseInt(el('mY').value, 10) || 2026, 2026, 2056); recalc(); });
+
+/* ---------- пресеты доплаты ---------- */
+document.querySelectorAll('[data-pres]').forEach(function(b){
+  b.addEventListener('click', function(){
+    var p = b.getAttribute('data-pres') || '';
+    if (p.charAt(0) === '+') {
+      S.E = clampN(S.E + parseInt(p.slice(1), 10), 0, 300000);
+    } else {
+      var rnd = (p === 'r5000') ? 5000 : 1000;
+      var A = M.annuity(S.P, S.R, S.Y * 12);
+      var tgt = A + Math.max(S.E, 1);
+      S.E = clampN(Math.ceil(tgt / rnd) * rnd - A, 0, 300000);
+    }
+    sync(); recalc();
+  });
+});
+
+/* ---------- разовые платежи ---------- */
+function renderOt(){
+  var box = el('olList');
+  if (!S.ot.length) { box.innerHTML = '<div class="hint" style="margin:4px 0">\u041F\u043E\u043A\u0430 \u043D\u0435\u0442 \u0440\u0430\u0437\u043E\u0432\u044B\u0445 \u043F\u043B\u0430\u0442\u0435\u0436\u0435\u0439</div>'; return; }
+  box.innerHTML = S.ot.map(function(t, i){
+    return '<div class="oline"><input type="number" class="month" data-i="' + i + '" data-f="m" min="1" max="600" value="' + t.m + '">' +
+      '<input type="number" data-i="' + i + '" data-f="sum" min="0" step="1000" value="' + (t.sum || '') + '" placeholder="\u0441\u0443\u043C\u043C\u0430 \u20BD">' +
+      '<button type="button" class="rm" data-rm="' + i + '" aria-label="\u0423\u0434\u0430\u043B\u0438\u0442\u044C">\u2715</button></div>';
+  }).join('');
+}
+el('olList').addEventListener('input', function(e){
+  var t = e.target; if (!t.hasAttribute('data-i')) return;
+  var i = parseInt(t.getAttribute('data-i'), 10);
+  var f = t.getAttribute('data-f');
+  var v = parseFloat(t.value);
+  if (!isFinite(v)) v = 0;
+  if (f === 'm') S.ot[i].m = clampN(Math.round(v), 1, 600);
+  else S.ot[i].sum = clampN(v, 0, 50000000);
+  recalc();
+});
+el('olList').addEventListener('change', function(e){
+  var t = e.target; if (!t.hasAttribute('data-i')) return;
+  if (t.getAttribute('data-f') === 'm') t.value = S.ot[parseInt(t.getAttribute('data-i'), 10)].m;
+});
+el('olList').addEventListener('click', function(e){
+  var b = e.target.closest('[data-rm]'); if (!b) return;
+  S.ot.splice(parseInt(b.getAttribute('data-rm'), 10), 1);
+  renderOt(); recalc();
+});
+el('oAdd').addEventListener('click', function(){
+  S.ot.push({ m: Math.max(1, S.ot.length ? S.ot[S.ot.length - 1].m + 12 : 12), sum: 0 });
+  renderOt(); recalc();
+});
+document.querySelectorAll('[data-tpl]').forEach(function(b){
+  b.addEventListener('click', function(){
+    var t = b.getAttribute('data-tpl');
+    S.ot.push({ m: Math.max(1, S.ot.length ? S.ot[S.ot.length - 1].m + 12 : 12), sum: 0 });
+    renderOt(); recalc();
+    var box = el('olList');
+    var last = box.querySelector('.oline:last-child input[data-f="sum"]');
+    if (last) last.focus();
+  });
+});
+
+/* ---------- вклад ---------- */
+el('dOn').addEventListener('change', function(){ S.depOn = el('dOn').checked; sync(); recalc(); });
+el('iD').addEventListener('input', function(){ var v = parseFloat(el('iD').value); S.depRate = isFinite(v) ? clampN(v, 0, 30) : S.depRate; recalc(); });
+el('dTax').addEventListener('change', function(){ S.depTax = el('dTax').checked; recalc(); });
+
+/* ---------- таблица ---------- */
+el('tgYear').addEventListener('click', function(){ S.tg = 'year'; el('tgYear').classList.add('on'); el('tgMonth').classList.remove('on'); recalc(); });
+el('tgMonth').addEventListener('click', function(){ S.tg = 'month'; el('tgMonth').classList.add('on'); el('tgYear').classList.remove('on'); recalc(); });
+
+/* ---------- графики ---------- */
+function fmtShort(v){
+  if (v >= 1000000) return fmt1(v / 1000000) + ' \u043C\u043B\u043D';
+  if (v >= 1000) return Math.round(v / 1000) + ' \u0442\u044B\u0441';
+  return fmt(v);
+}
+function polyline(pts, color, width, dash){
+  return '<polyline fill="none" stroke="' + color + '" stroke-width="' + width + '"' + (dash ? ' stroke-dasharray="4 4"' : '') + ' points="' + pts + '" stroke-linejoin="round" stroke-linecap="round"/>';
+}
+function thinPts(arr, maxN){
+  if (arr.length <= maxN) return arr;
+  var step = Math.ceil(arr.length / maxN), out = [];
+  for (var i = 0; i < arr.length; i += step) out.push(arr[i]);
+  if (out[out.length - 1] !== arr[arr.length - 1]) out.push(arr[arr.length - 1]);
+  return out;
+}
+function drawDebt(base, early){
+  var svg = el('gDebt');
+  var W = 720, H = 250, L = 62, R2 = 10, T = 14, B2 = 26;
+  var N = base.months, maxB = S.P;
+  var xs = function(m){ return L + (W - L - R2) * (m / Math.max(1, N)); };
+  var ys = function(b){ return T + (H - T - B2) * (1 - clampN(b / maxB, 0, 1)); };
+  var s = [];
+  for (var g2 = 0; g2 <= 4; g2++){
+    var gy = T + (H - T - B2) * g2 / 4;
+    s.push('<line x1="' + L + '" y1="' + gy + '" x2="' + (W - R2) + '" y2="' + gy + '" stroke="#1e2a23" stroke-width="1"/>');
+    s.push('<text x="' + (L - 6) + '" y="' + (gy + 3.5) + '" fill="#6f7f77" font-size="10" text-anchor="end">' + fmtShort(maxB * (1 - g2 / 4)) + '</text>');
+  }
+  var stepY = Math.max(1, Math.round(N / 12 / 6));
+  for (var yr = 0; yr <= Math.floor(N / 12); yr += stepY){
+    s.push('<text x="' + xs(yr * 12) + '" y="' + (H - 8) + '" fill="#6f7f77" font-size="10" text-anchor="middle">' + (yr === 0 ? '\u0441\u0442\u0430\u0440\u0442' : yr + ' \u0433') + '</text>');
+  }
+  var bPts = thinPts([{ m: 0, b: S.P }].concat(base.rows.map(function(r){ return { m: r.m, b: r.balance }; })), 200)
+    .map(function(p2){ return xs(p2.m).toFixed(1) + ',' + ys(p2.b).toFixed(1); }).join(' ');
+  var ePts = thinPts([{ m: 0, b: S.P }].concat(early.rows.map(function(r){ return { m: r.m, b: r.balance }; })), 200)
+    .map(function(p3){ return xs(p3.m).toFixed(1) + ',' + ys(p3.b).toFixed(1); }).join(' ');
+  s.push(polyline(bPts, '#5a6b62', 2.2));
+  s.push(polyline(ePts, '#2bd392', 2.6));
+  var xm = xs(early.months);
+  s.push('<line x1="' + xm + '" y1="' + T + '" x2="' + xm + '" y2="' + (H - B2) + '" stroke="#2bd392" stroke-width="1" stroke-dasharray="3 3" opacity=".7"/>');
+  s.push('<text x="' + (xm + 5) + '" y="' + (T + 12) + '" fill="#2bd392" font-size="11">' + M.monthsHuman(early.months) + '</text>');
+  svg.innerHTML = s.join('');
+}
+function drawMix(base, early){
+  var svg = el('gMix');
+  var W = 720, H = 250, L = 62, R2 = 10, T = 14, B2 = 26;
+  var N = Math.max(base.months, early.months);
+  var xs = function(m){ return L + (W - L - R2) * (m / Math.max(1, N)); };
+  var ys = function(p2){ return T + (H - T - B2) * (1 - clampN(p2 / 100, 0, 1)); };
+  var s = [];
+  for (var g2 = 0; g2 <= 4; g2++){
+    var gy = T + (H - T - B2) * g2 / 4;
+    s.push('<line x1="' + L + '" y1="' + gy + '" x2="' + (W - R2) + '" y2="' + gy + '" stroke="#1e2a23" stroke-width="1"/>');
+    s.push('<text x="' + (L - 6) + '" y="' + (gy + 3.5) + '" fill="#6f7f77" font-size="10" text-anchor="end">' + (100 - g2 * 25) + '%</text>');
+  }
+  var stepY = Math.max(1, Math.round(N / 12 / 6));
+  for (var yr = 0; yr <= Math.floor(N / 12); yr += stepY){
+    s.push('<text x="' + xs(yr * 12) + '" y="' + (H - 8) + '" fill="#6f7f77" font-size="10" text-anchor="middle">' + (yr === 0 ? '\u0441\u0442\u0430\u0440\u0442' : yr + ' \u0433') + '</text>');
+  }
+  function pctPts(rows){
+    var pts = rows.filter(function(r){ return r.payment > 0; }).map(function(r){
+      return { m: r.m, p: clampN(r.interest / r.payment * 100, 0, 100) };
+    });
+    if (pts.length) pts.unshift({ m: 1, p: pts[0].p });
+    return thinPts(pts, 200).map(function(p3){ return xs(p3.m).toFixed(1) + ',' + ys(p3.p).toFixed(1); }).join(' ');
+  }
+  s.push(polyline(pctPts(base.rows), '#5a6b62', 2.2));
+  s.push(polyline(pctPts(early.rows), '#2bd392', 2.6));
+  svg.innerHTML = s.join('');
+}
+
+/* ---------- таблица ---------- */
+function drawTable(base, early){
+  var rows = early.rows, html = '';
+  html += '<tr class="h"><td>\u041F\u0435\u0440\u0438\u043E\u0434</td><td>\u041F\u043B\u0430\u0442\u0451\u0436</td><td>\u0422\u0435\u043B\u043E</td><td>\u041F\u0440\u043E\u0446\u0435\u043D\u0442\u044B</td><td>\u0414\u043E\u0441\u0440\u043E\u0447\u043D\u043E</td><td>\u041E\u0441\u0442\u0430\u0442\u043E\u043A</td></tr>';
+  var sumPr = 0, sumEx = 0;
+  if (S.tg === 'year') {
+    var agg = {}, keys = [];
+    rows.forEach(function(r){
+      var y = calY(r.m);
+      var a = agg[y];
+      if (!a) { a = agg[y] = { p: 0, pr: 0, i: 0, e: 0, bal: 0 }; keys.push(y); }
+      a.p += r.payment; a.pr += r.principal; a.i += r.interest; a.e += r.extra; a.bal = r.balance;
+    });
+    keys.sort(function(a, b){ return a - b; });
+    keys.forEach(function(y){
+      var a = agg[y];
+      html += '<tr><td>' + y + '</td><td>' + fmt(a.p) + '</td><td>' + fmt(a.pr) + '</td><td>' + fmt(a.i) + '</td><td>' + (a.e > 0.005 ? fmt(a.e) : '\u2014') + '</td><td>' + fmt(a.bal) + '</td></tr>';
+    });
+  } else {
+    rows.forEach(function(r){
+      html += '<tr><td>' + calDate(r.m) + '</td><td>' + fmt(r.payment) + '</td><td>' + fmt(r.principal) + '</td><td>' + fmt(r.interest) + '</td><td>' + (r.extra > 0.005 ? fmt(r.extra) : '\u2014') + '</td><td>' + fmt(r.balance) + '</td></tr>';
+    });
+  }
+  rows.forEach(function(r){ sumPr += r.principal; sumEx += r.extra; });
+  html += '<tr class="sum"><td>\u0418\u0442\u043E\u0433\u043E</td><td>' + fmt(early.totalPaid) + '</td><td>' + fmt(sumPr) + '</td><td>' + fmt(early.totalInterest) + '</td><td>' + fmt(sumEx) + '</td><td>0</td></tr>';
+  el('tRows').innerHTML = html;
+}
+
+/* ---------- пересчёт ---------- */
+function recalc(){
+  var base = M.baseSchedule(S.P, S.R, S.Y * 12, S.pt);
+  var early = M.earlySchedule({ principal: S.P, annualRatePct: S.R, months: S.Y * 12,
+    paymentType: S.pt, strategy: S.st, extraMonthly: S.E, oneTimes: S.ot });
+  var saved = base.totalInterest - early.totalInterest;
+  el('kSave').textContent = rub(Math.max(0, saved));
+  el('kPct').innerHTML = (base.totalInterest > 0 ? Math.round(Math.max(0, saved) / base.totalInterest * 100) + '%' : '\u2014') +
+    '<small>\u043F\u0435\u0440\u0435\u043F\u043B\u0430\u0442\u0430 \u0431\u0435\u0437 \u0434\u043E\u0441\u0440\u043E\u0447\u043A\u0438: ' + rub(base.totalInterest) + '</small>';
+  el('kTerm').innerHTML = M.monthsHuman(early.months) + '<small>\u0441\u043E\u043A\u0440\u0430\u0449\u0435\u043D\u0438\u0435: ' + M.monthsHuman(early.monthsSaved) + '</small>';
+  var kPay = el('kPay');
+  if (S.st === 'term') kPay.innerHTML = rub(early.payment) + '<small>\u043D\u0435 \u043C\u0435\u043D\u044F\u0435\u0442\u0441\u044F</small>';
+  else if (S.st === 'payment') kPay.innerHTML = rub(early.finalPayment) + '<small>\u0431\u044B\u043B ' + rub(early.payment) + '</small>';
+  else kPay.innerHTML = rub(early.finalPayment) + '<small>\u043F\u043B\u0430\u0442\u0438\u0442\u0435 \u043F\u0440\u0435\u0436\u043D\u0438\u0435 ' + rub(early.payment + S.E) + '</small>';
+  var vd = el('verdict');
+  if (S.depOn) {
+    var c = M.compareDeposit({ principal: S.P, annualRatePct: S.R, months: S.Y * 12,
+      paymentType: S.pt, strategy: S.st, extraMonthly: S.E, oneTimes: S.ot,
+      depRatePct: S.depRate, withTax: S.depTax });
+    var endD = calDate(S.Y * 12);
+    if (c.verdict === 'early') {
+      vd.classList.remove('vd-bad');
+      vd.innerHTML = '<b>\u0414\u043E\u0441\u0440\u043E\u0447\u043A\u0430 \u0432\u044B\u0433\u043E\u0434\u043D\u0435\u0435</b>: \u043A ' + endD + ' \u0443 \u0432\u0430\u0441 \u0431\u0443\u0434\u0435\u0442 \u043D\u0430 ' + rub(Math.max(0, c.diff)) + ' \u0431\u043E\u043B\u044C\u0448\u0435, \u0447\u0435\u043C \u0432 \u0441\u0446\u0435\u043D\u0430\u0440\u0438\u0438 \u0441 \u0432\u043A\u043B\u0430\u0434\u043E\u043C \u043F\u043E\u0434 ' + fmt1(S.depRate) + '%' + (S.depTax ? ' (\u0441 \u0443\u0447\u0451\u0442\u043E\u043C \u041D\u0414\u0424\u041B 13%)' : '') + '.';
+    } else if (c.verdict === 'deposit') {
+      vd.classList.add('vd-bad');
+      vd.innerHTML = '<b>\u0412\u043A\u043B\u0430\u0434 \u0432\u044B\u0433\u043E\u0434\u043D\u0435\u0435</b>: \u0440\u0430\u0437\u043D\u0438\u0446\u0430 ' + rub(Math.abs(c.diff)) + ' \u0432 \u043F\u043E\u043B\u044C\u0437\u0443 \u0432\u043A\u043B\u0430\u0434\u0430 \u043F\u043E\u0434 ' + fmt1(S.depRate) + '%' + (S.depTax ? ' (\u0441 \u0443\u0447\u0451\u0442\u043E\u043C \u041D\u0414\u0424\u041B 13%)' : '') + '. \u041D\u043E \u0432\u043A\u043B\u0430\u0434 \u0434\u0430\u0451\u0442 \u043B\u0438\u043A\u0432\u0438\u0434\u043D\u043E\u0441\u0442\u044C, \u0430 \u0434\u043E\u0441\u0440\u043E\u0447\u043A\u0430 \u2014 \u0433\u0430\u0440\u0430\u043D\u0442\u0438\u044E \u0441\u0442\u0430\u0432\u043A\u0438.';
+    } else {
+      vd.classList.remove('vd-bad');
+      vd.innerHTML = '\u041F\u0440\u0438 \u044D\u0442\u0438\u0445 \u043F\u0430\u0440\u0430\u043C\u0435\u0442\u0440\u0430\u0445 \u0441\u0446\u0435\u043D\u0430\u0440\u0438\u0438 \u043F\u0440\u0438\u0431\u043B\u0438\u0437\u0438\u0442\u0435\u043B\u044C\u043D\u043E \u0440\u0430\u0432\u043D\u044B.';
+    }
+    vd.style.display = 'block';
+  } else vd.style.display = 'none';
+  drawDebt(base, early);
+  drawMix(base, early);
+  drawTable(base, early);
+  updateUrl();
+}
+
+/* ---------- ссылка на расчёт ---------- */
+function buildShareUrl(){
+  var q = new URLSearchParams();
+  q.set('p', String(S.P)); q.set('r', String(S.R)); q.set('y', String(S.Y));
+  q.set('pt', S.pt === 'diff' ? 'd' : 'a');
+  q.set('m', S.sy + '-' + (S.sm < 10 ? '0' : '') + S.sm);
+  q.set('ex', String(S.E)); q.set('st', S.st);
+  q.set('dep', S.depOn ? String(S.depRate) : '0');
+  q.set('dtax', S.depTax ? '1' : '0');
+  if (S.ot.length) q.set('ot', S.ot.map(function(t){ return t.m + ':' + t.sum; }).join(';'));
+  return location.origin + location.pathname + '?' + q.toString();
+}
+function updateUrl(){
+  if (!history.replaceState) return;
+  try { history.replaceState(null, '', location.pathname + '?' + buildShareUrl().split('?')[1]); } catch(e) {}
+}
+el('sLink').addEventListener('click', function(){
+  var u = buildShareUrl();
+  var done = function(){ el('sLink').textContent = '\u0421\u0441\u044B\u043B\u043A\u0430 \u0441\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u043D\u0430 \u2713'; setTimeout(function(){ el('sLink').textContent = '\u0421\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0441\u0441\u044B\u043B\u043A\u0443 \u043D\u0430 \u0440\u0430\u0441\u0447\u0451\u0442'; }, 2000); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(done, done);
+  else { try { var ta = document.createElement('textarea'); ta.value = u; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); } catch(e) {} done(); }
+});
+el('sPrint').addEventListener('click', function(){ if (typeof window.print === 'function') window.print(); });
+
+sync();
+renderOt();
+recalc();
+})();
+</script>
+</body>
+</html>
