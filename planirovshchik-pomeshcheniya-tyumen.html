@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Планировщик помещения онлайн — план квартиры, расчёт ремонта</title>
-<meta name="description" content="Нарисуйте план своей квартиры или выберите типовую планировку: сайт посчитает площадь и периметр и передаст цифры в калькулятор ремонта. Тюмень, без звонков и регистрации.">
+<meta name="description" content="Нарисуйте план своей квартиры или выберите типовую планировку: однушка, двушка, студия или квадратная комната 4×4. Сайт посчитает площадь и периметр и передаст цифры в калькулятор ремонта. Тюмень, без звонков и регистрации.">
 <meta name="robots" content="all">
 <link rel="canonical" href="https://lut72.ru/planirovshchik-pomeshcheniya-tyumen.html">
 <link rel="icon" type="image/svg+xml" href="https://lut72.ru/assets/favicon.svg">
@@ -208,10 +208,11 @@
           <option value="one">Однушка ~34 м²</option>
           <option value="two">Двушка ~49 м²</option>
           <option value="studio">Студия ~28 м²</option>
+          <option value="sq">Квадратная комната 4×4</option>
         </select>
         <button class="btn mini ghost" id="tplGo">Открыть</button>
       </div>
-      <div class="hint setup" style="margin-top:0">Шаблон — это готовый план: двигайте и меняйте комнаты под свою квартиру.</div>
+      <div class="hint setup" style="margin-top:0">Шаблон — это готовый план: двигайте и меняйте комнаты под свою квартиру. «Квадратная комната 4×4» — быстрый старт: откройте её, добавьте мебель и посчитайте ремонт.</div>
 
       <h2 class="setup" style="margin-top:14px">Параметры</h2>
       <div class="row setup">
@@ -402,7 +403,8 @@
     two: { name:'Двушка ~49 м²', rooms:[
       ['Жилая',0,0,5.5,3.4],['Жилая',5.5,0,9.5,3.4],['Кухня',0,3.4,3,6.4],['Санузел',3,3.4,5,5.4],['Коридор',5,3.4,6.8,5.4],['Балкон',9.5,0,10.7,3.4]]},
     studio: { name:'Студия ~28 м²', rooms:[
-      ['Жилая',0,0,5.5,4],['Кухня',5.5,0,7.5,3],['Санузел',5.5,3,7.5,4],['Балкон',0,4,1.2,6.6]]}
+      ['Жилая',0,0,5.5,4],['Кухня',5.5,0,7.5,3],['Санузел',5.5,3,7.5,4],['Балкон',0,4,1.2,6.6]]},
+    sq: { name:'Квадратная комната 4×4', rooms:[['Жилая',0,0,4,4]]}
   };
   function byId(id){ for (var i=0;i<state.rooms.length;i++) if (state.rooms[i].id===id) return state.rooms[i]; return null; }
   function r2(v){ return Math.round(v*100)/100; } /* точность до сантиметра */
@@ -3647,6 +3649,11 @@ if (state.ptitle || state.pfloor) lines.push((state.ptitle ? 'Тип: '+state.pt
   render();
 })();
 </script>
+<section style="max-width:880px;margin:18px auto 0;padding:0 20px 40px">
+  <h2 style="font-size:22px;letter-spacing:-.02em;font-weight:800;margin:0 0 8px">Планировка квадратной комнаты 4×4 м</h2>
+  <p style="color:var(--muted);font-size:15px;margin:0 0 10px">Квадратная комната ~16 м² — типовая жилая в тюменских однушках и двушках. Рабочий ориентир: кровать двуспальная (1,6×2,0) вдоль стены, шкаф (1,8×0,6) — у входа, письменный стол (1,2×0,6) — у окна. Всё это суммарно занимает ~5 м² — на 16 м² остаётся около 11 м² свободной площади.</p>
+  <p style="color:var(--muted-2);font-size:13.5px;margin:0">Периметр комнаты 4×4 — 16 пог. м: ровно столько идёт на плинтус и потолочный профиль. Откройте шаблон «Квадратная комната 4×4», добавьте свою мебель и посчитайте ремонт по фактической площади и периметру.</p>
+</section>
 <script>
   // Яндекс Метрика: счётчик 114900147 (создан 05.12.2026)
   window.YM_ID = "114900147";
