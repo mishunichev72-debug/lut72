@@ -1066,10 +1066,11 @@
     wash:     { name:'Стиральная машина', w:0.6, h:0.6 }
   };
   function furnById(id){ return state.furn.filter(function(f){ return f.id===id; })[0] || null; }
-  function furnHitAt(m){
+  function furnHitAt(m, tol){
+    var t = tol || 0;
     for (var i=state.furn.length-1;i>=0;i--){
       var f = state.furn[i];
-      if (m.x>=f.x && m.x<=f.x+f.w && m.y>=f.y && m.y<=f.y+f.h) return { f:f };
+      if (m.x>=f.x-t && m.x<=f.x+f.w+t && m.y>=f.y-t && m.y<=f.y+f.h+t) return { f:f };
     }
     return null;
   }
@@ -2429,6 +2430,8 @@
       flash('Добавлено: ' + fk.name + ' — перетащите в место; размеры — под холстом');
       render();
     } else if (tool==='select'){
+      var fh0 = furnHitAt(m);
+      if (fh0){ selFurn = fh0.f.id; syncFurnEd(); render(); drag = { mode:'furnmove', id:fh0.f.id, offX:m.x-fh0.f.x, offY:m.y-fh0.f.y, pushed:false }; return; }
       var h = handleAt(m);
       var pcn = polyCornerAt(m);
       if (pcn){
@@ -2473,11 +2476,11 @@
       if (h){ pushHistory(); drag = { mode:'resize', corner:h, orig:norm(byId(selId)) }; wallSel=null; syncWallEditor(); return; }
       var sgGrab = segGrabAt(m);
       if (sgGrab){ drag = { mode: sgGrab.end ? 'segend' : 'segmove', id: sgGrab.id, which: sgGrab.end, offX: m.x, offY: m.y, orig: (function(s){ return { x1:s.x1, y1:s.y1, x2:s.x2, y2:s.y2 }; })(state.segs[sgGrab.i]), pushed:false }; return; }
-      var fh = furnHitAt(m);
+      var fh = furnHitAt(m, 0.15);
       if (fh){ selFurn = fh.f.id; syncFurnEd(); render(); drag = { mode:'furnmove', id:fh.f.id, offX:m.x-fh.f.x, offY:m.y-fh.f.y, pushed:false }; return; }
       var bgHit = state.bg && m.x>=state.bg.x && m.x<=state.bg.x+state.bg.w && m.y>=state.bg.y && m.y<=state.bg.y+state.bg.w/(state.bg.ratio || 1);
       if (bgHit){ drag = { mode:'bgmove', offX:m.x-state.bg.x, offY:m.y-state.bg.y }; return; }
-      wallSel = null; polyEdgeSel = null; polyCornerSel = null; syncWallEditor();
+      wallSel = null; polyEdgeSel = null; polyCornerSel = null; selFurn = null; syncWallEditor(); syncFurnEd();
       var hitId = null;
       for (var i=state.rooms.length-1;i>=0;i--){
         if (isPoly(state.rooms[i])){ if (pointInPoly(m.x, m.y, state.rooms[i].poly)){ hitId=state.rooms[i].id; break; } continue; }
