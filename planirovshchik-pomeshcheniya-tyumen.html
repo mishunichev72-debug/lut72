@@ -1082,7 +1082,7 @@
     var nw = f.h, nh = f.w;
     f.x = r2(cx - nw/2); f.y = r2(cy - nh/2);
     f.w = nw; f.h = nh;
-    f.rot = ((f.rot || 0) + 90) % 360;
+    f.rot = 0; /* поворот = своп w/h без двойного учёта (фикс 19.12) */
     render(); syncFurnEd();
   }
   function drawFurn(f){
@@ -1090,7 +1090,6 @@
     var cx = px(f.x + f.w/2), cy = px(f.y + f.h/2);
     ctx.save();
     ctx.translate(cx, cy);
-    ctx.rotate((f.rot || 0)*Math.PI/180);
     var w = px(f.w), h = px(f.h);
     var k = f.kind;
     var boxR = Math.max(2, Math.min(4, w/10, h/10));
