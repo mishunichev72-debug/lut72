@@ -786,12 +786,13 @@
   function drawGrid(){
     ctx.fillStyle=pal.bg; ctx.fillRect(0,0,CW,CH);
     if (gridOff) return;
-    var step = px(GRID);
-    var kx0 = Math.floor(view.x*SCALE/step) - 1, kx1 = kx0 + Math.ceil(CW/step) + 2;
-    var ky0 = Math.floor(view.y*SCALE/step) - 1, ky1 = ky0 + Math.ceil(CH/step) + 2;
+    /* экранный шаг сетки постоянный — сетка не меняется при изменении масштаба (фикс 21.12) */
+    var stepS = 26, offX = view.x*SCALE, offY = view.y*SCALE;
+    var kx0 = Math.floor(offX/stepS) - 1, kx1 = kx0 + Math.ceil(CW/stepS) + 2;
+    var ky0 = Math.floor(offY/stepS) - 1, ky1 = ky0 + Math.ceil(CH/stepS) + 2;
     ctx.strokeStyle=pal.grid; ctx.lineWidth=1;
-    for (var k=kx0;k<=kx1;k++){ var gx=k*step; ctx.beginPath(); ctx.moveTo(gx,0); ctx.lineTo(gx,CH); ctx.stroke(); }
-    for (var k2=ky0;k2<=ky1;k2++){ var gy=k2*step; ctx.beginPath(); ctx.moveTo(0,gy); ctx.lineTo(CW,gy); ctx.stroke(); }
+    for (var k=kx0;k<=kx1;k++){ var gx=Math.round(k*stepS - offX)+0.5; ctx.beginPath(); ctx.moveTo(gx,0); ctx.lineTo(gx,CH); ctx.stroke(); }
+    for (var k2=ky0;k2<=ky1;k2++){ var gy=Math.round(k2*stepS - offY)+0.5; ctx.beginPath(); ctx.moveTo(0,gy); ctx.lineTo(CW,gy); ctx.stroke(); }
   }
     /* ---------- толстые стены: полоса ±STW/2 вокруг осевой линии ---------- */
   function wallBandSeg(x1, y1, x2, y2){
