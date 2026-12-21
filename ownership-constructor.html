@@ -14,6 +14,18 @@ a{color:var(--acc)}
 .top{border-bottom:1px solid var(--line);background:var(--panel2);position:sticky;top:0;z-index:5}
 .headwrap{display:flex;align-items:center;justify-content:space-between;height:54px}
 .brand{font-weight:800;font-size:16px;color:var(--text);text-decoration:none}.homebtn{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;background:var(--acc);color:#06130d;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:700;text-decoration:none;white-space:nowrap}.homebtn:hover{filter:brightness(1.08)}@media(max-width:520px){.homebtn{padding:7px 11px}}
+  /* Мобайл-апгрейд 137 */
+  @media(max-width:560px){
+    .seg button{padding:11px 6px;font-size:14px;min-height:44px}
+    input[type=number],select{font-size:16px}
+    input[type=range]{-webkit-appearance:none;appearance:none;height:36px;background:transparent}
+    input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--line)}
+    input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:24px;height:24px;border-radius:50%;background:var(--acc);margin-top:-9px}
+    input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
+    input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--acc);border:none}
+    .tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+    #pcTable{min-width:560px}
+  }
 .brand .num{color:var(--acc)}
 .proto-badge{border:1.5px solid var(--line);color:var(--muted);border-radius:999px;padding:6px 12px;font-size:12px;flex:0 0 auto}
 h1{font-size:clamp(22px,4vw,30px);margin:18px 0 6px}
@@ -132,6 +144,8 @@ body.embed .top,body.embed h1,body.embed .sub,body.embed footer,body.embed .stic
       <div class="flabel"><b>Ставка по ипотеке, %</b><span class="h">рыночная</span></div>
       <input type="number" id="fRate" min="0" max="100" step="0.5" value="18">
       <input type="range" id="rRate" min="5" max="40" step="0.5" value="18" style="margin-top:8px">
+      <div class="seg" style="margin-top:6px" id="segRate"><button data-rate="6">Льготная 6%</button><button data-rate="18">Рынок 18%</button></div>
+      <div class="hint">Льготные программы (семейная, новостройка) дают существенно ниже рыночной — это резко меняет итог. Точную ставку уточняйте в банке.</div>
     </div>
     <div class="frow">
       <div class="flabel"><b>Срок</b></div>
@@ -243,10 +257,10 @@ body.embed .top,body.embed h1,body.embed .sub,body.embed footer,body.embed .stic
       <div id="pcWhoLbl"></div>
       <div class="bar"><div class="renter" id="pcWhoRenter"></div><div class="owner"></div></div>
     </div>
-    <table id="pcTable">
+    <div class="tscroll"><table id="pcTable">
       <thead><tr><th>Год</th><th>Стоимость</th><th>Долг</th><th>Вложено</th><th>Итог при продаже</th></tr></thead>
       <tbody></tbody>
-    </table>
+    </table></div>
     <div class="pc-agent" id="pcAgent"></div>
     <div class="pc-foot">Ориентиры IV кв. 2026, открытые данные, не оферта. Расчёт не учитывает налог при продаже и налоговый вычет. Расчёт сделан в «Честном калькуляторе 72» · lut72.ru</div>
   </div>
@@ -558,6 +572,7 @@ function fillInputs(){
   segMark('segYears','data-y', state.years);
   $('fRent').value = Math.round(state.rent);
   segMark('segTax','data-tax', state.tax);
+  segMark('segRate','data-rate', state.rate);
   $('taxNote').textContent = state.tax===0 ? 'Экономия налога сопряжена с рисками; в расчёте не оцениваем' : (state.tax===4 ? 'Доход до 2,4 млн ₽/год — лимит для самозанятых' : 'УСН «доходы»');
   segMark('segScn','data-scn', state.scn);
   $('rGrowth').value = state.growth;
@@ -758,6 +773,7 @@ function renderPrint(){
   $('fSell').addEventListener('input', render);
   wireSeg('segFmt','data-f', function(f){ state.fmt=f; var df=defFor(state.district,f); state.price=df.price; state.rent=df.rent; fillInputs(); render(); });
   wireSeg('segDown','data-pct', function(v){ state.down = state.price*parseFloat(v)/100; fillInputs(); render(); });
+  wireSeg('segRate','data-rate', function(v){ state.rate = parseFloat(v); fillInputs(); render(); });
   wireSeg('segYears','data-y', function(v){ state.years = parseInt(v,10); fillInputs(); render(); });
   wireSeg('segTax','data-tax', function(v){ state.tax = parseFloat(v); fillInputs(); render(); });
   wireSeg('segScn','data-scn', function(v){ state.scn = v; fillInputs(); render(); });
