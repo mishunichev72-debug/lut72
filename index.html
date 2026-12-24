@@ -23,68 +23,203 @@
 
 <link rel="stylesheet" href="assets/style.css?v=20261215b">
 
+:root{ --bg:#0c110e; --card:#151c18; --card-2:#1a231e; --line:#263129; --line-2:#314038;
+ --ink:#f3f7f5; --muted:#93a49b; --muted-2:#6f7f77; --acc:#2bd392; --acc-deep:#1db078;
+ --acc-soft:rgba(43,211,146,.12); --radius:16px;
+ --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; }
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);color:var(--ink);background:var(--bg);line-height:1.6;font-size:16px}
+a{color:var(--acc)}
+.wrap{max-width:1060px;margin:0 auto;padding:0 16px}
+.noprint{}
+/* шапка */
+header.site{position:sticky;top:0;z-index:50;background:rgba(12,17,14,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.headwrap{max-width:1060px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
+.brand{font-weight:800;font-size:19px;letter-spacing:-.02em;white-space:nowrap}
+.brand .num{color:var(--acc)}
+.allbtn{border:1.5px solid var(--line-2);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:600;cursor:pointer;flex:0 0 auto}
+.allbtn:hover{border-color:var(--acc);color:var(--acc)}
+.favcounter{display:none;align-items:center;gap:5px;background:var(--acc-soft);color:var(--acc);border:1px solid rgba(43,211,146,.25);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;text-decoration:none}
+.favcounter.show{display:inline-flex}
+.favcounter.on{border-color:var(--acc);background:var(--acc-soft)}
+nav.nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-left:auto}
+nav.nav::-webkit-scrollbar{display:none}
+nav.nav a{color:var(--muted);text-decoration:none;font-weight:600;padding:5px 11px;border-radius:999px;border:1px solid transparent;white-space:nowrap;font-size:13px}
+nav.nav a:hover{color:var(--ink);border-color:var(--line-2)}
+@media(max-width:768px){nav.nav{display:none}}
+/* избранное: плашка */
+.favbar{margin:10px auto 0;max-width:1060px;padding:0 16px}
+.favbar.force-hide{display:none!important}
+/* чипсы-фильтры */
+.catbar{position:sticky;top:54px;z-index:40;display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:10px 16px;background:rgba(12,17,14,.92);backdrop-filter:blur(10px);max-width:1060px;margin:0 auto}
+.catbar::-webkit-scrollbar{display:none}
+.cchip{border:1.5px solid var(--line-2);background:var(--card);color:var(--muted);border-radius:999px;padding:8px 15px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;flex:0 0 auto}
+.cchip:hover{color:var(--ink);border-color:var(--acc)}
+.cchip.on{background:var(--acc);border-color:var(--acc);color:#06130d}
+.cchip .cnt{opacity:.65;font-weight:600;margin-left:3px}
+/* hero */
+.hero{padding:26px 0 6px}
+.hero h1{font-size:clamp(24px,5.2vw,34px);letter-spacing:-.02em;line-height:1.15;font-weight:800}
+.hero p.hsub{color:var(--muted);margin-top:10px;font-size:15.5px;max-width:640px}
+.heroactions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+.btnmain{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:linear-gradient(135deg,var(--acc) 0%,#0e8f63 100%);color:#06130d;font-weight:800;border:0;border-radius:12px;padding:13px 22px;font-size:15px;text-decoration:none;cursor:pointer;min-height:44px}
+.btnmain:hover{filter:brightness(1.07)}
+.btnsec{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:transparent;color:var(--acc);border:1.5px solid var(--line-2);border-radius:12px;padding:12px 18px;font-size:14px;font-weight:700;text-decoration:none;min-height:44px}
+.btnsec:hover{border-color:var(--acc);background:var(--acc-soft)}
+.hero .badge{display:inline-flex;align-items:center;gap:7px;background:var(--acc-soft);color:var(--acc);border:1px solid rgba(43,211,146,.22);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600;margin-top:14px}
+.hero .badge::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--acc)}
+/* секции */
+.sect{font-size:19px;font-weight:800;letter-spacing:-.01em;margin:30px 0 4px}
+.subt{color:var(--muted);font-size:13.5px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+#b-keys .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}#b-keys .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ipval{font-size:17.5px}}
+@media(max-width:460px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sect,.blk{scroll-margin-top:112px}
+@media(max-width:640px){.grid.two{grid-template-columns:1fr}}
+/* карточка расчёта */
+.card{background:linear-gradient(180deg,var(--card-2),var(--card));border:1px solid var(--line);border-radius:var(--radius);padding:18px;position:relative;display:flex;flex-direction:column;gap:10px;min-height:210px;transition:transform .15s ease,border-color .15s ease}
+.card:hover{transform:translateY(-3px);border-color:var(--line-2)}
+.card h2{font-size:16.5px;font-weight:800;letter-spacing:-.01em;line-height:1.25;padding-right:36px;width:100%;max-width:100%}
+.card .comp{color:var(--muted);font-size:13.5px}
+.iprice{display:flex;flex-direction:column;gap:3px}
+.ipval{color:var(--acc);font-weight:800;font-size:19px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ipnote{color:var(--muted-2);font-size:12.5px}
+.go{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:7px;background:var(--acc);color:#06130d;text-decoration:none;font-weight:700;border-radius:12px;padding:11px 16px;font-size:13.5px;min-height:44px;white-space:nowrap}
+.go:hover{background:var(--acc-deep)}
+.favbtn{position:absolute;top:14px;right:12px;background:none;border:0;color:var(--muted-2);font-size:19px;cursor:pointer;line-height:1;padding:4px;z-index:2}
+.favbtn.active{color:var(--acc)}
+/* хаб-карточка: без зелёной рамки */
+.card.hubcard{min-height:0}.card.hubcard h2{padding-right:36px}
+.pill{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;background:var(--card-2);border:1px solid var(--line-2);color:var(--muted);border-radius:999px;padding:4px 11px;font-size:12px;font-weight:700}
+.pill b{color:var(--acc)}
+.uchips{display:flex;flex-wrap:wrap;gap:6px}
+.uchip{display:inline-flex;align-items:center;background:var(--card-2);border:1px solid var(--line-2);border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:600;color:var(--ink);text-decoration:none;min-height:32px}
+.uchip:hover{border-color:var(--acc);color:var(--acc)}
+/* утилиты: равная высота */
+.card.tool{min-height:0}.card.tool h2{width:100%}
+.card.tool p{color:var(--muted);font-size:13.5px}
+.hidden{display:none!important}
+/* скоро */
+.soonbox{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin:34px 0 0}
+.shead{font-weight:800;font-size:15px;margin-bottom:12px}.shead span{display:block;font-weight:600;font-size:12.5px;color:var(--muted-2)}
+.srow{display:flex;align-items:center;gap:14px;padding:10px 0;border-top:1px solid var(--line)}
+.srow:first-of-type{border-top:0}
+.srt{flex:1}.srt b{font-size:14.5px}.srt span{display:block;color:var(--muted-2);font-size:12.5px}
+.disclaimer{color:var(--muted-2);font-size:12.5px;margin:26px 0 8px}
+footer.site{border-top:1px solid var(--line);margin-top:26px;padding:18px 0 30px;color:var(--muted);font-size:13.5px}
+footer p{margin:4px 0}
+footer a{color:var(--acc)}
+.favempty{display:none;color:var(--muted);font-size:14px;padding:14px 0 4px}
+
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","@id":"https://lut72.ru/#website","name":"Честный калькулятор 72","url":"https://lut72.ru","inLanguage":"ru-RU"}</script>
-</head><body><div class="wrap">
-<header class="site"><div class="headwrap"><div class="brandline"><a href="./" style="text-decoration:none;color:inherit"><div class="brand">Честный калькулятор <span class="num">72</span></div></a><button class="allbtn" id="allbtn" type="button" aria-label="Все калькуляторы">☰</button></div><nav class="nav noprint"><a href="./" class="on">Все калькуляторы</a><a href="remont-v-novostroyke-tyumen.html">Ремонт</a><a href="natyazhnye-potolki-tyumen.html">Потолки</a><a href="kalkulyator-zabora-tyumen.html">Забор</a><a href="mezhkomnatnye-dveri-tyumen.html">Двери</a><a href="okna-pvh-tyumen.html">Окна</a><a href="osteklenie-balkona-tyumen.html">Балкон</a></nav></div></header>
-<div class="favbar noprint" id="favbar"></div>
-<div class="catbar noprint" id="catbar"><button class="cchip on" data-mode="all" type="button">Все</button><button class="cchip" data-mode="remont" type="button">Ремонт и отделка</button><a class="cchip" href="kalkulyator-materialov-tyumen.html">Материалы →</a><button class="cchip" data-mode="dom" type="button">Дом и участок</button><button class="cchip" data-mode="realty" type="button">Недвижимость</button><button class="cchip" data-mode="fav" type="button">☆ Избранное</button></div>
-<div class="hero"><h1>Сколько на самом деле стоит ремонт в Тюмени</h1>
-<p class="hsub noprint">Честные вилки цен из прайсов подрядчиков Тюмени — с расчётом материалов, работ и резерва. Без звонков, форм и регистрации.</p>
-<div class="badgebar noprint"><a class="badge gbtn noprint" href="planirovshchik-pomeshcheniya-tyumen.html">Планировщик помещения</a><a class="badge gbtn noprint" href="moy-remont.html">Мой ремонт</a><a class="badge gbtn noprint" href="priemka-etapov-tyumen.html">Приёмка этапов</a><a class="badge gbtn noprint" href="chto-sprosit-u-prodavtsa-tyumen.html">Что спросить у продавца</a><a class="badge gbtn noprint" href="statyi-tyumen.html">Статьи о ремонте</a><a class="badge gbtn noprint wfull" href="cena-vladeniya-kvartiry-tyumen.html">Цена владения квартирой</a></div>
-<span class="badge">Цены Тюмени · декабрь 2026 · без звонков</span></div>
-<section class="mhub noprint"><button type="button" class="favbtn noprint" data-fav="kalkulyator-materialov-tyumen" aria-label="В избранное">☆</button><div class="mht"><h2>Сколько нужно материалов</h2><p>Обои, ламинат, смеси, плитка и краска, профлист, пиломатериал, плинтусы, ПВХ-панели и сравнение цен у полки — 11 калькуляторов, считаем упаковки. Без цен и телефона.</p></div><a class="go" href="kalkulyator-materialov-tyumen.html">Открыть калькуляторы материалов</a></section><section class="mhub noprint"><button type="button" class="favbtn noprint" data-fav="kalkulyator-ipoteki-tyumen" aria-label="В избранное">☆</button><div class="mht"><h2>Ипотека и владение квартирой</h2><p>Досрочка по ипотеке: сколько сэкономите на процентах и на сколько сократится срок — срок, платёж или гибрид, со сравнением с вкладом. И цена владения квартирой: ипотека, аренда и итог при перепродаже по районам Тюмени. Без телефона.</p></div><div class="gobtns"><a class="go" href="kalkulyator-ipoteki-tyumen.html">Калькулятор досрочки</a><a class="go" href="cena-vladeniya-kvartiry-tyumen.html">Цена владения</a></div></section>
-<h2 class="sect noprint">Популярные расчёты</h2>
-<div class="grid">
-<div class="card icard" data-cat="remont"><button type="button" class="favbtn noprint" data-fav="repair" aria-label="В избранное">☆</button><h2>Ремонт в новостройке</h2><div class="iprice"><span class="ipval">751 000 – 973 000 ₽</span><span class="ipnote">двушка 49 м² · черновая</span></div><p>Вилка работ и материалов за м². Черновая и предчистовая.</p><a class="go" href="remont-v-novostroyke-tyumen.html">Рассчитать</a></div>
-<div class="card icard" data-cat="remont"><button type="button" class="favbtn noprint" data-fav="ceiling" aria-label="В избранное">☆</button><h2>Натяжные потолки</h2><div class="iprice"><span class="ipval">16 000 – 19 500 ₽</span><span class="ipnote">комната 20 м² · оптимальный</span></div><p>Полотно, точки, обход трубы, скрытая гардина, люстра.</p><a class="go" href="natyazhnye-potolki-tyumen.html">Рассчитать</a></div>
-<div class="card icard" data-cat="dom"><button type="button" class="favbtn noprint" data-fav="fence" aria-label="В избранное">☆</button><h2>Забор и откатные ворота</h2><div class="iprice"><span class="ipval">195 000 – 236 000 ₽</span><span class="ipnote">участок 40 м · с калиткой</span></div><p>Профлист и штакетник, бутование, доставка по трактам.</p><a class="go" href="kalkulyator-zabora-tyumen.html">Рассчитать</a></div>
-<div class="card icard" data-cat="remont"><button type="button" class="favbtn noprint" data-fav="door" aria-label="В избранное">☆</button><h2>Межкомнатные двери</h2><div class="iprice"><span class="ipval">59 500 – 98 500 ₽</span><span class="ipnote">4 двери под ключ</span></div><p>Комплект полотно+коробка+наличники, доборы, замок, монтаж.</p><a class="go" href="mezhkomnatnye-dveri-tyumen.html">Рассчитать</a></div>
-<div class="card icard" data-cat="remont"><button type="button" class="favbtn noprint" data-fav="window" aria-label="В избранное">☆</button><h2>Окна ПВХ</h2><div class="iprice"><span class="ipval">20 500 – 29 000 ₽</span><span class="ipnote">окно 1,3×1,4 м под ключ</span></div><p>Профиль, стеклопакет, створки, монтаж, откосы и подоконник.</p><a class="go" href="okna-pvh-tyumen.html">Рассчитать</a></div>
-<div class="card icard" data-cat="remont"><button type="button" class="favbtn noprint" data-fav="balcony" aria-label="В избранное">☆</button><h2>Остекление балкона</h2><div class="iprice"><span class="ipval">32 500 – 41 000 ₽</span><span class="ipnote">балкон 3 м · холодное</span></div><p>Холодное и тёплое, вынос, крыша, отделка парапета.</p><a class="go" href="osteklenie-balkona-tyumen.html">Рассчитать</a></div>
-<div class="card icard" data-cat="remont"><button type="button" class="favbtn noprint" data-fav="priemka-etapov-tyumen" aria-label="В избранное">☆</button><h2>Приёмка этапов ремонта</h2><p>95 пунктов приёмки по 10 этапам — цены косяков по Тюмени и протокол подрядчику.</p><a class="go" href="priemka-etapov-tyumen.html">Открыть приёмщик</a></div>
-<div class="card icard" data-cat="realty"><button type="button" class="favbtn noprint" data-fav="cena-vladeniya-kvartiry-tyumen" aria-label="В избранное">☆</button><h2>Цена владения квартирой</h2><p>Ипотека, аренда и итог при продаже — для покупателей и риелторов.</p><a class="go" href="cena-vladeniya-kvartiry-tyumen.html">Посчитать владение</a></div>
+</head><body>
+<header class="site"><div class="headwrap">
+  <div class="brandline" style="display:flex;align-items:center;gap:12px">
+    <a href="./" style="text-decoration:none;color:inherit"><div class="brand">Честный калькулятор <span class="num">72</span></div></a>
+    <button class="allbtn" id="allbtn" type="button" aria-label="Все калькуляторы" aria-controls="calcDrawer" aria-expanded="false">☰</button>
+  </div>
+  <a class="favcounter" id="favcounter" href="#" data-mode="fav">☆ Избранное <b id="favcnt">0</b></a>
+  <nav class="nav noprint"><a href="./" class="on">Все калькуляторы</a><a href="remont-v-novostroyke-tyumen.html">Ремонт</a><a href="natyazhnye-potolki-tyumen.html">Потолки</a><a href="kalkulyator-zabora-tyumen.html">Забор</a><a href="mezhkomnatnye-dveri-tyumen.html">Двери</a><a href="okna-pvh-tyumen.html">Окна</a><a href="osteklenie-balkona-tyumen.html">Балкон</a><a href="kalkulyator-materialov-tyumen.html">Материалы</a></nav>
+</div></header>
+
+<div class="favbar" id="favbar"></div>
+
+<div class="catbar" id="catbar">
+  <button class="cchip on" data-mode="all" type="button">Всё</button>
+  <button class="cchip" data-mode="keys" type="button">Работы под ключ<span class="cnt">6</span></button>
+  <button class="cchip" data-mode="mat" type="button">Материалы<span class="cnt">10</span></button>
+  <button class="cchip" data-mode="money" type="button">Квартира и ипотека<span class="cnt">2</span></button>
+  <button class="cchip" data-mode="tools" type="button">Инструменты и гиды<span class="cnt">6</span></button>
 </div>
-<button class="allcta noprint" id="showall" type="button">Показать все калькуляторы</button>
-<p id="catempty" class="catempty noprint" style="display:none">В избранном пока пусто — нажмите ☆ на любой карточке.</p>
-<script>
-(function(){
-  var bar=document.getElementById('catbar'); if(!bar) return;
-  var chips=[].slice.call(bar.querySelectorAll('[data-mode]'));
-  var cards=[].slice.call(document.querySelectorAll('.grid .card[data-cat]'));
-  cards.forEach(function(el){ var fb=el.querySelector('[data-fav]'); el.dataset.favid = fb ? fb.getAttribute('data-fav') : ''; });
-  var empty=document.getElementById('catempty');
-  var sa=document.getElementById('showall');
-  if(sa){ sa.addEventListener('click', function(){ var b=document.getElementById('allbtn'); if(b) b.click(); }); }
-  function faves(){ try{ return JSON.parse(localStorage.getItem('lut72_favorites')||'[]'); }catch(e){ return []; } }
-  function apply(mode){
-    chips.forEach(function(c){ c.classList.toggle('on', c.getAttribute('data-mode')===mode); });
-    var favs=faves(), any=false;
-    cards.forEach(function(el){
-      var show = mode==='all' || (mode==='fav' ? favs.indexOf(el.dataset.favid)>-1 : el.getAttribute('data-cat')===mode);
-      if(show) any=true;
-      el.style.display = show ? '' : 'none';
-    });
-    var soon=document.querySelector('.soonbox'); if(soon) soon.style.display = mode==='all' ? '' : 'none';
-    if(empty) empty.style.display = (mode==='fav' && !any) ? '' : 'none';
-  }
-  chips.forEach(function(c){ c.addEventListener('click', function(){ apply(c.getAttribute('data-mode')); }); });
-  apply('all');
-})();
-</script>
-<section class="traps"><h2>На чём накручивают цену в Тюмени</h2>
-<p style="color:var(--muted);font-size:14px;margin-bottom:6px">Пять проверенных приёмов подрядчиков — внутри каждого калькулятора. Нажмите на заголовок, чтобы раскрыть проверку.</p>
-<details class="trap"><summary><span class="tt"><b>«От 4 500 ₽/м²» без материалов</b><span class="tess">Материалы — 55–65% бюджета ремонта; рекламная цена — только работы.</span></span><span class="tmark">+</span></summary><p class="how"><b>Как проверить:</b> просите два столбца: работы и материалы раздельно.</p></details>
-<details class="trap"><summary><span class="tt"><b>Потолок «за 99 ₽/м²» на деле стоит 15–20 тыс. ₽</b><span class="tess">Цена за голое полотно; профиль, обход трубы и закладная — доплаты после замера.</span></span><span class="tmark">+</span></summary><p class="how"><b>Как проверить:</b> просите итоговую сумму с профилем, вставкой, закладными и обходами труб до приезда замерщика.</p></details>
-<details class="trap"><summary><span class="tt"><b>Забор: «забыли» заглубление и бутование столбов</b><span class="tess">На замере цена вырастает в 1,5 раза: суглинок выдавит столбы без бутования.</span></span><span class="tmark">+</span></summary><p class="how"><b>Как проверить:</b> смета со способом установки столбов отдельной строкой.</p></details>
+
+<main class="wrap">
+<div class="hero">
+  <h1>Сколько на самом деле стоит ремонт в Тюмени</h1>
+  <p class="hsub noprint">Честные вилки цен из прайсов подрядчиков Тюмени — с расчётом материалов, работ и резерва. Без звонков, форм и регистрации.</p>
+  <div class="heroactions">
+    <a class="btnmain" href="remont-v-novostroyke-tyumen.html">Рассчитать ремонт →</a>
+    <a class="btnsec" href="kalkulyator-materialov-tyumen.html">Материалы</a>
+    <a class="btnsec" href="kalkulyator-ipoteki-tyumen.html">Ипотека и владение</a>
+  </div>
+  <span class="badge">Цены Тюмени · декабрь 2026 · без звонков</span>
+</div>
+
+<p id="favempty" class="favempty noprint">В избранном пока пусто — нажмите ☆ на любой карточке.</p>
+
+<section class="blk" data-cat="keys" id="b-keys">
+  <h2 class="sect">Популярные расчёты</h2>
+  <p class="subt">Сметы «под ключ» — работы и материалы в одной вилке. Цены подрядчиков Тюмени.</p>
+  <div class="grid">
+<div class="card icard" data-favkey="repair"><button type="button" class="favbtn noprint" data-fav="repair" aria-label="В избранное">☆</button><h2>Ремонт в новостройке</h2><div class="iprice"><span class="ipval">751&#160;000 – 973&#160;000&#160;₽</span><span class="ipnote">двушка 49 м² · черновая</span></div><p class="comp">Вилка работ и материалов за м². Черновая и предчистовая.</p><a class="go" href="remont-v-novostroyke-tyumen.html">Рассчитать →</a></div>
+<div class="card icard" data-favkey="ceiling"><button type="button" class="favbtn noprint" data-fav="ceiling" aria-label="В избранное">☆</button><h2>Натяжные потолки</h2><div class="iprice"><span class="ipval">16&#160;000 – 19&#160;500&#160;₽</span><span class="ipnote">комната 20 м² · оптимальный</span></div><p class="comp">Полотно, точки, обход трубы, скрытая гардина, люстра.</p><a class="go" href="natyazhnye-potolki-tyumen.html">Рассчитать →</a></div>
+<div class="card icard" data-favkey="window"><button type="button" class="favbtn noprint" data-fav="window" aria-label="В избранное">☆</button><h2>Окна ПВХ</h2><div class="iprice"><span class="ipval">20&#160;500 – 29&#160;000&#160;₽</span><span class="ipnote">окно 1,3×1,4 м под ключ</span></div><p class="comp">Профиль, стеклопакет, створки, монтаж, откосы и подоконник.</p><a class="go" href="okna-pvh-tyumen.html">Рассчитать →</a></div>
+<div class="card icard" data-favkey="balcony"><button type="button" class="favbtn noprint" data-fav="balcony" aria-label="В избранное">☆</button><h2>Остекление балкона</h2><div class="iprice"><span class="ipval">32&#160;500 – 41&#160;000&#160;₽</span><span class="ipnote">балкон 3 м · холодное</span></div><p class="comp">Холодное и тёплое, вынос, крыша, отделка парапета.</p><a class="go" href="osteklenie-balkona-tyumen.html">Рассчитать →</a></div>
+<div class="card icard" data-favkey="door"><button type="button" class="favbtn noprint" data-fav="door" aria-label="В избранное">☆</button><h2>Межкомнатные двери</h2><div class="iprice"><span class="ipval">59&#160;500 – 98&#160;500&#160;₽</span><span class="ipnote">4 двери под ключ</span></div><p class="comp">Комплект полотно+коробка+наличники, доборы, замок, монтаж.</p><a class="go" href="mezhkomnatnye-dveri-tyumen.html">Рассчитать →</a></div>
+<div class="card icard" data-favkey="fence"><button type="button" class="favbtn noprint" data-fav="fence" aria-label="В избранное">☆</button><h2>Забор и откатные ворота</h2><div class="iprice"><span class="ipval">195&#160;000 – 236&#160;000&#160;₽</span><span class="ipnote">участок 40 м · с калиткой</span></div><p class="comp">Профлист и штакетник, бутование, доставка по трактам.</p><a class="go" href="kalkulyator-zabora-tyumen.html">Рассчитать →</a></div>
+  </div>
+</section>
+
+<section class="blk" data-cat="mat" id="b-mat">
+  <h2 class="sect">Материалы и закупки</h2>
+  <p class="subt">Считаем упаковки и литры — перед поездкой в магазин.</p>
+  <div class="card hubcard" data-favkey="kalkulyator-materialov-tyumen">
+    <button type="button" class="favbtn noprint" data-fav="kalkulyator-materialov-tyumen" aria-label="В избранное">☆</button>
+    <h2>Сколько нужно материалов</h2>
+    <span class="pill"><b>10</b> калькуляторов · без телефона</span>
+    <div class="uchips">
+      <a class="uchip" href="skolko-oboev-tyumen.html">Обои</a>
+      <a class="uchip" href="skolko-laminata-tyumen.html">Ламинат</a>
+      <a class="uchip" href="sukhie-smesi-tyumen.html">Сухие смеси</a>
+      <a class="uchip" href="skolko-plitki-tyumen.html">Плитка</a>
+      <a class="uchip" href="skolko-kraski-tyumen.html">Краска</a>
+      <a class="uchip" href="skolko-proflista-tyumen.html">Профлист</a>
+      <a class="uchip" href="skolko-pilomateriala-tyumen.html">Пиломатериалы</a>
+      <a class="uchip" href="skolko-plintusa-tyumen.html">Плинтусы</a>
+      <a class="uchip" href="skolko-pvh-panelej-tyumen.html">ПВХ-панели</a>
+      <a class="uchip" href="vygodnee-na-polke-tyumen.html">Выгоднее на полке</a>
+    </div>
+    <a class="go" href="kalkulyator-materialov-tyumen.html">Открыть раздел материалов →</a>
+  </div>
+</section>
+<section class="blk" data-cat="tools" id="b-tools">
+  <h2 class="sect">Помощники на объекте</h2>
+  <p class="subt">Чертёж, приёмка, переговоры и контроль бюджета — рядом с ремонтом.</p>
+  <div class="grid">
+    <div class="card tool" data-favkey="planirovshchik-pomeshcheniya-tyumen"><button type="button" class="favbtn noprint" data-fav="planirovshchik-pomeshcheniya-tyumen" aria-label="В избранное">☆</button><h2>Планировщик помещения</h2><p>Чертёж комнат и площадь по плану: стены примагнитятся друг к другу, двери и окна — с точностью до сантиметра.</p><a class="go" href="planirovshchik-pomeshcheniya-tyumen.html">Открыть →</a></div>
+    <div class="card tool" data-favkey="priemka-etapov-tyumen"><button type="button" class="favbtn noprint" data-fav="priemka-etapov-tyumen" aria-label="В избранное">☆</button><h2>Приёмка этапов ремонта</h2><p>95 пунктов приёмки по 10 этапам — цены косяков по Тюмени и протокол подрядчику.</p><a class="go" href="priemka-etapov-tyumen.html">Открыть →</a></div>
+    <div class="card tool" data-favkey="chto-sprosit-u-prodavtsa-tyumen"><button type="button" class="favbtn noprint" data-fav="chto-sprosit-u-prodavtsa-tyumen" aria-label="В избранное">☆</button><h2>Вопросы продавцу</h2><p>Готовые вопросы подрядчикам и продавцам материалов — чтобы не платить за то, что входит бесплатно.</p><a class="go" href="chto-sprosit-u-prodavtsa-tyumen.html">Открыть →</a></div>
+    <div class="card tool" data-favkey="moy-remont"><button type="button" class="favbtn noprint" data-fav="moy-remont" aria-label="В избранное">☆</button><h2>Мой ремонт</h2><p>Ваши расчёты и ход работ в одном месте: сметы сохраняются локально, без регистрации.</p><a class="go" href="moy-remont.html">Открыть →</a></div>
+  </div>
+</section>
+<section class="blk" data-cat="money" id="b-money">
+  <h2 class="sect">Квартира и деньги</h2>
+  <p class="subt">Решения до ремонта и вокруг квартиры: ипотека и владение.</p>
+  <div class="grid two">
+    <div class="card icard" data-favkey="kalkulyator-ipoteki-tyumen"><button type="button" class="favbtn noprint" data-fav="kalkulyator-ipoteki-tyumen" aria-label="В избранное">☆</button><h2>Калькулятор досрочки по ипотеке</h2><p>Сколько сэкономите на процентах и на сколько сократится срок: срок, платёж или гибрид — со сравнением с вкладом.</p><a class="go" href="kalkulyator-ipoteki-tyumen.html">Рассчитать →</a></div>
+    <div class="card icard" data-favkey="cena-vladeniya-kvartiry-tyumen"><button type="button" class="favbtn noprint" data-fav="cena-vladeniya-kvartiry-tyumen" aria-label="В избранное">☆</button><h2>Цена владения квартирой</h2><p>Ипотека, аренда и итог при перепродаже — по районам Тюмени, для покупателей и риелторов.</p><a class="go" href="cena-vladeniya-kvartiry-tyumen.html">Посчитать владение →</a></div>
+  </div>
+</section>
+<section class="blk" data-cat="tools" id="b-guides">
+  <h2 class="sect">Статьи и гиды</h2>
+  <p class="subt">Читается перед разговором с подрядчиком — 10 минут.</p>
+  <div class="grid two">
+    <div class="card tool" data-favkey="statyi-tyumen"><button type="button" class="favbtn noprint" data-fav="statyi-tyumen" aria-label="В избранное">☆</button><h2>Статьи о ремонте</h2><p>Практика: планировки, этапы, подводные камни — с тюменскими ценами и примерами.</p><a class="go" href="statyi-tyumen.html">Читать →</a></div>
+    <div class="card tool" data-favkey="putevoditel-po-remontu-tyumen"><button type="button" class="favbtn noprint" data-fav="putevoditel-po-remontu-tyumen" aria-label="В избранное">☆</button><h2>Путеводитель по ремонту</h2><p>Пошаговый маршрут ремонта от замера до приёмки — что делать и в каком порядке.</p><a class="go" href="putevoditel-po-remontu-tyumen.html">Открыть →</a></div>
+  </div>
 </section>
 <div class="soonbox noprint"><div class="shead">Готовим к запуску<span>Проголосуйте — что открыть первым</span></div>
-<div class="srow"><div class="srt"><b>Кровля и водосток</b><span>От фронтона до водосточной системы.</span></div><a class="go" href="https://vk.me/lut72?text=%D0%A5%D0%BE%D1%87%D1%83%20%D0%BA%D0%B0%D0%BB%D1%8C%D0%BA%D1%83%D0%BB%D1%8F%D1%82%D0%BE%D1%80%3A%20%D0%9A%D1%80%D0%BE%D0%B2%D0%BB%D1%8F%20%D0%B8%20%D0%B2%D0%BE%D0%B4%D0%BE%D1%81%D1%82%D0%BE%D0%BA" data-vote="Кровля и водосток" data-slot="soon">Хочу этот калькулятор</a></div>
-<div class="srow"><div class="srt"><b>Отопление и котельная</b><span>Радиаторы, тёплый пол, котёл.</span></div><a class="go" href="https://vk.me/lut72?text=%D0%A5%D0%BE%D1%87%D1%83%20%D0%BA%D0%B0%D0%BB%D1%8C%D0%BA%D1%83%D0%BB%D1%8F%D1%82%D0%BE%D1%80%3A%20%D0%9E%D1%82%D0%BE%D0%BF%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%20%D0%B8%20%D0%BA%D0%BE%D1%82%D0%B5%D0%BB%D1%8C%D0%BD%D0%B0%D1%8F" data-vote="Отопление и котельная" data-slot="soon">Хочу этот калькулятор</a></div>
-<div class="srow"><div class="srt"><b>Дорожки и брусчатка</b><span>Площадки, бордюры, геотекстиль.</span></div><a class="go" href="https://vk.me/lut72?text=%D0%A5%D0%BE%D1%87%D1%83%20%D0%BA%D0%B0%D0%BB%D1%8C%D0%BA%D1%83%D0%BB%D1%8F%D1%82%D0%BE%D1%80%3A%20%D0%94%D0%BE%D1%80%D0%BE%D0%B6%D0%BA%D0%B8%20%D0%B8%20%D0%B1%D1%80%D1%83%D1%81%D1%87%D0%B0%D1%82%D0%BA%D0%B0" data-vote="Дорожки и брусчатка" data-slot="soon">Хочу этот калькулятор</a></div>
-<div class="srow"><div class="srt"><b>Входные двери и замки</b><span>Полотно, фурнитура, врезка.</span></div><a class="go" href="https://vk.me/lut72?text=%D0%A5%D0%BE%D1%87%D1%83%20%D0%BA%D0%B0%D0%BB%D1%8C%D0%BA%D1%83%D0%BB%D1%8F%D1%82%D0%BE%D1%80%3A%20%D0%92%D1%85%D0%BE%D0%B4%D0%BD%D1%8B%D0%B5%20%D0%B4%D0%B2%D0%B5%D1%80%D0%B8%20%D0%B8%20%D0%B7%D0%B0%D0%BC%D0%BA%D0%B8" data-vote="Входные двери и замки" data-slot="soon">Хочу этот калькулятор</a></div>
+<div class="srow"><div class="srt"><b>Кровля и водосток</b><span>От фронтона до водосточной системы.</span></div><a class="go" href="https://vk.me/lut72?text=%D0%A5%D0%BE%D1%87%D1%83%20%D0%BA%D0%B0%D0%BB%D1%8C%D0%BA%D1%83%D0%BB%D1%8F%D1%82%D0%BE%D1%80%3A%20%D0%9A%D1%80%D0%BE%D0%B2%D0%BB%D1%8F%20%D0%B8%20%D0%B2%D0%BE%D0%B4%D0%BE%D1%81%D1%82%D0%BE%D0%BA" data-vote="Кровля и водосток" rel="noopener noreferrer">Хочу этот калькулятор</a></div>
+<div class="srow"><div class="srt"><b>Отопление и котельная</b><span>Радиаторы, тёплый пол, котёл.</span></div><a class="go" href="https://vk.me/lut72?text=%D0%A5%D0%BE%D1%87%D1%83%20%D0%BA%D0%B0%D0%BB%D1%8C%D0%BA%D1%83%D0%BB%D1%8F%D1%82%D0%BE%D1%80%3A%20%D0%9E%D1%82%D0%BE%D0%BF%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%20%D0%B8%20%D0%BA%D0%BE%D1%82%D0%B5%D0%BB%D1%8C%D0%BD%D0%B0%D1%8F" data-vote="Отопление и котельная" rel="noopener noreferrer">Хочу этот калькулятор</a></div>
+<div class="srow"><div class="srt"><b>Дорожки и брусчатка</b><span>Площадки, бордюры, геотекстиль.</span></div><a class="go" href="https://vk.me/lut72?text=%D0%A5%D0%BE%D1%87%D1%83%20%D0%BA%D0%B0%D0%BB%D1%8C%D0%BA%D1%83%D0%BB%D1%8F%D1%82%D0%BE%D1%80%3A%20%D0%94%D0%BE%D1%80%D0%BE%D0%B6%D0%BA%D0%B8%20%D0%B8%20%D0%B1%D1%80%D1%83%D1%81%D1%87%D0%B0%D1%82%D0%BA%D0%B0" data-vote="Дорожки и брусчатка" rel="noopener noreferrer">Хочу этот калькулятор</a></div>
+<div class="srow"><div class="srt"><b>Входные двери и замки</b><span>Полотно, фурнитура, врезка.</span></div><a class="go" href="https://vk.me/lut72?text=%D0%A5%D0%BE%D1%87%D1%83%20%D0%BA%D0%B0%D0%BB%D1%8C%D0%BA%D1%83%D0%BB%D1%8F%D1%82%D0%BE%D1%80%3A%20%D0%92%D1%85%D0%BE%D0%B4%D0%BD%D1%8B%D0%B5%20%D0%B4%D0%B2%D0%B5%D1%80%D0%B8%20%D0%B8%20%D0%B7%D0%B0%D0%BC%D0%BA%D0%B8" data-vote="Входные двери и замки" rel="noopener noreferrer">Хочу этот калькулятор</a></div>
 </div>
+
 <p class="disclaimer">Расчёты носят справочно-информационный характер по средним ценам Тюмени на декабрь 2026 года и не являются публичной офертой.</p>
 <div class="rsya noprint" id="rsya_foot"></div>
+</main>
 <link rel="stylesheet" href="assets/rsya.css?v=20261207a">
 <footer class="site"><div class="wrap">
   <p><b>Честный калькулятор 72</b> · Тюмень</p>
@@ -133,14 +268,86 @@
 <a href="kalkulyator-ipoteki-tyumen.html">Досрочка по ипотеке</a></nav>
 
 </div></footer>
-</div>
 <div class="drawer-overlay noprint" id="drawerOverlay"></div>
 <div class="drawer noprint" id="calcDrawer" role="dialog" aria-label="Все калькуляторы">
 <div class="dhead"><b>Все калькуляторы</b><button class="dclose" id="dclose" type="button" aria-label="Закрыть">✕</button></div>
 <div class="dgrid"><a class="ditem" href="putevoditel-po-remontu-tyumen.html">Путеводитель по ремонту</a><a class="ditem" href="planirovshchik-pomeshcheniya-tyumen.html">Планировщик помещения</a><a class="ditem" href="priemka-etapov-tyumen.html">Приёмка этапов</a><a class="ditem" href="cena-vladeniya-kvartiry-tyumen.html">Цена владения квартирой</a><a class="ditem" href="kalkulyator-ipoteki-tyumen.html">Ипотека: досрочка</a><a class="ditem" href="chto-sprosit-u-prodavtsa-tyumen.html">Что спросить у продавца</a><a class="ditem" href="moy-remont.html">Мой ремонт</a><a class="ditem" href="remont-v-novostroyke-tyumen.html">Ремонт в новостройке</a><a class="ditem" href="natyazhnye-potolki-tyumen.html">Натяжные потолки</a><a class="ditem" href="kalkulyator-zabora-tyumen.html">Калькулятор забора</a><a class="ditem" href="mezhkomnatnye-dveri-tyumen.html">Межкомнатные двери</a><a class="ditem" href="okna-pvh-tyumen.html">Окна ПВХ</a><a class="ditem" href="osteklenie-balkona-tyumen.html">Остекление балкона</a><a class="ditem" href="skolko-oboev-tyumen.html">Сколько обоев</a><a class="ditem" href="skolko-laminata-tyumen.html">Сколько ламината</a><a class="ditem" href="sukhie-smesi-tyumen.html">Сухие смеси: мешки</a><a class="ditem" href="skolko-plitki-tyumen.html">Сколько плитки</a><a class="ditem" href="kalkulyator-plitki-tyumen.html">Калькулятор плитки</a><a class="ditem" href="skolko-kraski-tyumen.html">Сколько краски</a><a class="ditem" href="vygodnee-na-polke-tyumen.html">Что выгоднее на полке</a><a class="ditem" href="skolko-proflista-tyumen.html">Профлист и сайдинг</a><a class="ditem" href="skolko-pilomateriala-tyumen.html">Пиломатериал: штуки ↔ кубы</a><a class="ditem" href="skolko-plintusa-tyumen.html">Плинтусы и фурнитура</a><a class="ditem" href="skolko-pvh-panelej-tyumen.html">ПВХ-панели и профили</a><a class="ditem" href="kalkulyator-materialov-tyumen.html">Калькуляторы материалов</a><a class="ditem" href="planirovka-dvushki-49-tyumen.html">Планировка двушки 49 м²</a><a class="ditem" href="ustanovka-otlivov-tyumen.html">Установка отливов</a><a class="ditem" href="statyi-tyumen.html">Статьи о ремонте</a></div><div class="dfoot"><button class="installbtn installline" type="button">📲 Добавить на экран телефона</button><div class="installhint">На iPhone: нажмите кнопку «Поделиться» внизу экрана → «На экран Домой»</div></div></div>
+<div class="favtoast" id="favtoast"></div>
 <script src="assets/prices.js"></script>
 <script src="assets/app.js?v=20261215b"></script>
 <script src="assets/rsya.js?v=20261207a"></script>
+<script>
+(function(){
+  'use strict';
+  var currentMode='all';
+  function favGet(){ try{ var v=JSON.parse(localStorage.getItem('lut72_favorites')||'[]'); return Array.isArray(v)?v:[]; }catch(e){ return []; } }
+  function apply(mode){
+    currentMode=mode;
+    [].forEach.call(document.querySelectorAll('.cchip'), function(c){ c.classList.toggle('on', c.getAttribute('data-mode')===mode); });
+    var fc=document.getElementById('favcounter'); if(fc) fc.classList.toggle('on', mode==='fav');
+    var fav=favGet();
+    var empty=document.getElementById('favempty');
+    [].forEach.call(document.querySelectorAll('.blk'), function(b){
+      if(mode==='fav'){
+        var any=false;
+        [].forEach.call(b.querySelectorAll('.card[data-favkey]'), function(cd){ var on=fav.indexOf(cd.getAttribute('data-favkey'))>-1; cd.style.display=on?'':'none'; if(on) any=true; });
+        [].forEach.call(b.querySelectorAll('.card:not([data-favkey])'), function(cd){ cd.style.display='none'; });
+        b.classList.toggle('hidden', !any);
+      } else {
+        [].forEach.call(b.querySelectorAll('.card'), function(cd){ cd.style.display=''; });
+        b.classList.toggle('hidden', mode!=='all' && b.getAttribute('data-cat')!==mode);
+      }
+    });
+    if(empty) empty.style.display = (mode==='fav' && fav.length===0) ? 'block' : 'none';
+    var fbEl=document.getElementById('favbar'); if(fbEl) fbEl.classList.toggle('force-hide', mode!=='all'&&mode!=='fav');
+    var ha=document.querySelector('.heroactions'); if(ha) ha.style.display = mode==='all'?'':'none';
+    window.scrollTo({top:0});
+  }
+  function syncFavUI(){
+    var fav=favGet();
+    var fc=document.getElementById('favcounter'), cnt=document.getElementById('favcnt');
+    if(cnt) cnt.textContent=String(fav.length);
+    if(fc) fc.classList.toggle('show', fav.length>0);
+    if(currentMode==='fav') apply('fav');
+  }
+  function setMenuOpen(open){
+    var ab=document.getElementById('allbtn');
+    if(ab) ab.setAttribute('aria-expanded', open?'true':'false');
+  }
+  var toastT=null;
+  function toast(msg){
+    var t=document.getElementById('favtoast');
+    if(!t) return;
+    t.textContent=msg; t.classList.add('on');
+    clearTimeout(toastT); toastT=setTimeout(function(){ t.classList.remove('on'); }, 2000);
+  }
+  document.addEventListener('click', function(e){
+    if(!e.target.closest) return;
+    var chip=e.target.closest('.cchip');
+    if(chip){ apply(chip.getAttribute('data-mode')); return; }
+    var fc2=e.target.closest('#favcounter');
+    if(fc2){ e.preventDefault(); apply('fav'); return; }
+    var vt=e.target.closest('[data-vote]');
+    if(vt){ e.preventDefault(); toast('Голос учтён — открываем ВК'); window.open(vt.href,'_blank'); return; }
+    if(e.target.closest('[data-fav]')||e.target.closest('[data-unfav]')){ setTimeout(syncFavUI,0); return; }
+    if(e.target.closest('#allbtn')||e.target.closest('#dclose')||e.target.closest('#drawerOverlay')){
+      setTimeout(function(){ var dr=document.getElementById('calcDrawer'); setMenuOpen(!!(dr&&dr.classList.contains('open'))); },0);
+    }
+  });
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape'){ setTimeout(function(){ setMenuOpen(false); },0); } });
+  var cntMap={keys:function(b){return b.querySelectorAll('.card').length}, mat:function(b){return b.querySelectorAll('.uchip').length}, money:function(b){return b.querySelectorAll('.card').length}, tools:function(b){return b.querySelectorAll('.card.tool').length}, guides:function(b){return b.querySelectorAll('.card.tool').length}};
+  [].forEach.call(document.querySelectorAll('.cchip[data-mode]'), function(c){
+    var m=c.getAttribute('data-mode'); if(m==='all') return;
+    var n=0;
+    [].forEach.call(document.querySelectorAll('.blk[data-cat]'), function(b){ if((b.getAttribute('data-cat')||'').indexOf(m)>-1){ var f=cntMap[m]; if(f) n+=f(b); } });
+    var el=c.querySelector('.cnt'); if(el) el.textContent=n;
+  });
+  var matBlk=document.getElementById('b-mat');
+  if(matBlk){ var nMat=matBlk.querySelectorAll('.uchip').length; var pb=matBlk.querySelector('.pill b'); if(pb) pb.textContent=nMat; }
+  apply('all');
+  syncFavUI();
+})();
+</script>
 <script>
   // Яндекс Метрика: счётчик 114900147 (создан 05.12.2026)
   window.YM_ID = "114900147";
