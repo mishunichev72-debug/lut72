@@ -280,6 +280,9 @@ footer.site p{margin:5px 0}
 /* ---------- Мобильная вёрстка: всё влезает в экран ---------- */
 @media (max-width:520px){
   .wrap{padding:0 16px}
+  .hbtxt{display:none}
+  .brand{font-size:15px;gap:7px}
+  .brand::before{width:24px;height:24px}
   .calc{padding:6px 16px 14px}
   .hero{padding:24px 0 4px}
   .hero h1{font-size:clamp(24px,7.6vw,30px)}
