@@ -87,7 +87,8 @@ nav.nav a:hover{color:var(--ink);border-color:var(--line-2)}
 .iprice{display:flex;flex-direction:column;gap:3px}
 .ipval{color:var(--acc);font-weight:800;font-size:19px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .ipnote{color:var(--muted-2);font-size:12.5px}
-.go{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:7px;background:var(--acc);color:#06130d;text-decoration:none;font-weight:700;border-radius:12px;padding:11px 16px;font-size:13.5px;min-height:44px;white-space:nowrap}
+.card .go,.icard .go{margin-top:auto}
+.go{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;background:var(--acc);color:#06130d;text-decoration:none;font-weight:700;border-radius:12px;padding:11px 16px;font-size:13.5px;min-height:44px;white-space:nowrap}
 .go:hover{background:var(--acc-deep)}
 .favbtn{position:absolute;top:14px;right:12px;background:none;border:0;color:var(--muted-2);font-size:19px;cursor:pointer;line-height:1;padding:4px;z-index:2}
 .favbtn.active{color:var(--acc)}
@@ -153,12 +154,12 @@ footer a{color:var(--acc)}
   <h2 class="sect">Популярные расчёты</h2>
   <p class="subt">Сметы «под ключ» — работы и материалы в одной вилке. Цены подрядчиков Тюмени.</p>
   <div class="grid">
-<div class="card icard" data-favkey="repair"><button type="button" class="favbtn noprint" data-fav="repair" aria-label="В избранное">☆</button><h2>Ремонт в новостройке</h2><div class="iprice"><span class="ipval">751&#160;000 – 973&#160;000&#160;₽</span><span class="ipnote">двушка 49 м² · черновая</span></div><p class="comp">Вилка работ и материалов за м². Черновая и предчистовая.</p><a class="go" href="remont-v-novostroyke-tyumen.html">Рассчитать →</a></div>
-<div class="card icard" data-favkey="ceiling"><button type="button" class="favbtn noprint" data-fav="ceiling" aria-label="В избранное">☆</button><h2>Натяжные потолки</h2><div class="iprice"><span class="ipval">16&#160;000 – 19&#160;500&#160;₽</span><span class="ipnote">комната 20 м² · оптимальный</span></div><p class="comp">Полотно, точки, обход трубы, скрытая гардина, люстра.</p><a class="go" href="natyazhnye-potolki-tyumen.html">Рассчитать →</a></div>
-<div class="card icard" data-favkey="window"><button type="button" class="favbtn noprint" data-fav="window" aria-label="В избранное">☆</button><h2>Окна ПВХ</h2><div class="iprice"><span class="ipval">20&#160;500 – 29&#160;000&#160;₽</span><span class="ipnote">окно 1,3×1,4 м под ключ</span></div><p class="comp">Профиль, стеклопакет, створки, монтаж, откосы и подоконник.</p><a class="go" href="okna-pvh-tyumen.html">Рассчитать →</a></div>
-<div class="card icard" data-favkey="balcony"><button type="button" class="favbtn noprint" data-fav="balcony" aria-label="В избранное">☆</button><h2>Остекление балкона</h2><div class="iprice"><span class="ipval">32&#160;500 – 41&#160;000&#160;₽</span><span class="ipnote">балкон 3 м · холодное</span></div><p class="comp">Холодное и тёплое, вынос, крыша, отделка парапета.</p><a class="go" href="osteklenie-balkona-tyumen.html">Рассчитать →</a></div>
-<div class="card icard" data-favkey="door"><button type="button" class="favbtn noprint" data-fav="door" aria-label="В избранное">☆</button><h2>Межкомнатные двери</h2><div class="iprice"><span class="ipval">59&#160;500 – 98&#160;500&#160;₽</span><span class="ipnote">4 двери под ключ</span></div><p class="comp">Комплект полотно+коробка+наличники, доборы, замок, монтаж.</p><a class="go" href="mezhkomnatnye-dveri-tyumen.html">Рассчитать →</a></div>
-<div class="card icard" data-favkey="fence"><button type="button" class="favbtn noprint" data-fav="fence" aria-label="В избранное">☆</button><h2>Забор и откатные ворота</h2><div class="iprice"><span class="ipval">195&#160;000 – 236&#160;000&#160;₽</span><span class="ipnote">участок 40 м · с калиткой</span></div><p class="comp">Профлист и штакетник, бутование, доставка по трактам.</p><a class="go" href="kalkulyator-zabora-tyumen.html">Рассчитать →</a></div>
+<div class="card icard" data-favkey="repair"><button type="button" class="favbtn noprint" data-fav="repair" aria-label="В избранное">☆</button><h2>Ремонт в новостройке</h2><div class="iprice"><span class="ipval">751&#160;000 – 973&#160;000&#160;₽</span><span class="ipnote">двушка 49 м² · черновая</span></div><p class="comp">Вилка работ и материалов за м². Черновая и предчистовая.</p><a class="go" href="remont-v-novostroyke-tyumen.html">Рассчитать</a></div>
+<div class="card icard" data-favkey="ceiling"><button type="button" class="favbtn noprint" data-fav="ceiling" aria-label="В избранное">☆</button><h2>Натяжные потолки</h2><div class="iprice"><span class="ipval">16&#160;000 – 19&#160;500&#160;₽</span><span class="ipnote">комната 20 м² · оптимальный</span></div><p class="comp">Полотно, точки, обход трубы, скрытая гардина, люстра.</p><a class="go" href="natyazhnye-potolki-tyumen.html">Рассчитать</a></div>
+<div class="card icard" data-favkey="window"><button type="button" class="favbtn noprint" data-fav="window" aria-label="В избранное">☆</button><h2>Окна ПВХ</h2><div class="iprice"><span class="ipval">20&#160;500 – 29&#160;000&#160;₽</span><span class="ipnote">окно 1,3×1,4 м под ключ</span></div><p class="comp">Профиль, стеклопакет, створки, монтаж, откосы и подоконник.</p><a class="go" href="okna-pvh-tyumen.html">Рассчитать</a></div>
+<div class="card icard" data-favkey="balcony"><button type="button" class="favbtn noprint" data-fav="balcony" aria-label="В избранное">☆</button><h2>Остекление балкона</h2><div class="iprice"><span class="ipval">32&#160;500 – 41&#160;000&#160;₽</span><span class="ipnote">балкон 3 м · холодное</span></div><p class="comp">Холодное и тёплое, вынос, крыша, отделка парапета.</p><a class="go" href="osteklenie-balkona-tyumen.html">Рассчитать</a></div>
+<div class="card icard" data-favkey="door"><button type="button" class="favbtn noprint" data-fav="door" aria-label="В избранное">☆</button><h2>Межкомнатные двери</h2><div class="iprice"><span class="ipval">59&#160;500 – 98&#160;500&#160;₽</span><span class="ipnote">4 двери под ключ</span></div><p class="comp">Комплект полотно+коробка+наличники, доборы, замок, монтаж.</p><a class="go" href="mezhkomnatnye-dveri-tyumen.html">Рассчитать</a></div>
+<div class="card icard" data-favkey="fence"><button type="button" class="favbtn noprint" data-fav="fence" aria-label="В избранное">☆</button><h2>Забор и откатные ворота</h2><div class="iprice"><span class="ipval">195&#160;000 – 236&#160;000&#160;₽</span><span class="ipnote">участок 40 м · с калиткой</span></div><p class="comp">Профлист и штакетник, бутование, доставка по трактам.</p><a class="go" href="kalkulyator-zabora-tyumen.html">Рассчитать</a></div>
   </div>
 </section>
 
@@ -181,33 +182,33 @@ footer a{color:var(--acc)}
       <a class="uchip" href="skolko-pvh-panelej-tyumen.html">ПВХ-панели</a>
       <a class="uchip" href="vygodnee-na-polke-tyumen.html">Выгоднее на полке</a>
     </div>
-    <a class="go" href="kalkulyator-materialov-tyumen.html">Открыть раздел материалов →</a>
+    <a class="go" href="kalkulyator-materialov-tyumen.html">Открыть раздел материалов</a>
   </div>
 </section>
 <section class="blk" data-cat="tools" id="b-tools">
   <h2 class="sect">Помощники на объекте</h2>
   <p class="subt">Чертёж, приёмка, переговоры и контроль бюджета — рядом с ремонтом.</p>
   <div class="grid">
-    <div class="card tool" data-favkey="planirovshchik-pomeshcheniya-tyumen"><button type="button" class="favbtn noprint" data-fav="planirovshchik-pomeshcheniya-tyumen" aria-label="В избранное">☆</button><h2>Планировщик помещения</h2><p>Чертёж комнат и площадь по плану: стены примагнитятся друг к другу, двери и окна — с точностью до сантиметра.</p><a class="go" href="planirovshchik-pomeshcheniya-tyumen.html">Открыть →</a></div>
-    <div class="card tool" data-favkey="priemka-etapov-tyumen"><button type="button" class="favbtn noprint" data-fav="priemka-etapov-tyumen" aria-label="В избранное">☆</button><h2>Приёмка этапов ремонта</h2><p>95 пунктов приёмки по 10 этапам — цены косяков по Тюмени и протокол подрядчику.</p><a class="go" href="priemka-etapov-tyumen.html">Открыть →</a></div>
-    <div class="card tool" data-favkey="chto-sprosit-u-prodavtsa-tyumen"><button type="button" class="favbtn noprint" data-fav="chto-sprosit-u-prodavtsa-tyumen" aria-label="В избранное">☆</button><h2>Вопросы продавцу</h2><p>Готовые вопросы подрядчикам и продавцам материалов — чтобы не платить за то, что входит бесплатно.</p><a class="go" href="chto-sprosit-u-prodavtsa-tyumen.html">Открыть →</a></div>
-    <div class="card tool" data-favkey="moy-remont"><button type="button" class="favbtn noprint" data-fav="moy-remont" aria-label="В избранное">☆</button><h2>Мой ремонт</h2><p>Ваши расчёты и ход работ в одном месте: сметы сохраняются локально, без регистрации.</p><a class="go" href="moy-remont.html">Открыть →</a></div>
+    <div class="card tool" data-favkey="planirovshchik-pomeshcheniya-tyumen"><button type="button" class="favbtn noprint" data-fav="planirovshchik-pomeshcheniya-tyumen" aria-label="В избранное">☆</button><h2>Планировщик помещения</h2><p>Чертёж комнат и площадь по плану: стены примагнитятся друг к другу, двери и окна — с точностью до сантиметра.</p><a class="go" href="planirovshchik-pomeshcheniya-tyumen.html">Открыть</a></div>
+    <div class="card tool" data-favkey="priemka-etapov-tyumen"><button type="button" class="favbtn noprint" data-fav="priemka-etapov-tyumen" aria-label="В избранное">☆</button><h2>Приёмка этапов ремонта</h2><p>95 пунктов приёмки по 10 этапам — цены косяков по Тюмени и протокол подрядчику.</p><a class="go" href="priemka-etapov-tyumen.html">Открыть</a></div>
+    <div class="card tool" data-favkey="chto-sprosit-u-prodavtsa-tyumen"><button type="button" class="favbtn noprint" data-fav="chto-sprosit-u-prodavtsa-tyumen" aria-label="В избранное">☆</button><h2>Вопросы продавцу</h2><p>Готовые вопросы подрядчикам и продавцам материалов — чтобы не платить за то, что входит бесплатно.</p><a class="go" href="chto-sprosit-u-prodavtsa-tyumen.html">Открыть</a></div>
+    <div class="card tool" data-favkey="moy-remont"><button type="button" class="favbtn noprint" data-fav="moy-remont" aria-label="В избранное">☆</button><h2>Мой ремонт</h2><p>Ваши расчёты и ход работ в одном месте: сметы сохраняются локально, без регистрации.</p><a class="go" href="moy-remont.html">Открыть</a></div>
   </div>
 </section>
 <section class="blk" data-cat="money" id="b-money">
   <h2 class="sect">Квартира и деньги</h2>
   <p class="subt">Решения до ремонта и вокруг квартиры: ипотека и владение.</p>
   <div class="grid two">
-    <div class="card icard" data-favkey="kalkulyator-ipoteki-tyumen"><button type="button" class="favbtn noprint" data-fav="kalkulyator-ipoteki-tyumen" aria-label="В избранное">☆</button><h2>Калькулятор досрочки по ипотеке</h2><p>Сколько сэкономите на процентах и на сколько сократится срок: срок, платёж или гибрид — со сравнением с вкладом.</p><a class="go" href="kalkulyator-ipoteki-tyumen.html">Рассчитать →</a></div>
-    <div class="card icard" data-favkey="cena-vladeniya-kvartiry-tyumen"><button type="button" class="favbtn noprint" data-fav="cena-vladeniya-kvartiry-tyumen" aria-label="В избранное">☆</button><h2>Цена владения квартирой</h2><p>Ипотека, аренда и итог при перепродаже — по районам Тюмени, для покупателей и риелторов.</p><a class="go" href="cena-vladeniya-kvartiry-tyumen.html">Посчитать владение →</a></div>
+    <div class="card icard" data-favkey="kalkulyator-ipoteki-tyumen"><button type="button" class="favbtn noprint" data-fav="kalkulyator-ipoteki-tyumen" aria-label="В избранное">☆</button><h2>Калькулятор досрочки по ипотеке</h2><p>Сколько сэкономите на процентах и на сколько сократится срок: срок, платёж или гибрид — со сравнением с вкладом.</p><a class="go" href="kalkulyator-ipoteki-tyumen.html">Рассчитать</a></div>
+    <div class="card icard" data-favkey="cena-vladeniya-kvartiry-tyumen"><button type="button" class="favbtn noprint" data-fav="cena-vladeniya-kvartiry-tyumen" aria-label="В избранное">☆</button><h2>Цена владения квартирой</h2><p>Ипотека, аренда и итог при перепродаже — по районам Тюмени, для покупателей и риелторов.</p><a class="go" href="cena-vladeniya-kvartiry-tyumen.html">Посчитать владение</a></div>
   </div>
 </section>
 <section class="blk" data-cat="tools" id="b-guides">
   <h2 class="sect">Статьи и гиды</h2>
   <p class="subt">Читается перед разговором с подрядчиком — 10 минут.</p>
   <div class="grid two">
-    <div class="card tool" data-favkey="statyi-tyumen"><button type="button" class="favbtn noprint" data-fav="statyi-tyumen" aria-label="В избранное">☆</button><h2>Статьи о ремонте</h2><p>Практика: планировки, этапы, подводные камни — с тюменскими ценами и примерами.</p><a class="go" href="statyi-tyumen.html">Читать →</a></div>
-    <div class="card tool" data-favkey="putevoditel-po-remontu-tyumen"><button type="button" class="favbtn noprint" data-fav="putevoditel-po-remontu-tyumen" aria-label="В избранное">☆</button><h2>Путеводитель по ремонту</h2><p>Пошаговый маршрут ремонта от замера до приёмки — что делать и в каком порядке.</p><a class="go" href="putevoditel-po-remontu-tyumen.html">Открыть →</a></div>
+    <div class="card tool" data-favkey="statyi-tyumen"><button type="button" class="favbtn noprint" data-fav="statyi-tyumen" aria-label="В избранное">☆</button><h2>Статьи о ремонте</h2><p>Практика: планировки, этапы, подводные камни — с тюменскими ценами и примерами.</p><a class="go" href="statyi-tyumen.html">Читать</a></div>
+    <div class="card tool" data-favkey="putevoditel-po-remontu-tyumen"><button type="button" class="favbtn noprint" data-fav="putevoditel-po-remontu-tyumen" aria-label="В избранное">☆</button><h2>Путеводитель по ремонту</h2><p>Пошаговый маршрут ремонта от замера до приёмки — что делать и в каком порядке.</p><a class="go" href="putevoditel-po-remontu-tyumen.html">Открыть</a></div>
   </div>
 </section>
 <div class="soonbox noprint"><div class="shead">Готовим к запуску<span>Проголосуйте — что открыть первым</span></div>
