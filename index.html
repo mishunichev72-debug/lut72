@@ -59,7 +59,7 @@ nav.nav a:hover{color:var(--ink);border-color:var(--line-2)}
 .cchip.on{background:var(--acc);border-color:var(--acc);color:#06130d}
 .cchip .cnt{opacity:.65;font-weight:600;margin-left:3px}
 /* hero */
-.hero{padding:26px 0 6px}
+.hero{background:none;border:0;box-shadow:none;padding:26px 0 6px;margin-top:0}
 .hero h1{font-size:clamp(24px,5.2vw,34px);letter-spacing:-.02em;line-height:1.15;font-weight:800}
 .hero p.hsub{color:var(--muted);margin-top:10px;font-size:15.5px;max-width:640px}
 .heroactions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
@@ -75,7 +75,7 @@ nav.nav a:hover{color:var(--ink);border-color:var(--line-2)}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 #b-keys .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}#b-keys .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ipval{font-size:17.5px}}
-@media(max-width:460px){.grid{grid-template-columns:1fr;gap:10px}}
+@media(max-width:460px){.grid,#b-keys .grid{grid-template-columns:1fr;gap:10px}}
 .grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .sect,.blk{scroll-margin-top:112px}
 @media(max-width:640px){.grid.two{grid-template-columns:1fr}}
