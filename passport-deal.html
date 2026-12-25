@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Паспорт сделки — расчёт квартиры с ремонтом · lut72.ru</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#0c110e;--bg2:#121a15;--card:#182420;--line:#26332c;--tx:#dfe9e3;--mut:#9fb6aa;--acc:#2bd392;--accd:#1f9d6f;--warn:#ffb454;--err:#ff7a6b;--paper:#ffffff;--ink:#1c2420}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--tx);font:15px/1.5 -apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:1060px;margin:0 auto;padding:18px 14px 60px}
+header.top{display:flex;gap:10px;align-items:center;padding:10px 0 14px;border-bottom:1px solid var(--line)}
+header.top .lg{width:30px;height:30px;border-radius:8px;background:var(--acc);color:#06251a;font-weight:800;display:flex;align-items:center;justify-content:center}
+header.top h1{font-size:18px;margin:0}
+header.top .sub{color:var(--mut);font-size:12.5px;margin:2px 0 0}
+h2{font-size:16.5px;margin:0 0 10px}
+.grid{display:grid;gap:12px}
+@media(min-width:900px){.grid.two{grid-template-columns:1fr 1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+details.acc{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+details.acc summary{cursor:pointer;padding:13px 14px;font-weight:700;font-size:15px;list-style:none;display:flex;align-items:center;gap:8px}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary .chev{margin-left:auto;color:var(--mut);transition:transform .2s}
+details.acc[open] summary .chev{transform:rotate(90deg)}
+details.acc .body{padding:2px 14px 14px}
+label{display:block;font-size:12.5px;color:var(--mut);margin:10px 0 4px}
+input,select{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:10px;color:var(--tx);padding:9px 11px;font:inherit;font-size:15px}
+input:focus,select:focus{outline:none;border-color:var(--acc)}
+input::placeholder{color:#5f7268}
+.row3{display:grid;gap:8px;grid-template-columns:repeat(3,1fr)}
+.row2{display:grid;gap:8px;grid-template-columns:1fr 1fr}
+@media(max-width:460px){.row3,.row2{grid-template-columns:1fr}}
+.hint{font-size:12px;color:var(--mut);margin-top:6px}
+.errline{font-size:12.5px;color:var(--err);margin-top:6px;display:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg2);color:var(--tx);border-radius:20px;padding:7px 12px;font-size:13px;cursor:pointer}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#06251a;font-weight:700}
+.btn{display:inline-block;background:var(--acc);color:#06251a;border:0;border-radius:12px;padding:11px 16px;font-weight:700;font-size:14.5px;cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--tx);border:1px solid var(--line)}
+.btn.wide{width:100%;text-align:center}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.actions .btn{flex:1 1 auto;text-align:center;min-width:150px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--acc);color:#06251a;padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:50}
+.toast.show{opacity:1}
+/* Предпросмотр документа A4 */
+.doc{background:var(--paper);color:var(--ink);border-radius:12px;padding:28px 26px;max-width:760px;margin:0 auto;font:13px/1.5 "Segoe UI",Roboto,Arial,sans-serif}
+.doc h3{margin:0 0 2px;font-size:18px}
+.doc .dhdr{display:flex;gap:12px;align-items:center;border-bottom:2px solid #e7ebe8;padding-bottom:10px;margin-bottom:12px}
+.doc .dhdr img{width:44px;height:44px;border-radius:10px;object-fit:cover;background:#eef1ef}
+.doc .agent{flex:1}
+.doc .agent .nm{font-weight:700;font-size:14px}
+.doc .agent .ct{font-size:12px;color:#5a6b62}
+.doc .did{text-align:right;font-size:11.5px;color:#5a6b62}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.kpi{background:#f2f6f3;border-radius:10px;padding:9px 10px;min-width:0}
+.kpi .k{font-size:10.5px;color:#5a6b62;text-transform:uppercase;letter-spacing:.3px}
+.kpi .v{font-weight:700;font-size:clamp(12px,3.2vw,15px);margin-top:2px;white-space:nowrap}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:10px 0 6px}
+.bar i{display:block;height:100%}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:#5a6b62;margin-bottom:10px}
+.legend b{font-weight:700;color:var(--ink)}
+table.t{width:100%;border-collapse:collapse;font-size:12.5px}
+table.t td,table.t th{padding:6px 8px;border-bottom:1px solid #e7ebe8;text-align:left;white-space:nowrap}
+table.t th{color:#5a6b62;font-size:11px;text-transform:uppercase;letter-spacing:.3px;font-weight:600}
+table.t td.n,table.t th.n{text-align:right}
+.fork td.b{font-weight:700}
+.disc{font-size:10.5px;color:#7c8a82;margin-top:12px;border-top:1px solid #e7ebe8;padding-top:8px}
+.dfoot{display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:#7c8a82;margin-top:6px}
+.dfoot a{color:#3d8f6f;text-decoration:none}
+@media(max-width:560px){.kpis{grid-template-columns:repeat(2,1fr)}.doc{padding:18px 14px}table.t td,table.t th{white-space:normal}table.t td.n{white-space:nowrap}.legend{gap:8px;font-size:11px}}
+/* Print */
+@page{size:A4;margin:12mm}
+@media print{
+  body{background:#fff}
+  .app,.toast,header.top{display:none!important}
+  .printonly{display:block!important}
+  .doc{max-width:none;border-radius:0;padding:0}
+}
+.printonly{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="lg">72</div>
+  <div>
+    <h1>Паспорт сделки</h1>
+    <p class="sub">Расчёт квартиры с ремонтом и сделкой — за минуту. Ваш брендинг, PDF и карточка для мессенджера.</p>
+  </div>
+</header>
+
+<div class="app">
+  <div class="card" style="margin-bottom:12px">
+    <h2>Сценарий</h2>
+    <div class="chips" id="presets"></div>
+    <p class="hint" id="presetHint"></p>
+  </div>
+
+  <div class="grid two">
+    <div>
+      <details class="acc" open><summary>Объект <span class="chev">›</span></summary><div class="body">
+        <label>Название ЖК или ориентир *</label><input id="f_name" placeholder="ЖК «Лунный» / ул. Республики, 5">
+        <div class="row2">
+          <div><label>Район Тюмени</label>
+            <select id="f_area"><option value="">Не указан</option><option>Центр</option><option>Восточный</option><option>Ленинский</option><option>Калининский</option><option>Другое</option></select>
+          </div>
+          <div><label>Тип</label>
+            <select id="f_type"><option value="new">Новостройка</option><option value="sec">Вторичка</option></select>
+          </div>
+        </div>
+        <div class="row3">
+          <div><label>Комнатность</label><select id="f_rooms"><option>Студия</option><option>1к</option><option selected>2к</option><option>3к</option><option>4к+</option></select></div>
+          <div><label>Площадь, м²</label><input id="f_sq" type="number" min="0" step="0.1" value="48"></div>
+          <div><label>Этаж / этажность</label><input id="f_floor" placeholder="5/9"></div>
+        </div>
+        <label>Цена квартиры, ₽</label><input id="f_price" type="number" min="0" step="1000" value="6500000">
+        <p class="errline" id="e_price">Укажите цену — без неё расчёт не имеет смысла.</p>
+      </div></details>
+
+      <details class="acc"><summary>Финансирование <span class="chev">›</span></summary><div class="body">
+        <div class="chips"><button type="button" class="chip" id="m_cash">Наличные</button><button type="button" class="chip on" id="m_mort">Ипотека</button></div>
+        <div id="mortBlock">
+          <div class="row3">
+            <div><label>Взнос, ₽</label><input id="f_down" type="number" min="0" step="1000" value="1300000"></div>
+            <div><label>Ставка, %</label><input id="f_rate" type="number" min="0" max="100" step="0.1" value="8"></div>
+            <div><label>Срок, лет</label><input id="f_years" type="number" min="1" max="50" step="1" value="15"></div>
+          </div>
+          <label id="l_pay">Платёж/мес (авто)</label><input id="f_pay" type="number" min="0" step="100" inputmode="decimal" placeholder="—">
+          <p class="hint" id="payHint">Платёж считается автоматически; перезапишите поле, если банк дал другую цифру.</p>
+          <p class="hint" id="payResetRow" style="display:none"><button type="button" class="chip" id="payReset">Вернуть авто-платёж</button></p>
+          <p class="errline" id="e_down">Первоначальный взнос больше цены квартиры.</p>
+        </div>
+      </div></details>
+    </div>
+
+    <div>
+      <details class="acc"><summary>Ремонт и расходы на сделку <span class="chev">›</span></summary><div class="body">
+        <button type="button" class="btn ghost" id="applyPreset" style="margin:6px 0 2px">Подставить по пресету (вилка lut72)</button>
+        <div class="row3">
+          <div><label>Черновой, ₽</label><input id="f_r1" type="number" min="0" step="1000"></div>
+          <div><label>Чистовой, ₽</label><input id="f_r2" type="number" min="0" step="1000"></div>
+          <div><label>Мебель/техника, ₽</label><input id="f_r3" type="number" min="0" step="1000"></div>
+        </div>
+        <div class="row2">
+          <div><label>Оценка, ₽</label><input id="f_c1" type="number" min="0" step="500" placeholder="ипотека: ~6–10 тыс."></div>
+          <div><label>Страховка, ₽</label><input id="f_c2" type="number" min="0" step="500" placeholder="первый год полиса"></div>
+        </div>
+        <div class="row2">
+          <div><label>Госпошлина/регистрация, ₽</label><input id="f_c3" type="number" min="0" step="500" placeholder="~4 000 электронная"></div>
+          <div><label>Комиссия/сервисы, ₽</label><input id="f_c4" type="number" min="0" step="1000" placeholder="брокер, расчёты, подбор"></div>
+        </div>
+        <label>Резерв на непредвиденное, %</label><input id="f_res" type="number" min="0" max="100" step="1" value="10">
+        <p class="hint">Резерв считается от ремонта и расходов на сделку. 10–15% — нормальная подушка для новостройки и вторички.</p>
+      </div></details>
+
+      <details class="acc"><summary>Сценарная вилка <span class="chev">›</span></summary><div class="body">
+        <div class="row2">
+          <div><label>Оптимистично, ×</label><input id="f_x1" type="number" min="0.5" max="1.5" step="0.05" value="0.90"></div>
+          <div><label>С запасом, ×</label><input id="f_x2" type="number" min="0.5" max="2" step="0.05" value="1.15"></div>
+        </div>
+        <p class="hint">Множители применяются к ремонту. Расходы на сделку фиксированы — они почти не меняются.</p>
+      </div></details>
+    </div>
+  </div>
+
+  <details class="acc"><summary>White-Label: профиль агента <span class="chev">›</span></summary><div class="body">
+    <div class="row2">
+      <div><label>Имя / ФИО</label><input id="p_name" placeholder="Иван Петров"></div>
+      <div><label>Телефон</label><input id="p_phone" placeholder="+7 900 000-00-00"></div>
+    </div>
+    <div class="row2">
+      <div><label>Telegram / MAX</label><input id="p_tg" placeholder="@ivan_realty"></div>
+      <div><label>АН / ипотечный центр</label><input id="p_ag" placeholder="«Городская недвижимость»"></div>
+    </div>
+    <label>Логотип / аватар</label><input id="p_logo" type="file" accept="image/*">
+    <p class="hint">Картинка сжимается и хранится только на вашем устройстве (localStorage). Файл до 2 МБ, лучше квадратный.</p>
+    <p class="errline" id="e_logo"></p>
+    <div class="actions"><button type="button" class="btn ghost" id="p_clear">Очистить профиль</button></div>
+  </div></details>
+
+  <div class="actions">
+    <button type="button" class="btn" id="b_pdf">PDF (печать)</button>
+    <button type="button" class="btn ghost" id="b_card">Карточка PNG/WebP</button>
+    <button type="button" class="btn ghost" id="b_text">Копировать текст</button>
+    <button type="button" class="btn ghost" id="b_reset">Сбросить расчёт</button>
+  </div>
+  <p class="hint">PDF: откроется окно печати — выберите «Сохранить как PDF» (формат A4 уже задан). Кириллица сохраняется на любом устройстве.</p>
+</div>
+
+<div class="printonly"><div id="printRoot"></div></div>
+
+<div class="card" style="margin-top:18px">
+  <h2>Предпросмотр документа</h2>
+  <p class="hint" style="margin-bottom:10px">Обновляется мгновенно при вводе. Так документ увидит ваш клиент в PDF.</p>
+  <div class="doc" id="doc"></div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var PRESets=[
+ {key:'nd',label:'Новостройка · черновая',hint:'Ставка 14–20 тыс. ₽/м² (работы + материалы). Мебель и техника — отдельно.',rate:17000},
+ {key:'nw',label:'Новостройка · white box',hint:'От застройщика принята черновая; остаётся чистовой цикл: вилка 29–37 тыс. ₽/м².',rate:33000},
+ {key:'sk',label:'Вторичка · косметика',hint:'Обновление отделки без демонтажа-стяжки: ориентир ~24 тыс. ₽/м².',rate:24000},
+ {key:'sv',label:'Вторичка · капремонт',hint:'Полный цикл с вывозом мусора и резервом: вилка 29–37 тыс. ₽/м².',rate:33000}
+];
+var presetIdx=0;
+
+function fmt(n){if(!isFinite(n))return'—';var s=Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'\u2009');return s+'\u00a0₽'}
+function num(v){v=parseFloat(String(v).replace(',','.'));return isFinite(v)&&v>0?v:0}
+function annuity(P,ratePct,years){var n=Math.max(1,Math.round(years*12));var rm=ratePct/100/12;if(rm<=0)return P/n;return P*rm/(1-Math.pow(1+rm,-n))}
+function rid(){var s='';var c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';for(var i=0;i<6;i++)s+=c[Math.floor(Math.random()*c.length)];return'LUT-'+s}
+var CALC_ID=rid();
+
+/* ---------- профиль агента (localStorage) ---------- */
+var AG='l72_agent';
+function loadAgent(){try{return JSON.parse(localStorage.getItem(AG))||{}}catch(e){return{}}}
+var agent=loadAgent();
+function saveAgent(){try{localStorage.setItem(AG,JSON.stringify(agent))}catch(e){toast('Не удалось сохранить профиль (память заполнена)')}}
+function paintAgent(){
+ $('p_name').value=agent.name||'';$('p_phone').value=agent.phone||'';$('p_tg').value=agent.tg||'';$('p_ag').value=agent.ag||'';
+}
+$('p_name').addEventListener('input',function(){agent.name=this.value;saveAgent();render()});
+$('p_phone').addEventListener('input',function(){agent.phone=this.value;saveAgent();render()});
+$('p_tg').addEventListener('input',function(){agent.tg=this.value;saveAgent();render()});
+$('p_ag').addEventListener('input',function(){agent.ag=this.value;saveAgent();render()});
+$('p_clear').addEventListener('click',function(){agent={};try{localStorage.removeItem(AG)}catch(e){}paintAgent();render();toast('Профиль очищен')});
+$('p_logo').addEventListener('change',function(e){
+  var f=e.target.files&&e.target.files[0];if(!f)return;
+  if(!/^image\//.test(f.type)){logErr('e_logo','Это не изображение. Нужен PNG/JPEG/WebP.');return}
+  if(f.size>2*1024*1024){logErr('e_logo','Файл больше 2 МБ. Выберите поменьше.');return}
+  var rd=new FileReader();
+  rd.onload=function(){var im=new Image();im.onload=function(){
+    var max=256,sc=Math.min(max/im.width,max/im.height,1),w=Math.round(im.width*sc),h=Math.round(im.height*sc);
+    var cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(im,0,0,w,h);
+    agent.logo=cv.toDataURL('image/jpeg',0.85);saveAgent();render();toast('Логотип загружен');
+  };im.onerror=function(){logErr('e_logo','Не удалось прочитать изображение.')};im.src=rd.result};
+  rd.readAsDataURL(f);
+});
+function logErr(id,msg){var el=$(id);if(el){el.textContent=msg;el.style.display='block'}}
+
+/* ---------- автосохранение расчёта ---------- */
+var CALC='l72_passport_calc';
+var FIELDS=['f_name','f_area','f_type','f_rooms','f_sq','f_floor','f_price','f_down','f_rate','f_years','f_pay','f_r1','f_r2','f_r3','f_c1','f_c2','f_c3','f_c4','f_res','f_x1','f_x2'];
+function saveCalc(){var o={};FIELDS.forEach(function(id){o[id]=$(id).value});o.mode=mortMode;o.preset=presetIdx;try{localStorage.setItem(CALC,JSON.stringify(o))}catch(e){}}
+function loadCalc(){try{return JSON.parse(localStorage.getItem(CALC))}catch(e){return null}}
+
+/* ---------- пресеты ---------- */
+function paintPresets(){var box=$('presets');box.innerHTML='';PRESets.forEach(function(p,i){
+  var b=document.createElement('button');b.type='button';b.className='chip'+(i===presetIdx?' on':'');b.textContent=p.label;
+  b.onclick=function(){presetIdx=i;applyPreset(true);paintPresets();$('presetHint').textContent=PRESets[i].hint};box.appendChild(b)});
+  $('presetHint').textContent=PRESets[presetIdx].hint}
+function applyPreset(force){
+  var a=num($('f_sq').value);if(!a){toast('Укажите площадь — подставлю смету по вилке');return}
+  var rate=PRESets[presetIdx].rate;
+  $('f_r1').value=Math.round(a*rate*0.4);
+  $('f_r2').value=Math.round(a*rate*0.6);
+  if(force)toast('Смета по пресету «'+PRESets[presetIdx].label+'» подставлена');
+  render();saveCalc();
+}
+$('applyPreset').addEventListener('click',function(){applyPreset(true)});
+
+/* ---------- режим ипотеки ---------- */
+var mortMode=true;
+function paintMode(){$('m_cash').className=mortMode?'chip':'chip on';$('m_mort').className=mortMode?'chip on':'chip';$('mortBlock').style.display=mortMode?'block':'none'}
+$('m_cash').addEventListener('click',function(){mortMode=false;paintMode();render();saveCalc()});
+$('m_mort').addEventListener('click',function(){mortMode=true;paintMode();render();saveCalc()});
+
+/* ---------- расчёт ---------- */
+function shares(r){var t=r.price+r.repair+r.dealT||1;var w1=Math.round(100*r.price/t),w2=Math.round(100*r.repair/t);return{w1:w1,w2:w2,w3:Math.max(0,100-w1-w2)}}
+function compute(){
+  var price=num($('f_price').value);
+  var area=num($('f_sq').value);
+  var r1=num($('f_r1').value),r2=num($('f_r2').value),r3=num($('f_r3').value);
+  var c1=num($('f_c1').value),c2=num($('f_c2').value),c3=num($('f_c3').value),c4=num($('f_c4').value);
+  var res=num($('f_res').value),x1=num($('f_x1').value)||0.9,x2=num($('f_x2').value)||1.15;
+  var down=num($('f_down').value),rate=num($('f_rate').value),years=num($('f_years').value)||0;
+  var sqm=area>0?price/area:0;
+  var downBad=mortMode&&down>price&&price>0;
+  var payAuto=0,pay=null;
+  if(mortMode&&price>0&&!downBad){var P=Math.max(0,price-down);payAuto=P>0?annuity(P,rate,years):0;pay=($('f_pay')&&$('f_pay').value!=='')?num($('f_pay').value):null;if(!(pay>0))pay=payAuto}
+  var repair=r1+r2+r3;
+  var deal=c1+c2+c3+c4;
+  var reserve=(repair+deal)*(res/100);
+  var dealT=deal+reserve;
+  var total=price+repair+dealT;
+  var cashStart=(mortMode?down:price)+repair+dealT;
+  var opt=repair*x1,res2=repair*x2;
+  var totOpt=price+opt+dealT,totRes=price+res2+dealT;
+  return {price:price,area:area,sqm:sqm,mortMode:mortMode,down:down,rate:rate,years:years,pay:pay,payAuto:payAuto,downBad:downBad,
+    r1:r1,r2:r2,r3:r3,repair:repair,deal:deal,reserve:reserve,dealT:dealT,total:total,cashStart:cashStart,
+    opt:opt,res2:res2,totOpt:totOpt,totRes:totRes,x1:x1,x2:x2,ok:price>0};
+}
+function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('show')},2600)}
+
+/* ---------- предпросмотр документа ---------- */
+function docHTML(r){
+  var s=shares(r);
+  var hdr='';
+
+  hdr+='<div class="dhdr">';
+  hdr+='<img alt="" src="'+(agent.logo||'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==')+'">';
+  hdr+='<div class="agent"><div class="nm">'+esc(agent.name||'Ваш агент по недвижимости')+'</div><div class="ct">'+esc(agent.phone||'')+(agent.tg?' · '+esc(agent.tg):'')+(agent.ag?' · '+esc(agent.ag):'')+'</div></div>';
+  hdr+='<div class="did">'+CALC_ID+'<br>'+new Date().toLocaleDateString('ru-RU')+'</div>';
+  hdr+='</div>';
+
+  var obj=[esc($('f_name').value||'Объект не назван')];
+  if($('f_area').value)obj.push($('f_area').value+' район');
+  obj.push($('f_type').value==='new'?'Новостройка':'Вторичка');
+  if($('f_rooms').value)obj.push($('f_rooms').value);
+  if(r.area>0)obj.push(r.area+'\u2009м²');
+  if($('f_floor').value)obj.push($('f_floor').value+' эт.');
+
+  hdr+='<h3>'+obj.join(' · ')+'</h3>';
+
+  hdr+='<div class="kpis">';
+  hdr+=kpi('Цена',fmt(r.price));
+  hdr+=kpi('₽/м²',r.sqm>0?fmt(r.sqm).replace('\u2009₽',''):'—');
+  hdr+=kpi(r.mortMode?'Платёж/мес':'Взнос',r.mortMode?((r.downBad||!(r.pay>0))?'—':fmt(r.pay)):'—');
+  hdr+=kpi('Бюджет «под ключ»',fmt(r.total));
+  hdr+='</div>';
+
+  hdr+='<div class="bar"><i style="width:'+s.w1+'%;background:#2bd392"></i><i style="width:'+s.w2+'%;background:#8fd4ff"></i><i style="width:'+s.w3+'%;background:#ffd479"></i></div>';
+  hdr+='<div class="legend"><span><b>Покупка</b> '+s.w1+'%</span><span><b>Ремонт</b> '+s.w2+'%</span><span><b>Сделка и резерв</b> '+s.w3+'%</span></div>';
+
+  hdr+='<table class="t"><tbody>';
+  hdr+=tr('Цена квартиры','n',fmt(r.price));
+  if(r.mortMode&&r.price>0){
+    var loan=Math.max(0,r.price-r.down);
+    hdr+=tr('Первоначальный взнос','n',fmt(r.down));
+    if(!r.downBad){
+      if(loan>0)hdr+=tr('Кредит (основа)','n',fmt(loan));
+      if(r.pay>0)hdr+=tr('Платёж/мес (аннуитет, '+Math.round(r.rate)+'%, '+Math.round(r.years)+' лет)','n',fmt(r.pay));
+    }
+  }
+  hdr+=tr('Ремонт: черновой','n',fmt(r.r1));
+  hdr+=tr('Ремонт: чистовой','n',fmt(r.r2));
+  if(r.r3>0)hdr+=tr('Мебель и техника','n',fmt(r.r3));
+  hdr+=tr('Расходы на сделку (оценка, страховка, регистрация, сервисы)','n',fmt(r.deal));
+  hdr+=tr('Резерв на непредвиденное','n',fmt(r.reserve));
+  hdr+=tr('<b>Итого «под ключ»</b>','n','<b>'+fmt(r.total)+'</b>');
+  if(r.mortMode&&!r.downBad)hdr+=tr('На старте: взнос + ремонт + сделка (ориентир)','n',fmt(r.cashStart));
+  hdr+='</tbody></table>';
+
+  hdr+='<table class="t fork"><tbody>';
+  hdr+=forkRow('Оптимистично (×'+r.x1.toFixed(2)+')',fmt(r.totOpt));
+  hdr+=forkRow('База',fmt(r.total),'b');
+  hdr+=forkRow('С запасом (×'+r.x2.toFixed(2)+')',fmt(r.totRes));
+  hdr+='</tbody></table>';
+
+  hdr+='<div class="disc">Предварительный расчёт, не является офертой или оценкой. Цены ремонта — вилка по открытым прайсам Тюмени; банк-партнёр и итоговые условия могут отличаться. Расчёт без паспортных данных.</div>';
+  hdr+='<div class="dfoot"><span>Подпись: __________________</span><span>Расчёт выполнен на <a href="https://lut72.ru">lut72.ru</a></span></div>';
+  return hdr;
+
+  function kpi(k,v){return'<div class="kpi"><div class="k">'+k+'</div><div class="v">'+v+'</div></div>'}
+  function tr(a,c,v){return'<tr><td>'+a+'</td><td class="'+c+'">'+v+'</td></tr>'}
+  function forkRow(a,v,cls){return'<tr><td class="'+(cls||'')+'">'+a+'</td><td class="n '+(cls||'')+'">'+v+'</td></tr>'}
+}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+/* ---------- карточка 1080×1350 ---------- */
+function drawCard(done){
+  var r=compute();var cv=document.createElement('canvas');cv.width=1080;cv.height=1350;var g=cv.getContext('2d');
+  g.fillStyle='#0c110e';g.fillRect(0,0,1080,1350);
+  g.fillStyle='#182420';g.fillRect(40,40,1000,1270);
+  g.strokeStyle='#26332c';g.strokeRect(40.5,40.5,999,1269);
+  var paint=function(im){cardPaint(g,r,im);if(done)done(cv)};
+  if(agent.logo){var img=new Image();img.onload=function(){paint(img)};img.onerror=function(){paint(null)};img.src=agent.logo}
+  else paint(null);
+  return cv;
+}
+function cardPaint(g,r,logo){
+  if(logo){
+    g.save();g.beginPath();
+    if(g.roundRect){g.roundRect(70,70,96,96,20);g.clip()}else{g.rect(70,70,96,96);g.clip()}
+    var sc=Math.max(96/logo.width,96/logo.height),sw=96/sc,sh=96/sc;
+    g.drawImage(logo,(logo.width-sw)/2,(logo.height-sh)/2,sw,sh,70,70,96,96);
+    g.restore();
+  }else{
+    g.fillStyle='#2bd392';g.fillRect(70,70,96,96);g.fillStyle='#06251a';g.font='800 40px -apple-system,"Segoe UI",Roboto,Arial';g.textAlign='center';g.textBaseline='middle';g.fillText('72',118,120);
+  }
+  g.textAlign='left';g.fillStyle='#dfe9e3';g.font='700 40px -apple-system,"Segoe UI",Roboto,Arial';
+  g.fillText(agent.name||'Ваш агент по недвижимости',190,102);
+  g.fillStyle='#9fb6aa';g.font='400 28px -apple-system,"Segoe UI",Roboto,Arial';
+  var ct=[agent.phone,agent.tg,agent.ag].filter(Boolean).join(' · ');
+  g.fillText(ct||'',190,142);
+  g.fillStyle='#9fb6aa';g.font='400 24px Arial';g.textAlign='right';g.fillText(CALC_ID+' · '+new Date().toLocaleDateString('ru-RU'),1010,102);g.textAlign='left';
+  var y=230;
+  g.fillStyle='#dfe9e3';g.font='700 46px -apple-system,"Segoe UI",Roboto,Arial';
+  var name=$('f_name').value||'Объект';
+  g.fillText(clip(name,30),70,y);y+=50;
+  var meta=[$('f_type').value==='new'?'Новостройка':'Вторичка',$('f_rooms').value,r.area>0?r.area+' м²':'',$('f_area').value].filter(Boolean).join(' · ');
+  g.fillStyle='#9fb6aa';g.font='400 30px Arial';g.fillText(meta,70,y);y+=64;
+  function big(label,val,yy,col){g.fillStyle='#9fb6aa';g.font='400 24px Arial';g.fillText(label,70,yy);g.fillStyle=col||'#dfe9e3';g.font='800 44px -apple-system,"Segoe UI",Roboto,Arial';g.fillText(val,70,yy+38)}
+  big('Цена',fmt(r.price),y);y+=100;
+  big('₽/м²',r.sqm>0?fmt(r.sqm).replace('\u2009₽',''):'—',y);y+=100;
+  if(r.mortMode&&!r.downBad&&r.pay>0){big('Платёж/мес',fmt(r.pay),y);y+=100}
+  big('Бюджет «под ключ»',fmt(r.total),y,'#2bd392');y+=86;
+  var sw=shares(r),x=70;
+  var seg1=Math.max(2,Math.round(940*sw.w1/100)),seg2=Math.max(2,Math.round(940*sw.w2/100)),seg3=Math.max(0,940-seg1-seg2);
+  g.fillStyle='#2bd392';g.fillRect(x,y,seg1,16);g.fillStyle='#8fd4ff';g.fillRect(x+seg1,y,seg2,16);g.fillStyle='#ffd479';g.fillRect(x+seg1+seg2,y,seg3,16);y+=46;
+  g.fillStyle='#9fb6aa';g.font='400 24px Arial';g.fillText('Покупка '+sw.w1+'% · Ремонт '+sw.w2+'% · Сделка и резерв '+sw.w3+'%',70,y);y+=64;
+  g.fillStyle='#121a15';g.fillRect(70,y-30,940,120);
+  g.fillStyle='#9fb6aa';g.font='400 24px Arial';g.fillText('С запасом (×'+r.x2.toFixed(2)+')',100,y+8);g.fillStyle='#dfe9e3';g.font='700 34px Arial';g.fillText(fmt(r.totRes),100,y+58);
+  g.fillStyle='#9fb6aa';g.font='400 24px Arial';g.fillText('Оптимистично (×'+r.x1.toFixed(2)+')',570,y+8);g.fillStyle='#dfe9e3';g.font='700 34px Arial';g.fillText(fmt(r.totOpt),570,y+58);
+  g.fillStyle='#7c8a82';g.font='400 22px Arial';
+  g.fillText('Предварительный расчёт, не оферта и не оценка',70,1230);
+  g.fillStyle='#3d8f6f';g.fillText('Расчёт выполнен на lut72.ru',70,1262);
+}
+function clip(s,n){s=String(s);return s.length>n?s.slice(0,n-1)+'…':s}
+$('b_card').addEventListener('click',function(){
+  drawCard(function(cv){
+    var dl=function(blob){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='passport-'+CALC_ID+'.'+(blob.type==='image/webp'?'webp':'png');a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},3000);toast('Карточка скачана')};
+    var pngFallback=function(){var a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download='passport-'+CALC_ID+'.png';a.click();toast('Карточка скачана')};
+    if(cv.toBlob){cv.toBlob(function(b){if(b&&b.type==='image/webp')dl(b);else{cv.toBlob(function(b2){if(b2)dl(b2);else pngFallback()},'image/png')}},'image/webp')}
+    else pngFallback();
+  });
+});
+
+/* ---------- текстовая выжимка ---------- */
+function textBrief(){
+  var r=compute();
+  var L=[];
+  L.push('🏠 '+($('f_name').value||'Объект')+(r.area>0?', '+r.area+' м²':'')+(r.price>0?' · '+fmt(r.price):''));
+  if(r.sqm>0)L.push('📐 '+fmt(r.sqm).replace('\u2009₽','')+' ₽/м²');
+  if(r.mortMode&&r.pay>0&&!r.downBad)L.push('💳 Ипотека: взнос '+fmt(r.down)+', платёж '+fmt(r.pay)+'/мес ('+Math.round(r.rate)+'%, '+Math.round(r.years)+' лет)');
+  L.push('🛠 Ремонт: '+fmt(r.repair)+' (+'+(num($('f_res').value)||0)+'% резерв)');
+  L.push('💼 Сделка и резерв: '+fmt(r.dealT));
+  L.push('💰 Итого «под ключ»: '+fmt(r.total));
+  L.push('📊 Вилка: '+fmt(r.totOpt)+' … '+fmt(r.totRes));
+  if(r.mortMode&&!r.downBad&&r.cashStart>0)L.push('🏃 На старте: '+fmt(r.cashStart)+' (взнос + ремонт + сделка)');
+  L.push('');
+  L.push('— '+(agent.name||'агент lut72.ru')+(agent.tg?' · '+agent.tg:'')+(agent.phone?' · '+agent.phone:''));
+  L.push('Предварительный расчёт, не оферта. lut72.ru');
+  return L.join('\n');
+}
+$('b_text').addEventListener('click',function(){
+  var t=textBrief();
+  function fallback(){var ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Скопировано в буфер')}catch(e){toast('Скопируйте вручную: '+CALC_ID)}document.body.removeChild(ta)}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toast('Скопировано в буфер')},fallback)}else fallback();
+});
+
+/* ---------- PDF ---------- */
+$('b_pdf').addEventListener('click',function(){
+  var r=compute();
+  if(!r.ok){toast('Укажите цену — иначе печатать нечего');return}
+  $('printRoot').innerHTML=docHTML(r);
+  window.print();
+});
+
+/* ---------- сброс ---------- */
+$('b_reset').addEventListener('click',function(){
+  if(!confirm('Сбросить расчёт? Профиль агента останется.'))return;
+  FIELDS.forEach(function(id){var el=$(id);if(el.tagName==='SELECT'){el.selectedIndex=id==='f_rooms'?2:0}else el.value=''});
+  $('f_sq').value='48';$('f_price').value='';$('f_rate').value='8';$('f_years').value='15';$('f_res').value='10';$('f_x1').value='0.90';$('f_x2').value='1.15';
+  mortMode=true;presetIdx=0;paintMode();paintPresets();
+  try{localStorage.removeItem(CALC)}catch(e){}
+  render();toast('Расчёт сброшен');
+});
+
+/* ---------- bind и рендер ---------- */
+FIELDS.forEach(function(id){
+  var el=$(id);if(!el)return;
+  el.addEventListener('input',function(){render();saveCalc()});
+  el.addEventListener('change',function(){render();saveCalc()});
+});
+function payHint(r){var h=$('payHint');if(!h)return;var row=$('payResetRow');if(row)row.style.display='none';var lb=$('l_pay');if(r.mortMode&&r.price>0&&!r.downBad&&r.payAuto>0){var ovr=$('f_pay').value!=='';if(lb)lb.textContent=ovr?'Платёж/мес (ручной)':'Платёж/мес (авто)';h.textContent=(ovr?'Ручной платёж: ':'Авто: ')+fmt(ovr?r.pay:r.payAuto)+'/мес'+(ovr?' (авто: '+fmt(r.payAuto)+')':'');if(row)row.style.display=ovr?'block':'none'}else{if(lb)lb.textContent='Платёж/мес (авто)';h.textContent='Платёж считается автоматически; перезапишите поле, если банк дал другую цифру'}}
+$('payReset').addEventListener('click',function(){$('f_pay').value='';render();saveCalc();toast('Вернули авто-платёж')});
+function render(){
+  var r=compute();
+  $('e_price').style.display=r.price>0?'none':'block';
+  $('e_down').style.display=r.downBad?'block':'none';
+  payHint(r);
+  $('doc').innerHTML=docHTML(r);
+}
+
+/* ---------- init ---------- */
+(function init(){
+  var q=new URLSearchParams(location.search);
+  if(q.get('price'))$('f_price').value=q.get('price');
+  if(q.get('area'))$('f_sq').value=q.get('area');
+  if(q.get('rate'))$('f_rate').value=q.get('rate');
+  if(q.get('years'))$('f_years').value=q.get('years');
+  if(q.get('down')){$('f_down').value=q.get('down');mortMode=true}
+  if(q.get('name'))$('f_name').value=q.get('name');
+  var c=loadCalc();
+  if(c&&!q.toString()){FIELDS.forEach(function(id){if(c[id]!==undefined&&$(id))$(id).value=c[id]});if(typeof c.mode==='boolean')mortMode=c.mode;if(c.preset!==undefined)presetIdx=c.preset}
+  else if(!c){if(num($('f_sq').value)>0)applyPreset(false)}
+  paintMode();paintPresets();paintAgent();render();
+})();
+})();
+</script>
+</body>
+</html>
